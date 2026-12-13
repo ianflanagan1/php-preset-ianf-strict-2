@@ -46,7 +46,7 @@ them itself:
 
 ```json
 "repositories": [
-    {"type": "path", "url": "<the absolute path of this checkout>"},
+    {"type": "path", "url": "$HOME/projects/php/presets/php-preset-ianf-strict-2"},
     {"type": "vcs", "url": "https://github.com/ianflanagan1/php-ianf-strict-baseline"},
     {"type": "vcs", "url": "https://github.com/ianflanagan1/name-all-arguments"}
 ],
@@ -103,11 +103,12 @@ warnings about version constraints, since the preset's are exact on purpose.
 
 ## Local development
 
-The preset isn't published yet, so a project names it by absolute path in a
-Composer path repository, which links `vendor/ianflanagan1/php-preset-ianf-strict-2`
+The preset isn't published yet, so a project names its checkout through
+`$HOME`, which Composer expands, in a Composer path repository, which links `vendor/ianflanagan1/php-preset-ianf-strict-2`
 to this checkout: a change here reaches every project at once, as a change to
 the Go preset does through the shared workspace. Once it's on GitHub with a
-tag, each project names it by tag instead.
+tag, each project names it by tag instead. Until then `composer.lock` records
+the expanded path, and CI can't install it.
 
 ## Developing
 

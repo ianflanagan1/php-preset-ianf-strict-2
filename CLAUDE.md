@@ -35,7 +35,7 @@ project.
 
 - This repository is a preset: it pins tools and holds their settings and the shared tasks. It holds no check of its own and no code a project calls. A PHPStan rule or a deptrac layer belongs in php-ianf-strict-baseline, a Rector rule in a repository of its own, which the preset then pins.
 - The files projects use are `Taskfile.project.yml`, `plugin.json` and `config/`. `Taskfile.yml` and `devbox.json` are this repository's. A tool's pin is in `composer.json`'s `require`; PHP, Composer, pcov, go-task and coupled are in `plugin.json`.
-- Projects name this checkout by absolute path in a Composer path repository until it is published, so a change to a project-facing file takes effect in every project at once: run `devbox run -- task check` in php-ianf-strict-shared-code after one.
+- Projects name this checkout through `$HOME` in a Composer path repository until it is published, so a change to a project-facing file takes effect in every project at once: run `devbox run -- task check` in php-ianf-strict-shared-code after one.
 - When a tool or rule is left out, or a check can't reach something, record why in the file that leaves it out and in README.md.
 
 Parallel agent sessions each work in a slot of the agent worktree pool
