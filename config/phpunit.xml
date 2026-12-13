@@ -3,7 +3,9 @@
   PHPUnit's settings for every project on this preset. PHPUnit reads each path from the
   directory of its configuration file, and Infection needs a file to rewrite, so the test tasks
   write this one, with @PROJECT_DIR@ replaced by the project's absolute path, to
-  cache/phpunit/phpunit.xml, and run PHPUnit with it.
+  cache/phpunit/phpunit.xml, and run PHPUnit with it. They replace @TEST_DIRECTORIES@ with a
+  <directory> for each directory composer.json's autoload-dev.psr-4 names, the tests, and
+  @SOURCE_DIRECTORIES@ with one for each that its autoload.psr-4 names, the project's code.
 
   A test that needs real outside services carries #[Group('integration')]: test:unit leaves it
   out, and test:all and test:mutation run it. Every issue PHPUnit reports fails the run.
@@ -19,12 +21,12 @@
          beStrictAboutChangesToGlobalState="true">
     <testsuites>
         <testsuite name="tests">
-            <directory>@PROJECT_DIR@/tests</directory>
+            @TEST_DIRECTORIES@
         </testsuite>
     </testsuites>
     <source>
         <include>
-            <directory>@PROJECT_DIR@/src</directory>
+            @SOURCE_DIRECTORIES@
         </include>
     </source>
 </phpunit>

@@ -31,11 +31,28 @@ so a project that requires it in `require-dev` gets those versions in its
 Pint's rules are the baseline's `config/pint.json`, which the tasks pass
 directly. deptrac, PHPUnit and Infection read each path from the directory of
 the file that names it, and deptrac expands no parameter in an import, so their
-settings are written to the project's `cache/` before each run. PHPStan expands
-`%currentWorkingDirectory%`, so its settings are used where they are.
+settings are written to the project's `cache/` before each run, with the
+project's directories in them. PHPStan expands `%currentWorkingDirectory%`, so
+its settings are used where they are.
 
-A project's layout is fixed: its code in `src/`, its scripts in `bin/`, its
-tests in `tests/`. A project can't add settings of its own for PHPStan,
+The preset's tasks fix no layout. A project's code is in the directories its
+`composer.json` maps namespaces to in `autoload.psr-4`, and its tests in those
+of `autoload-dev.psr-4`: deptrac, PHPUnit's source and Infection read the first,
+PHPUnit's test suite the second. A script is any file without an extension
+whose first line is a shebang naming php, wherever it is. A namespace mapped to
+the project's root fails the tasks, since its code would take in `vendor/` and
+`cache/`.
+
+php-ianf-strict-baseline's checks still take each role from a directory: its
+deptrac layers from `src/Core/`, `src/Ports/`, `src/Orchestrators/`,
+`src/Adapters/Driving/`, `src/Adapters/Driven/`, `src/Fakes/` and
+`src/Testing/`, and its bans and length limits from `bin/`, `public/` and
+`tests/`. Code elsewhere is in no deptrac layer, so deptrac passes it without
+reading what it references, and the bans treat it as code in none of the
+directories they allow an operation in. That holds until the baseline's rules
+move into the preset and stop reading roles from directories.
+
+A project can't add settings of its own for PHPStan,
 deptrac, Pint, PHPUnit, Rector or Infection, and can't require
 phpstan/extension-installer: `lint` refuses them, because the tasks pass the
 preset's on the command line and would ignore a project's, or a project's would
@@ -63,17 +80,16 @@ every other package at a release.
 | `fix` | Every fixer, fixes applied: `composer install` (`vendor/` follows `composer.lock`), Rector, then Pint. It fails only when a tool errors, never on a finding it can't fix |
 | `fix:check` | The same without fixing: Rector with `--dry-run` and Pint with `--test`. It fails if either would change a file |
 | `lint` | `composer validate` (which fails on a stale `composer.lock`), the pinned PHP (devbox's, the release `plugin.json` pins, with `require.php` at its minor release and no `config.platform.php`), php-ianf-strict-baseline's `verify`, the ban on comments and attributes that turn a check off, the ban on a project's own tool settings, and `coupled` |
-| `analyze` | PHPStan, deptrac over `src/` and `bin/`, and `composer audit` |
+| `analyze` | PHPStan, deptrac over the project's code (`autoload.psr-4`'s directories), and `composer audit` |
 | `test:unit` | PHPUnit, every test not in the `integration` group |
 | `test:all` (alias `test`) | PHPUnit, every test, including those in the `integration` group, which need real outside services |
-| `test:mutation` | Infection over `src/`, running every test against each mutant. It fails below 100% MSI and 100% covered MSI |
+| `test:mutation` | Infection over the project's code (`autoload.psr-4`'s directories), running every test against each mutant. It fails below 100% MSI and 100% covered MSI |
 | `pre-commit` | `fix`, `lint`, `analyze`, `test:unit`, in that order: the fast local gate a project's git pre-commit hook runs |
 | `check` | `fix:check`, `lint`, `analyze`, `test:all`, `test:mutation`: for CI, and changes nothing |
 
 Rector, Pint and the ban on comments that turn a check off take the project's
 PHP files on the command line: each tracked or untracked file that isn't
-ignored and ends in `.php`, and each script in `bin/` whose first line names
-php.
+ignored and ends in `.php`, and each script.
 
 PHPStan instead takes each top-level directory that holds such a `.php` file,
 and the `.php` files at the root and each script without an extension whose

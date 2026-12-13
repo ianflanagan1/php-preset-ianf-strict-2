@@ -18,30 +18,99 @@ vars:
   # Pint's rules are php-ianf-strict-baseline's, which the preset requires.
   PINT_CONFIG: vendor/ianflanagan1/php-ianf-strict-baseline/config/pint.json
   # Sets "$@" to the project's PHP files: tracked, or untracked and not ignored, ending in .php,
-  # and each script in bin/ whose first line names php. The tools take them on the command line,
-  # since paths in the preset's settings would resolve against the preset's directory. git gives
-  # each path from the top of the working tree, so none starts with -.
+  # and each script without an extension, wherever it is, whose first line is a shebang naming
+  # php. The tools take them on the command line, since paths in the preset's settings would
+  # resolve against the preset's directory. git gives each path from the top of the working tree,
+  # so none starts with -.
   SET_PHP_FILES: |
     set --
     while IFS= read -r file; do
       [ -f "$file" ] || continue
       case "$file" in
         *.php) set -- "$@" "$file" ;;
-        bin/*) if head -n 1 "$file" | grep -q php; then set -- "$@" "$file"; fi ;;
+        *)
+          case "${file##*/}" in
+            *.*) ;;
+            *) if head -n 1 "$file" | grep -q '^#!.*php'; then set -- "$@" "$file"; fi ;;
+          esac
+          ;;
       esac
     done <<EOF
     $(git ls-files --cached --others --exclude-standard)
     EOF
-  # Defines render TEMPLATE OUTPUT: it writes one of the preset's settings files to the project's
-  # cache/, with @PROJECT_DIR@ replaced by the project's absolute path, for the tools that read a
-  # path from the directory of the file that names it.
+  # Defines composer_dirs KEY FORMAT and has_php KEY. A project's layout is its own: its code is
+  # in the directories composer.json's autoload.psr-4 maps namespaces to, and its tests in those
+  # of autoload-dev.psr-4, so the tasks read them from there rather than naming src/ or tests/.
+  #
+  # composer_dirs prints the directories KEY.psr-4 names (KEY is autoload or autoload-dev), each
+  # once, in composer.json's order: as lines, from the project's root, in the format lines; as a
+  # JSON array of absolute paths, which is YAML too, in json; and as PHPUnit's <directory>
+  # elements in xml. It fails on a namespace mapped to the project's root, which would take in
+  # vendor/ and cache/.
+  #
+  # has_php succeeds when one of those directories holds a PHP file git lists, tracked or
+  # untracked and not ignored.
+  COMPOSER_DIRS: |
+    composer_dirs() {
+      php -r '
+        [, $key, $format, $project] = $argv;
+        $composer = json_decode((string) file_get_contents("composer.json"), true);
+        $map = is_array($composer) && is_array($composer[$key]["psr-4"] ?? null) ? $composer[$key]["psr-4"] : [];
+        $dirs = [];
+        foreach ($map as $paths) {
+          foreach ((array) $paths as $path) {
+            $dir = trim(preg_replace("#^(\\./)+#", "", (string) $path), "/");
+            if ($dir === "" || $dir === ".") {
+              fwrite(STDERR, "composer.json maps a namespace in $key.psr-4 to the project root: give its code a directory of its own\n");
+              exit(1);
+            }
+            $dirs[$dir] = true;
+          }
+        }
+        $dirs = array_keys($dirs);
+        $absolute = array_map(fn (string $dir): string => "$project/$dir", $dirs);
+        echo match ($format) {
+          "lines" => implode("", array_map(fn (string $dir): string => "$dir\n", $dirs)),
+          "json" => json_encode($absolute, JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR),
+          "xml" => implode("", array_map(fn (string $dir): string => "<directory>".htmlspecialchars($dir, ENT_XML1)."</directory>", $absolute)),
+        };
+      ' -- "$1" "$2" "$PWD"
+    }
+    has_php() {
+      has_php_dirs=$(composer_dirs "$1" lines) || exit 1
+      while IFS= read -r has_php_dir; do
+        [ -n "$has_php_dir" ] || continue
+        [ -z "$(git ls-files --cached --others --exclude-standard -- "$has_php_dir/*.php")" ] || return 0
+      done <<EOF
+    $has_php_dirs
+    EOF
+      return 1
+    }
+  # Defines render TEMPLATE OUTPUT [NAME VALUE]...: it writes one of the preset's settings files
+  # to the project's cache/, with @PROJECT_DIR@ replaced by the project's absolute path and each
+  # @NAME@ by its VALUE, for the tools that read a path from the directory of the file that
+  # names it.
   RENDER: |
     render() {
-      project=$(printf '%s' "$PWD" | sed 's/[|&\\]/\\&/g')
-      mkdir -p "$(dirname "$2")"
-      sed "s|@PROJECT_DIR@|$project|g" "$1" > "$2"
+      render_template=$1
+      render_output=$2
+      shift 2
+      php -r '
+        [, $template, $output, $project] = $argv;
+        $pairs = ["@PROJECT_DIR@" => $project];
+        for ($i = 4; $i + 1 < count($argv); $i += 2) {
+          $pairs["@".$argv[$i]."@"] = $argv[$i + 1];
+        }
+        is_dir(dirname($output)) || mkdir(dirname($output), 0777, true);
+        file_put_contents($output, strtr((string) file_get_contents($template), $pairs)) !== false || exit(1);
+      ' -- "$render_template" "$render_output" "$PWD" "$@"
     }
-  PHPUNIT_TEMPLATE: '{{shellQuote (joinPath .TASKFILE_DIR "config" "phpunit.xml")}}'
+  # Writes PHPUnit's settings to cache/phpunit/, with the project's test and code directories;
+  # it needs COMPOSER_DIRS and RENDER first.
+  RENDER_PHPUNIT: |
+    tests=$(composer_dirs autoload-dev xml) || exit 1
+    sources=$(composer_dirs autoload xml) || exit 1
+    render {{shellQuote (joinPath .TASKFILE_DIR "config" "phpunit.xml")}} cache/phpunit/phpunit.xml TEST_DIRECTORIES "$tests" SOURCE_DIRECTORIES "$sources"
   PHPUNIT: vendor/bin/phpunit --configuration cache/phpunit/phpunit.xml
 
 tasks:
@@ -230,18 +299,14 @@ tasks:
         EOF
         [ "$#" -gt 0 ] || exit 0
         vendor/bin/phpstan analyse --configuration {{.PHPSTAN_CONFIG}} --no-progress --memory-limit=1G "$@"
-      # deptrac over those of src/ and bin/ that exist, with php-ianf-strict-baseline's layers.
+      # deptrac over the project's code, the directories composer.json's autoload.psr-4 names,
+      # with php-ianf-strict-baseline's layers.
       - |
+        {{.COMPOSER_DIRS}}
         {{.RENDER}}
-        paths=""
-        for dir in src bin; do
-          [ -d "$dir" ] || continue
-          paths="$paths${paths:+, }'$PWD/$dir'"
-        done
-        [ -n "$paths" ] || exit 0
-        render {{shellQuote (joinPath .CONFIG_DIR "deptrac.yaml")}} cache/deptrac/deptrac.yaml.tmp
-        sed "s|@PATHS@|[$(printf '%s' "$paths" | sed 's/[|&\\]/\\&/g')]|" cache/deptrac/deptrac.yaml.tmp > cache/deptrac/deptrac.yaml
-        rm cache/deptrac/deptrac.yaml.tmp
+        has_php autoload || exit 0
+        paths=$(composer_dirs autoload json) || exit 1
+        render {{shellQuote (joinPath .CONFIG_DIR "deptrac.yaml")}} cache/deptrac/deptrac.yaml PATHS "$paths"
         vendor/bin/deptrac analyse --config-file=cache/deptrac/deptrac.yaml --no-progress
       # The vulnerability step: fails on a locked dependency with a known advisory.
       - composer audit --locked --no-interaction
@@ -252,9 +317,10 @@ tasks:
     cmds:
       # A project with no test yet, as one just made, passes: PHPUnit fails a run with none.
       - |
-        [ -n "$(git ls-files --cached --others --exclude-standard -- 'tests/*.php')" ] || exit 0
+        {{.COMPOSER_DIRS}}
         {{.RENDER}}
-        render {{.PHPUNIT_TEMPLATE}} cache/phpunit/phpunit.xml
+        has_php autoload-dev || exit 0
+        {{.RENDER_PHPUNIT}}
         {{.PHPUNIT}} --exclude-group integration
 
   test:all:
@@ -264,22 +330,25 @@ tasks:
     cmds:
       # A project with no test yet, as one just made, passes: PHPUnit fails a run with none.
       - |
-        [ -n "$(git ls-files --cached --others --exclude-standard -- 'tests/*.php')" ] || exit 0
+        {{.COMPOSER_DIRS}}
         {{.RENDER}}
-        render {{.PHPUNIT_TEMPLATE}} cache/phpunit/phpunit.xml
+        has_php autoload-dev || exit 0
+        {{.RENDER_PHPUNIT}}
         {{.PHPUNIT}}
 
   test:mutation:
-    desc: Infection over src/, every test run against each mutant; fails unless every mutant is killed and every line covered
+    desc: Infection over the code composer.json autoloads, every test run against each mutant; fails unless every mutant is killed and every line covered
     dir: "{{.USER_WORKING_DIR}}"
     cmds:
       # Nothing to mutate, or nothing to run against a mutant, as in a project just made, isn't
       # a failure.
       - |
-        [ -n "$(git ls-files --cached --others --exclude-standard -- 'src/*.php')" ] || exit 0
-        [ -n "$(git ls-files --cached --others --exclude-standard -- 'tests/*.php')" ] || exit 0
+        {{.COMPOSER_DIRS}}
         {{.RENDER}}
-        render {{.PHPUNIT_TEMPLATE}} cache/phpunit/phpunit.xml
-        render {{shellQuote (joinPath .CONFIG_DIR "infection.json5")}} cache/infection/infection.json5
+        has_php autoload || exit 0
+        has_php autoload-dev || exit 0
+        {{.RENDER_PHPUNIT}}
+        sources=$(composer_dirs autoload json) || exit 1
+        render {{shellQuote (joinPath .CONFIG_DIR "infection.json5")}} cache/infection/infection.json5 SOURCE_DIRECTORIES "$sources"
         vendor/bin/infection --configuration=cache/infection/infection.json5 --min-msi=100 --min-covered-msi=100 \
           --threads=max --no-progress --no-interaction --show-mutations=max
