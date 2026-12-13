@@ -242,4 +242,4 @@ tasks:
         render {{.PHPUNIT_TEMPLATE}} cache/phpunit/phpunit.xml
         render {{shellQuote (joinPath .CONFIG_DIR "infection.json5")}} cache/infection/infection.json5
         vendor/bin/infection --configuration=cache/infection/infection.json5 --min-msi=100 --min-covered-msi=100 \
-          --threads=max --no-progress --no-interaction --show-mutations
+          --threads=max --no-progress --no-interaction --show-mutations=max
