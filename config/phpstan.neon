@@ -1,6 +1,7 @@
 # PHPStan's settings for every project on this preset. The preset's tasks pass this file with
-# --configuration and give the project's PHP files on the command line, so a project has no
-# phpstan.neon of its own. They run PHPStan from the project's root, which
+# --configuration, so a project has no phpstan.neon of its own, and give the project's PHP on
+# the command line: each top-level directory that holds a .php file as a directory, since PHPStan
+# keeps its result cache only when it analyses one. They run PHPStan from the project's root, which
 # %currentWorkingDirectory% names, so these paths reach the project's vendor/ wherever the
 # preset itself is: a symlink from a path repository, or a copy Composer installed.
 #

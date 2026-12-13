@@ -177,22 +177,57 @@ tasks:
     desc: PHPStan, deptrac and composer audit; reports, fixes nothing
     dir: "{{.USER_WORKING_DIR}}"
     cmds:
+      # PHPStan keeps its result cache only when at least one analysed path is a directory, so
+      # this gives it each top-level directory that holds a PHP file, tracked or untracked and not
+      # ignored, by name, and the PHP files at the root and each script without an extension whose
+      # first line is a shebang naming php, file by file, since PHPStan finds only .php files in a
+      # directory. It analyses every .php file in those directories, ignored ones too. The paths
+      # are worked out on each run, in git's order, so a new top-level directory changes them,
+      # and PHPStan then analyses every file again once.
+      #
+      # It leaves out this preset's own settings files, which only the preset's own checkout lists:
+      # in a project they are under vendor/, which git ignores. Analysing config/rector.php crashes
+      # PHPStan, because Rector's bootstrap autoloader includes a Rector class that another
+      # autoloader PHPStan called has already included. The task leaves them out itself, rather
+      # than through PHPStan's excludePaths, because PHPStan fails when it finds no file to
+      # analyse, which is so in the preset's checkout, whose only PHP is there.
+      #
       # php-ianf-strict-baseline's rule that follows the core's calls parses every file they reach,
       # which takes more than PHP's default 128M in a worker.
-      #
-      # PHPStan leaves out this preset's own settings files, which only the preset's own checkout
-      # lists: in a project they are under vendor/, which git ignores. Analysing config/rector.php
-      # crashes PHPStan, because Rector's bootstrap autoloader includes a Rector class that another
-      # autoloader PHPStan called has already included.
       - |
-        {{.SET_PHP_FILES}}
-        for file do
-          shift
+        set --
+        dirs="
+        "
+        while IFS= read -r file; do
+          [ -f "$file" ] || continue
           case "$PWD/$file" in
-            {{shellQuote .CONFIG_DIR}}/*) ;;
-            *) set -- "$@" "$file" ;;
+            {{shellQuote .CONFIG_DIR}}/*) continue ;;
           esac
-        done
+          case "$file" in
+            */*.php)
+              top=${file%%/*}
+              case "$dirs" in
+                *"
+        $top
+        "*) ;;
+                *)
+                  dirs="$dirs$top
+        "
+                  set -- "$@" "$top"
+                  ;;
+              esac
+              ;;
+            *.php) set -- "$@" "$file" ;;
+            *)
+              case "${file##*/}" in
+                *.*) ;;
+                *) if head -n 1 "$file" | grep -q '^#!.*php'; then set -- "$@" "$file"; fi ;;
+              esac
+              ;;
+          esac
+        done <<EOF
+        $(git ls-files --cached --others --exclude-standard)
+        EOF
         [ "$#" -gt 0 ] || exit 0
         vendor/bin/phpstan analyse --configuration {{.PHPSTAN_CONFIG}} --no-progress --memory-limit=1G "$@"
       # deptrac over those of src/ and bin/ that exist, with php-ianf-strict-baseline's layers.

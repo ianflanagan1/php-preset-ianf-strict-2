@@ -70,9 +70,22 @@ every other package at a release.
 | `pre-commit` | `fix`, `lint`, `analyze`, `test:unit`, in that order: the fast local gate a project's git pre-commit hook runs |
 | `check` | `fix:check`, `lint`, `analyze`, `test:all`, `test:mutation`: for CI, and changes nothing |
 
-The tools take the project's PHP files on the command line: each tracked or
-untracked file that isn't ignored and ends in `.php`, and each script in `bin/`
-whose first line names php.
+Rector, Pint and the ban on comments that turn a check off take the project's
+PHP files on the command line: each tracked or untracked file that isn't
+ignored and ends in `.php`, and each script in `bin/` whose first line names
+php.
+
+PHPStan instead takes each top-level directory that holds such a `.php` file,
+and the `.php` files at the root and each script without an extension whose
+first line is a shebang naming php, file by file. PHPStan keeps its result
+cache only when at least one path it analyses is a directory, so a second run
+reanalyses only what changed. It therefore analyses every `.php` file in those
+directories, ignored ones too. The paths are worked out on each run, so a new
+top-level directory changes them, and that run reanalyses every file once.
+`analyze` leaves out the preset's own `config/` in its own checkout, because
+analysing `config/rector.php` crashes PHPStan; it does so itself rather than
+through PHPStan's `excludePaths`, since PHPStan fails when it finds no file to
+analyse.
 
 A stale `composer.lock` fails `lint`, not `fix:check`, because no fixer can
 bring it up to date: that takes `composer update`, which chooses versions.
