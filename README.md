@@ -1,0 +1,125 @@
+# php-preset-ianf-strict-2
+
+The tools, settings and tasks that PHP projects on the ianf-strict-2 setup
+share. It is the PHP counterpart of go-preset-ianf-strict-2 and
+python-preset-ianf-strict-2.
+
+## What it is
+
+A preset: it names and pins the tools a project's checks run, holds their
+settings, and gives every project the same tasks, with Go's names and meanings.
+It holds no check of its own and no code a project calls: the PHPStan rules,
+deptrac layers, Pint rules and `verify` command are php-ianf-strict-baseline's,
+and the Rector rule is rector-name-all-arguments', which the preset requires.
+
+It is a Composer package. Its dependencies are the tools, each pinned exactly,
+so a project that requires it in `require-dev` gets those versions in its
+`composer.lock`, the same in the main checkout, an agent slot and CI.
+
+## What a project gets
+
+| File | What it holds | How a project uses it |
+|---|---|---|
+| `composer.json` | The tools, pinned: PHPStan, spaze/phpstan-disallowed-calls, deptrac, Pint, PHPUnit, Rector, Infection, php-ianf-strict-baseline and rector-name-all-arguments | `"ianflanagan1/php-preset-ianf-strict-2": "dev-main"` in its `require-dev`, with the repositories below |
+| `plugin.json` | The devbox packages: PHP, Composer, pcov (Infection's coverage driver), go-task and coupled | `"include": ["path:$HOME/projects/php/presets/php-preset-ianf-strict-2/plugin.json"]` in its `devbox.json` |
+| `Taskfile.project.yml` | `setup`, `pre-commit`, `check`, `fix`, `fix:check`, `lint`, `analyze`, `test:unit`, `test:all` (alias `test`) and `test:mutation`, each run in the project's directory | Each task in its `Taskfile.yml` runs `task -t vendor/ianflanagan1/php-preset-ianf-strict-2/Taskfile.project.yml <task>` |
+| `config/phpstan.neon` | PHPStan at level 10, with the baseline's rules and spaze/phpstan-disallowed-calls | The tasks pass it with `--configuration` |
+| `config/rector.php` | Rector's PHP-version set, for the release `composer.json` asks for, and name-all-arguments | The tasks pass it with `--config` |
+| `config/deptrac.yaml`, `config/phpunit.xml`, `config/infection.json5` | deptrac's, PHPUnit's and Infection's settings, as templates | The tasks write each to the project's `cache/` with the project's absolute path in it, and pass that copy |
+| `.github/workflows/check.yml` | CI: `task setup`, then `task check`, on each push and pull request, each action pinned by commit SHA | A reusable workflow: `uses: ianflanagan1/php-preset-ianf-strict-2/.github/workflows/check.yml@<commit SHA>`. It can't pass until the preset is published, since CI can't reach a path on this machine |
+
+Pint's rules are the baseline's `config/pint.json`, which the tasks pass
+directly. deptrac, PHPUnit and Infection read each path from the directory of
+the file that names it, and deptrac expands no parameter in an import, so their
+settings are written to the project's `cache/` before each run. PHPStan expands
+`%currentWorkingDirectory%`, so its settings are used where they are.
+
+A project's layout is fixed: its code in `src/`, its scripts in `bin/`, its
+tests in `tests/`. A project can't add settings of its own for PHPStan,
+deptrac, Pint, PHPUnit, Rector or Infection, and can't require
+phpstan/extension-installer: `lint` refuses them, because the tasks pass the
+preset's on the command line and would ignore a project's, or a project's would
+change what the checks mean.
+
+Composer reads repositories only from the root package, so each project lists
+them itself:
+
+```json
+"repositories": [
+    {"type": "path", "url": "<the absolute path of this checkout>"},
+    {"type": "vcs", "url": "https://github.com/ianflanagan1/php-ianf-strict-baseline"},
+    {"type": "vcs", "url": "https://github.com/ianflanagan1/name-all-arguments"}
+],
+"minimum-stability": "dev",
+"prefer-stable": true
+```
+
+`minimum-stability` is `dev` because the preset, the baseline and the Rector
+rule are required at `dev-main` until they are tagged; `prefer-stable` keeps
+every other package at a release.
+
+| Task | Runs |
+|---|---|
+| `fix` | Every fixer, fixes applied: `composer install` (`vendor/` follows `composer.lock`), Rector, then Pint. It fails only when a tool errors, never on a finding it can't fix |
+| `fix:check` | The same without fixing: Rector with `--dry-run` and Pint with `--test`. It fails if either would change a file |
+| `lint` | `composer validate` (which fails on a stale `composer.lock`), the pinned PHP (devbox's, the release `plugin.json` pins, with `require.php` at its minor release and no `config.platform.php`), php-ianf-strict-baseline's `verify`, the ban on comments and attributes that turn a check off, the ban on a project's own tool settings, and `coupled` |
+| `analyze` | PHPStan, deptrac over `src/` and `bin/`, and `composer audit` |
+| `test:unit` | PHPUnit, every test not in the `integration` group |
+| `test:all` (alias `test`) | PHPUnit, every test, including those in the `integration` group, which need real outside services |
+| `test:mutation` | Infection over `src/`, running every test against each mutant. It fails below 100% MSI and 100% covered MSI |
+| `pre-commit` | `fix`, `lint`, `analyze`, `test:unit`, in that order: the fast local gate a project's git pre-commit hook runs |
+| `check` | `fix:check`, `lint`, `analyze`, `test:all`, `test:mutation`: for CI, and changes nothing |
+
+The tools take the project's PHP files on the command line: each tracked or
+untracked file that isn't ignored and ends in `.php`, and each script in `bin/`
+whose first line names php.
+
+A stale `composer.lock` fails `lint`, not `fix:check`, because no fixer can
+bring it up to date: that takes `composer update`, which chooses versions.
+`composer validate` runs with `--no-check-all`, which leaves out only its
+warnings about version constraints, since the preset's are exact on purpose.
+
+## Tools
+
+### In use
+
+| Tool | How |
+|---|---|
+| PHPStan | `analyze`, at level 10, with php-ianf-strict-baseline's rules and its bans through spaze/phpstan-disallowed-calls, and `checkMissingOverrideMethodAttribute` |
+| deptrac | `analyze`, with php-ianf-strict-baseline's layers |
+| Pint | `fix`, and with `--test` in `fix:check`, with php-ianf-strict-baseline's rules |
+| Rector | `fix`, and with `--dry-run` in `fix:check`: the PHP-version set for the minor release `composer.json` asks for, and name-all-arguments. Each further set or rule is a decision of its own, since it rewrites every project at once |
+| PHPUnit | `test:unit` and `test:all`, failing on every issue it reports (`failOnAllIssues`), and strict about output and global state |
+| Infection | `test:mutation`, with pcov, at 100% MSI and 100% covered MSI |
+| `composer validate`, `composer audit` | `lint` and `analyze` |
+| php-ianf-strict-baseline `verify` | `lint` |
+| coupled | `lint`; pinned in `plugin.json` |
+
+### Known gaps
+
+| Gap | Why |
+|---|---|
+| PHPStan doesn't analyse this preset's own `config/rector.php` | It crashes there: Rector's bootstrap autoloader includes a Rector class that another autoloader PHPStan called has already included ("Cannot redeclare interface Rector\RuleDoc\Contract\DocumentedRuleInterface"), with Rector 2.9.4 and PHPStan 2.4.0, and with Rector 2.8.5 and PHPStan 2.3.7. Only this checkout lists the file; in a project it is under `vendor/`. Pint, Rector and the suppression ban still read it |
+
+## Local development
+
+The preset isn't published yet, so a project names it by absolute path in a
+Composer path repository, which links `vendor/ianflanagan1/php-preset-ianf-strict-2`
+to this checkout: a change here reaches every project at once, as a change to
+the Go preset does through the shared workspace. Once it's on GitHub with a
+tag, each project names it by tag instead.
+
+## Developing
+
+Run `devbox run -- task setup` once after cloning: it turns on the git
+pre-commit hook in `.githooks/` and installs the tools into `vendor/`. Before
+each commit the hook runs `task pre-commit`, which gives this repository the
+checks it gives every project, and adds the fixers' changes to the commit.
+Stage everything first (`git add -A`): the hook refuses a commit that leaves
+changes unstaged or files untracked. `devbox run -- task check` is CI's
+version. `devbox run -- task --list` lists the rest.
+
+To run parallel Claude Code sessions, each in its own worktree, start each with
+`task agent:start` from the repository root. That needs the agent-worktrees
+repository checked out at `~/projects/agent-worktrees`; the other tasks work
+without it.

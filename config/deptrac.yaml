@@ -1,0 +1,10 @@
+# deptrac's settings for every project on this preset: php-ianf-strict-baseline's layers, over
+# the project's src/ and bin/. deptrac reads an import's path from the directory of the file
+# that names it and expands no parameter there, so the analyze task writes this file, with
+# @PROJECT_DIR@ replaced by the project's absolute path, to cache/deptrac/deptrac.yaml, and
+# lists only those of src/ and bin/ that exist under @PATHS@.
+imports:
+  - '@PROJECT_DIR@/vendor/ianflanagan1/php-ianf-strict-baseline/config/deptrac.yaml'
+
+deptrac:
+  paths: @PATHS@

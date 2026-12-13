@@ -1,0 +1,242 @@
+# The tasks every project on this preset runs. A project's own Taskfile.yml
+# runs them with `task -t <this file>`, from the project's directory, which
+# each task here works in. The project's vendor/ holds the tools, at the
+# versions this preset's composer.json pins, since the project requires the
+# preset in require-dev; composer.lock fixes them.
+#
+# pre-commit is the fast local gate a project's git pre-commit hook runs: it
+# applies every fixer, then fails on anything left. check is for CI: it changes
+# nothing, fails where a fixer would change a file, and runs the integration
+# and mutation tests too.
+version: "3"
+
+vars:
+  CONFIG_DIR: '{{joinPath .TASKFILE_DIR "config"}}'
+  PHPSTAN_CONFIG: '{{shellQuote (joinPath .TASKFILE_DIR "config" "phpstan.neon")}}'
+  RECTOR_CONFIG: '{{shellQuote (joinPath .TASKFILE_DIR "config" "rector.php")}}'
+  PLUGIN_JSON: '{{shellQuote (joinPath .TASKFILE_DIR "plugin.json")}}'
+  # Pint's rules are php-ianf-strict-baseline's, which the preset requires.
+  PINT_CONFIG: vendor/ianflanagan1/php-ianf-strict-baseline/config/pint.json
+  # Sets "$@" to the project's PHP files: tracked, or untracked and not ignored, ending in .php,
+  # and each script in bin/ whose first line names php. The tools take them on the command line,
+  # since paths in the preset's settings would resolve against the preset's directory. git gives
+  # each path from the top of the working tree, so none starts with -.
+  SET_PHP_FILES: |
+    set --
+    while IFS= read -r file; do
+      [ -f "$file" ] || continue
+      case "$file" in
+        *.php) set -- "$@" "$file" ;;
+        bin/*) if head -n 1 "$file" | grep -q php; then set -- "$@" "$file"; fi ;;
+      esac
+    done <<EOF
+    $(git ls-files --cached --others --exclude-standard)
+    EOF
+  # Defines render TEMPLATE OUTPUT: it writes one of the preset's settings files to the project's
+  # cache/, with @PROJECT_DIR@ replaced by the project's absolute path, for the tools that read a
+  # path from the directory of the file that names it.
+  RENDER: |
+    render() {
+      project=$(printf '%s' "$PWD" | sed 's/[|&\\]/\\&/g')
+      mkdir -p "$(dirname "$2")"
+      sed "s|@PROJECT_DIR@|$project|g" "$1" > "$2"
+    }
+  PHPUNIT_TEMPLATE: '{{shellQuote (joinPath .TASKFILE_DIR "config" "phpunit.xml")}}'
+  PHPUNIT: vendor/bin/phpunit --configuration cache/phpunit/phpunit.xml
+
+tasks:
+  setup:
+    desc: Let direnv load the devbox environment
+    dir: "{{.USER_WORKING_DIR}}"
+    cmds:
+      - if command -v devbox >/dev/null && command -v direnv >/dev/null; then direnv allow; fi
+
+  pre-commit:
+    desc: Fix what the fixers can, then lint, analyze and run the unit tests; the git pre-commit hook runs it
+    dir: "{{.USER_WORKING_DIR}}"
+    cmds:
+      - task: fix
+      - task: lint
+      - task: analyze
+      - task: test:unit
+
+  check:
+    desc: For CI. Fail where a fixer would change a file, lint, analyze, and run every test and the mutation tests; changes nothing
+    dir: "{{.USER_WORKING_DIR}}"
+    cmds:
+      - task: fix:check
+      - task: lint
+      - task: analyze
+      - task: test:all
+      - task: test:mutation
+
+  fix:
+    desc: Apply every fixer's fixes; fails only when a tool errors, never on a finding it can't fix
+    dir: "{{.USER_WORKING_DIR}}"
+    cmds:
+      # vendor/ follows composer.lock, so the steps after it run the tools and dependencies the
+      # lock names. Its output shows only when it fails. install doesn't audit; analyze does.
+      - |
+        if ! out=$(composer install --no-interaction --no-progress 2>&1); then
+          printf '%s\n' "$out" >&2
+          exit 1
+        fi
+      # Rector first, so that Pint formats what it writes.
+      - |
+        {{.SET_PHP_FILES}}
+        [ "$#" -gt 0 ] || exit 0
+        vendor/bin/rector process --config {{.RECTOR_CONFIG}} --no-progress-bar --no-diffs "$@"
+      - |
+        {{.SET_PHP_FILES}}
+        [ "$#" -gt 0 ] || exit 0
+        vendor/bin/pint --config {{.PINT_CONFIG}} --quiet "$@"
+
+  fix:check:
+    desc: Run every fixer without fixing; fails if any would change a file
+    dir: "{{.USER_WORKING_DIR}}"
+    cmds:
+      - |
+        {{.SET_PHP_FILES}}
+        [ "$#" -gt 0 ] || exit 0
+        if ! vendor/bin/rector process --config {{.RECTOR_CONFIG}} --no-progress-bar --dry-run "$@"; then
+          echo "Rector would change the files above, or failed: run task fix" >&2
+          exit 1
+        fi
+      - |
+        {{.SET_PHP_FILES}}
+        [ "$#" -gt 0 ] || exit 0
+        if ! vendor/bin/pint --config {{.PINT_CONFIG}} --test "$@"; then
+          echo "Pint would format the files above, or failed: run task fix" >&2
+          exit 1
+        fi
+
+  lint:
+    desc: Check the project's own rules (composer.json and its lock, pinned PHP, the baseline's verify, no suppression comments, no settings of its own, coupled markers); reports, fixes nothing
+    dir: "{{.USER_WORKING_DIR}}"
+    cmds:
+      # composer.lock matches composer.json. Here rather than in fix:check, because no fixer can
+      # bring the lock up to date: that takes composer update, which chooses versions.
+      - |
+        if ! composer validate --strict --no-check-all --no-interaction; then
+          echo "Fix composer.json, or bring composer.lock up to date with composer update <package>" >&2
+          exit 1
+        fi
+      # The pinned-toolchain step: the project runs on the one PHP release plugin.json pins, from
+      # devbox, and composer.json asks for its minor release.
+      - |
+        pinned=$(sed -n 's/.*"php@\([0-9.]*\)".*/\1/p' {{.PLUGIN_JSON}})
+        minor=${pinned%.*}
+        problems=""
+        running=$(php -r 'echo PHP_VERSION;')
+        [ "$running" = "$pinned" ] || problems="$problems
+        php is $running, not $pinned: include the preset's plugin.json from devbox.json, and run through devbox"
+        required=$(php -r '$c = json_decode((string) file_get_contents("composer.json"), true); echo is_array($c) ? ($c["require"]["php"] ?? "") : "";')
+        [ "$required" = "^$minor" ] || problems="$problems
+        composer.json's require.php is \"$required\", not \"^$minor\", the minor release of $pinned: write \"php\": \"^$minor\""
+        platform=$(php -r '$c = json_decode((string) file_get_contents("composer.json"), true); echo is_array($c) ? ($c["config"]["platform"]["php"] ?? "") : "";')
+        [ -z "$platform" ] || problems="$problems
+        composer.json sets config.platform.php, which makes Composer resolve for a PHP the project doesn't run: delete it"
+        if [ -n "$problems" ]; then
+          echo "PHP isn't the release the preset pins:$problems" >&2
+          exit 1
+        fi
+      # php-ianf-strict-baseline's own check of the project.
+      - vendor/bin/php-ianf-strict-baseline verify
+      # The no-escape-hatches step: no comment or attribute turns a check off for some code. Fix
+      # the code, or ask for the rule to change in the preset or the baseline.
+      - |
+        {{.SET_PHP_FILES}}
+        [ "$#" -gt 0 ] || exit 0
+        pattern='@phpstan-ignore|@psalm-suppress|phpcs:(ignore|disable)|@codingStandardsIgnore|@?codeCoverageIgnore|CodeCoverageIgnore|@infection-ignore-all'
+        if found=$(grep -inE -- "$pattern" "$@"); then
+          echo "These comments or attributes turn a check off: delete each, and fix what the check reports:" >&2
+          echo "$found" >&2
+          exit 1
+        fi
+      # The preset's settings are the only ones: its tasks pass them on the command line, so a
+      # project's own would be ignored, or would change what the checks mean.
+      - |
+        found=""
+        for file in phpstan.neon phpstan.neon.dist phpstan.dist.neon phpstan-baseline.neon phpstan-baseline.php \
+          deptrac.yaml deptrac.yml deptrac.php pint.json phpunit.xml phpunit.xml.dist phpunit.dist.xml \
+          rector.php infection.json5 infection.json infection.json5.dist infection.json.dist \
+          .php-cs-fixer.php .php-cs-fixer.dist.php; do
+          [ ! -e "$file" ] || found="$found
+        $file"
+        done
+        if grep -q '"name": "phpstan/extension-installer"' composer.lock; then found="$found
+        phpstan/extension-installer in composer.lock, which makes PHPStan include the baseline's settings a second time: composer remove it"; fi
+        if [ -n "$found" ]; then
+          echo "The project has settings of its own for a tool the preset sets up: delete them; the preset's apply:$found" >&2
+          exit 1
+        fi
+      # The coupled-markers step.
+      - coupled
+
+  analyze:
+    desc: PHPStan, deptrac and composer audit; reports, fixes nothing
+    dir: "{{.USER_WORKING_DIR}}"
+    cmds:
+      # PHPStan leaves out this preset's own settings files, which only the preset's own checkout
+      # lists: in a project they are under vendor/, which git ignores. Analysing config/rector.php
+      # crashes PHPStan, because Rector's bootstrap autoloader includes a Rector class that another
+      # autoloader PHPStan called has already included.
+      - |
+        {{.SET_PHP_FILES}}
+        for file do
+          shift
+          case "$PWD/$file" in
+            {{shellQuote .CONFIG_DIR}}/*) ;;
+            *) set -- "$@" "$file" ;;
+          esac
+        done
+        [ "$#" -gt 0 ] || exit 0
+        vendor/bin/phpstan analyse --configuration {{.PHPSTAN_CONFIG}} --no-progress "$@"
+      # deptrac over those of src/ and bin/ that exist, with php-ianf-strict-baseline's layers.
+      - |
+        {{.RENDER}}
+        paths=""
+        for dir in src bin; do
+          [ -d "$dir" ] || continue
+          paths="$paths${paths:+, }'$PWD/$dir'"
+        done
+        [ -n "$paths" ] || exit 0
+        render {{shellQuote (joinPath .CONFIG_DIR "deptrac.yaml")}} cache/deptrac/deptrac.yaml.tmp
+        sed "s|@PATHS@|[$(printf '%s' "$paths" | sed 's/[|&\\]/\\&/g')]|" cache/deptrac/deptrac.yaml.tmp > cache/deptrac/deptrac.yaml
+        rm cache/deptrac/deptrac.yaml.tmp
+        vendor/bin/deptrac analyse --config-file=cache/deptrac/deptrac.yaml --no-progress
+      # The vulnerability step: fails on a locked dependency with a known advisory.
+      - composer audit --locked --no-interaction
+
+  test:unit:
+    desc: The unit tests, every test not in the integration group
+    dir: "{{.USER_WORKING_DIR}}"
+    cmds:
+      - |
+        [ -d tests ] || exit 0
+        {{.RENDER}}
+        render {{.PHPUNIT_TEMPLATE}} cache/phpunit/phpunit.xml
+        {{.PHPUNIT}} --exclude-group integration
+
+  test:all:
+    desc: Every test, including those in the integration group, which need real outside services
+    aliases: [test]
+    dir: "{{.USER_WORKING_DIR}}"
+    cmds:
+      - |
+        [ -d tests ] || exit 0
+        {{.RENDER}}
+        render {{.PHPUNIT_TEMPLATE}} cache/phpunit/phpunit.xml
+        {{.PHPUNIT}}
+
+  test:mutation:
+    desc: Infection over src/, every test run against each mutant; fails unless every mutant is killed and every line covered
+    dir: "{{.USER_WORKING_DIR}}"
+    cmds:
+      - |
+        [ -d src ] && [ -d tests ] || exit 0
+        {{.RENDER}}
+        render {{.PHPUNIT_TEMPLATE}} cache/phpunit/phpunit.xml
+        render {{shellQuote (joinPath .CONFIG_DIR "infection.json5")}} cache/infection/infection.json5
+        vendor/bin/infection --configuration=cache/infection/infection.json5 --min-msi=100 --min-covered-msi=100 \
+          --threads=max --no-progress --no-interaction --show-mutations

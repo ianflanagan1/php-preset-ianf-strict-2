@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  PHPUnit's settings for every project on this preset. PHPUnit reads each path from the
+  directory of its configuration file, and Infection needs a file to rewrite, so the test tasks
+  write this one, with @PROJECT_DIR@ replaced by the project's absolute path, to
+  cache/phpunit/phpunit.xml, and run PHPUnit with it.
+
+  A test that needs real outside services carries #[Group('integration')]: test:unit leaves it
+  out, and test:all and test:mutation run it. Every issue PHPUnit reports fails the run.
+-->
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="@PROJECT_DIR@/vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="@PROJECT_DIR@/vendor/autoload.php"
+         cacheDirectory="@PROJECT_DIR@/cache/phpunit"
+         colors="false"
+         failOnAllIssues="true"
+         displayDetailsOnAllIssues="true"
+         beStrictAboutOutputDuringTests="true"
+         beStrictAboutChangesToGlobalState="true">
+    <testsuites>
+        <testsuite name="tests">
+            <directory>@PROJECT_DIR@/tests</directory>
+        </testsuite>
+    </testsuites>
+    <source>
+        <include>
+            <directory>@PROJECT_DIR@/src</directory>
+        </include>
+    </source>
+</phpunit>

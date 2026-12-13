@@ -1,0 +1,19 @@
+# PHPStan's settings for every project on this preset. The preset's tasks pass this file with
+# --configuration and give the project's PHP files on the command line, so a project has no
+# phpstan.neon of its own. They run PHPStan from the project's root, which
+# %currentWorkingDirectory% names, so these paths reach the project's vendor/ wherever the
+# preset itself is: a symlink from a path repository, or a copy Composer installed.
+#
+# A project doesn't require phpstan/extension-installer, which would include these files a
+# second time: lint refuses it.
+includes:
+    - %currentWorkingDirectory%/vendor/spaze/phpstan-disallowed-calls/extension.neon
+    - %currentWorkingDirectory%/vendor/ianflanagan1/php-ianf-strict-baseline/config/phpstan.neon
+
+parameters:
+    # PHPStan's strictest. PHPStan reads the level only from the file it is given and what that
+    # file includes directly, so php-ianf-strict-baseline's config can't set it.
+    level: 10
+    # Beside the other tools' caches, in the project's cache/, which .gitignore ignores.
+    tmpDir: %currentWorkingDirectory%/cache/phpstan
+    checkMissingOverrideMethodAttribute: true

@@ -1,0 +1,41 @@
+{
+    "name": "ianflanagan1/php-preset-ianf-strict-2",
+    "description": "The tools, settings and tasks that PHP projects on the ianf-strict-2 setup share",
+    "type": "library",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Ian Flanagan"
+        }
+    ],
+    "require": {
+        "php": "^8.5",
+        "deptrac/deptrac": "4.7.3",
+        "ianflanagan1/php-ianf-strict-baseline": "dev-main",
+        "ianflanagan1/rector-name-all-arguments": "dev-main",
+        "infection/infection": "0.35.15",
+        "laravel/pint": "1.32.3",
+        "phpstan/phpstan": "2.4.0",
+        "phpunit/phpunit": "12.5.48",
+        "rector/rector": "2.9.4",
+        "spaze/phpstan-disallowed-calls": "4.15.1"
+    },
+    "repositories": [
+        {
+            "type": "vcs",
+            "url": "https://github.com/ianflanagan1/php-ianf-strict-baseline"
+        },
+        {
+            "type": "vcs",
+            "url": "https://github.com/ianflanagan1/name-all-arguments"
+        }
+    ],
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "infection/extension-installer": false
+        }
+    }
+}
