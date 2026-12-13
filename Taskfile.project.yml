@@ -215,8 +215,9 @@ tasks:
     desc: The unit tests, every test not in the integration group
     dir: "{{.USER_WORKING_DIR}}"
     cmds:
+      # A project with no test yet, as one just made, passes: PHPUnit fails a run with none.
       - |
-        [ -d tests ] || exit 0
+        [ -n "$(git ls-files --cached --others --exclude-standard -- 'tests/*.php')" ] || exit 0
         {{.RENDER}}
         render {{.PHPUNIT_TEMPLATE}} cache/phpunit/phpunit.xml
         {{.PHPUNIT}} --exclude-group integration
@@ -226,8 +227,9 @@ tasks:
     aliases: [test]
     dir: "{{.USER_WORKING_DIR}}"
     cmds:
+      # A project with no test yet, as one just made, passes: PHPUnit fails a run with none.
       - |
-        [ -d tests ] || exit 0
+        [ -n "$(git ls-files --cached --others --exclude-standard -- 'tests/*.php')" ] || exit 0
         {{.RENDER}}
         render {{.PHPUNIT_TEMPLATE}} cache/phpunit/phpunit.xml
         {{.PHPUNIT}}
