@@ -45,3 +45,7 @@ installs its own `vendor/` from `composer.lock`. Projects use the main
 checkout's copy, so a change made in a slot reaches them only when it lands.
 
 @~/projects/agent-worktrees/AGENT.md
+
+## Depends on a repository being phased out
+
+php-ianf-strict-baseline is being phased out, and this preset is what replaces it, but the preset still requires the baseline, from GitHub, for its PHPStan rules, deptrac layers and `verify`, and every project on the preset runs `php-ianf-strict-baseline verify` in `lint` and lists the baseline's GitHub repository in its `composer.json`. Before the baseline goes, move those into this preset or a package of their own, then drop the requirement here and the repository entry and `verify` call from each project and from php-ianf-strict-template.
