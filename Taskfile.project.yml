@@ -177,6 +177,9 @@ tasks:
     desc: PHPStan, deptrac and composer audit; reports, fixes nothing
     dir: "{{.USER_WORKING_DIR}}"
     cmds:
+      # php-ianf-strict-baseline's rule that follows the core's calls parses every file they reach,
+      # which takes more than PHP's default 128M in a worker.
+      #
       # PHPStan leaves out this preset's own settings files, which only the preset's own checkout
       # lists: in a project they are under vendor/, which git ignores. Analysing config/rector.php
       # crashes PHPStan, because Rector's bootstrap autoloader includes a Rector class that another
@@ -191,7 +194,7 @@ tasks:
           esac
         done
         [ "$#" -gt 0 ] || exit 0
-        vendor/bin/phpstan analyse --configuration {{.PHPSTAN_CONFIG}} --no-progress "$@"
+        vendor/bin/phpstan analyse --configuration {{.PHPSTAN_CONFIG}} --no-progress --memory-limit=1G "$@"
       # deptrac over those of src/ and bin/ that exist, with php-ianf-strict-baseline's layers.
       - |
         {{.RENDER}}
