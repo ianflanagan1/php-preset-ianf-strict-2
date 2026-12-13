@@ -236,8 +236,11 @@ tasks:
     desc: Infection over src/, every test run against each mutant; fails unless every mutant is killed and every line covered
     dir: "{{.USER_WORKING_DIR}}"
     cmds:
+      # Nothing to mutate, or nothing to run against a mutant, as in a project just made, isn't
+      # a failure.
       - |
-        [ -d src ] && [ -d tests ] || exit 0
+        [ -n "$(git ls-files --cached --others --exclude-standard -- 'src/*.php')" ] || exit 0
+        [ -n "$(git ls-files --cached --others --exclude-standard -- 'tests/*.php')" ] || exit 0
         {{.RENDER}}
         render {{.PHPUNIT_TEMPLATE}} cache/phpunit/phpunit.xml
         render {{shellQuote (joinPath .CONFIG_DIR "infection.json5")}} cache/infection/infection.json5
