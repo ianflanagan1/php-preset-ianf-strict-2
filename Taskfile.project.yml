@@ -180,7 +180,7 @@ tasks:
         fi
 
   lint:
-    desc: Check the project's own rules (composer.json and its lock, pinned PHP, the baseline's verify, no suppression comments, no settings of its own, coupled markers); reports, fixes nothing
+    desc: Check the project's own guardrails (composer.json and its lock, pinned PHP, the baseline's verify, no suppression comments, no settings of its own, coupled markers); reports, fixes nothing
     dir: "{{.USER_WORKING_DIR}}"
     cmds:
       # composer.lock matches composer.json. Here rather than in fix:check, because no fixer can
@@ -212,7 +212,7 @@ tasks:
       # php-ianf-strict-baseline's own check of the project.
       - vendor/bin/php-ianf-strict-baseline verify
       # The no-escape-hatches step: no comment or attribute turns a check off for some code. Fix
-      # the code, or ask for the rule to change in the preset or the baseline.
+      # the code, or ask for the guardrail to change in the preset or the baseline.
       - |
         {{.SET_PHP_FILES}}
         [ "$#" -gt 0 ] || exit 0
