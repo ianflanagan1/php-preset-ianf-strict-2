@@ -33,6 +33,9 @@ includes:
     - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-static-methods-taking-their-own-class/rules.neon
     # No method only returns a property, which is public and read-only instead.
     - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-getters/rules.neon
+    # No class has a magic method but its constructor, nor a property hook, since PHP runs either
+    # with no call that names it.
+    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-magic-methods-or-property-hooks/rules.neon
     - exemptions.neon
 
 parameters:

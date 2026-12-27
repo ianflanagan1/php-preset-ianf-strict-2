@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "13a5ad9dca2e421ef50cb270205cb76b",
+    "content-hash": "eaa5e65e0b9b5d944e02e9e22f2acf3f",
     "packages": [
         {
             "name": "colinodell/json5",
@@ -621,6 +621,65 @@
                 "phpstan",
                 "phpstan-extension",
                 "phpstan-rule",
+                "static analysis"
+            ],
+            "transport-options": {
+                "relative": false
+            }
+        },
+        {
+            "name": "ianflanagan1/phpstan-no-magic-methods-or-property-hooks",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "/Users/ian/projects/php/phpstan-rules/no-magic-methods-or-property-hooks",
+                "reference": "09d840dfa24fae866435f90b400bd81624b88305"
+            },
+            "require": {
+                "php": "^8.3",
+                "phpstan/phpstan": "^2.4"
+            },
+            "require-dev": {
+                "laravel/pint": "^1.32",
+                "nikic/php-parser": "^5.6",
+                "phpunit/phpunit": "^12.5"
+            },
+            "type": "phpstan-extension",
+            "extra": {
+                "phpstan": {
+                    "includes": [
+                        "rules.neon"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "IanFlanagan\\PhpstanRules\\NoMagicMethodsOrPropertyHooks\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "IanFlanagan\\PhpstanRules\\NoMagicMethodsOrPropertyHooks\\Tests\\": "tests/"
+                },
+                "classmap": [
+                    "tests/data/"
+                ]
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Ian Flanagan"
+                }
+            ],
+            "description": "Two PHPStan rules reporting a magic method other than the constructor, and a property hook",
+            "keywords": [
+                "magic methods",
+                "phpstan",
+                "phpstan-extension",
+                "phpstan-rule",
+                "property hooks",
                 "static analysis"
             ],
             "transport-options": {
@@ -5367,6 +5426,7 @@
         "ianflanagan1/phpstan-no-dependency-cycles-between-classes": 20,
         "ianflanagan1/phpstan-no-extends-except-php-exceptions-and-listed-parents": 20,
         "ianflanagan1/phpstan-no-getters": 20,
+        "ianflanagan1/phpstan-no-magic-methods-or-property-hooks": 20,
         "ianflanagan1/phpstan-no-match-defaults-or-switches-on-closed-families": 20,
         "ianflanagan1/phpstan-no-misnamed-foreach-values-over-plural-variables-and-properties": 20,
         "ianflanagan1/phpstan-no-parameter-defaults-except-inherited": 20,

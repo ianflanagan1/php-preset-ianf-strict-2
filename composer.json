@@ -13,6 +13,7 @@
         "ianflanagan1/phpstan-no-dependency-cycles-between-classes": "dev-main",
         "ianflanagan1/phpstan-no-extends-except-php-exceptions-and-listed-parents": "dev-main",
         "ianflanagan1/phpstan-no-getters": "dev-main",
+        "ianflanagan1/phpstan-no-magic-methods-or-property-hooks": "dev-main",
         "ianflanagan1/phpstan-no-match-defaults-or-switches-on-closed-families": "dev-main",
         "ianflanagan1/phpstan-no-misnamed-foreach-values-over-plural-variables-and-properties": "dev-main",
         "ianflanagan1/phpstan-no-parameter-defaults-except-inherited": "dev-main",
