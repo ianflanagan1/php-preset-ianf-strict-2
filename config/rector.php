@@ -7,6 +7,9 @@ use Rector\CodingStyle\Rector\FuncCall\CallUserFuncToMethodCallRector;
 use Rector\CodingStyle\Rector\FuncCall\FunctionFirstClassCallableRector;
 use Rector\Config\RectorConfig;
 use Rector\Php81\Rector\Array_\ArrayToFirstClassCallableRector;
+use Rector\Privatization\Rector\ClassConst\PrivatizeFinalClassConstantRector;
+use Rector\Privatization\Rector\ClassMethod\PrivatizeFinalClassMethodRector;
+use Rector\Privatization\Rector\Property\PrivatizeFinalClassPropertyRector;
 
 /*
  * Rector's settings for every project on this preset. The fix task passes this file with
@@ -37,6 +40,14 @@ use Rector\Php81\Rector\Array_\ArrayToFirstClassCallableRector;
  *   namespace's strlen where one is declared, and 'Helper::shout' into Helper::shout(...$args),
  *   as above.
  *
+ * The three Privatize rules make a final class's protected constants, methods and properties
+ * private, since no subclass can use them, unless a parent or trait declares the member (decided
+ * 2026-12-27). They replace Pint's protected_to_private, which leaves out every class that extends
+ * another or uses a trait. Unlike it, they leave protected an enum's members, magic methods
+ * (__construct among them), a const statement that declares several constants, and protected(set).
+ * They are listed one by one because Rector's privatization set also brings
+ * PrivatizeLocalGetterToPropertyRector, which replaces a call to a getter with the property.
+ *
  * Each further set or rule is a decision of its own: it rewrites code in every project at once.
  */
 return RectorConfig::configure()
@@ -45,5 +56,8 @@ return RectorConfig::configure()
         NameAllArgumentsRector::class,
         ArrayToFirstClassCallableRector::class,
         CallUserFuncToMethodCallRector::class,
+        PrivatizeFinalClassConstantRector::class,
+        PrivatizeFinalClassMethodRector::class,
+        PrivatizeFinalClassPropertyRector::class,
     ])
     ->withSkip([FunctionFirstClassCallableRector::class]);
