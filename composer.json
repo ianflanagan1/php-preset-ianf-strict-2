@@ -10,7 +10,14 @@
     ],
     "require": {
         "php": "^8.5",
+        "ianflanagan1/phpstan-no-dependency-cycles-between-classes": "dev-main",
+        "ianflanagan1/phpstan-no-extends-except-php-exceptions-and-listed-parents": "dev-main",
+        "ianflanagan1/phpstan-no-getters": "dev-main",
+        "ianflanagan1/phpstan-no-match-defaults-or-switches-on-closed-families": "dev-main",
         "ianflanagan1/phpstan-no-misnamed-foreach-values-over-plural-variables-and-properties": "dev-main",
+        "ianflanagan1/phpstan-no-parameter-defaults-except-inherited": "dev-main",
+        "ianflanagan1/phpstan-no-static-methods-taking-their-own-class": "dev-main",
+        "ianflanagan1/phpstan-no-static-state-outside-listed-paths": "dev-main",
         "ianflanagan1/phpstan-only-checked-phpdoc-tags": "dev-main",
         "ianflanagan1/rector-name-all-arguments": "dev-main",
         "ianflanagan1/rector-name-foreach-values-after-plural-variables-and-properties": "dev-main",
@@ -28,11 +35,7 @@
         },
         {
             "type": "path",
-            "url": "$HOME/projects/php/phpstan-rules/only-checked-phpdoc-tags"
-        },
-        {
-            "type": "path",
-            "url": "$HOME/projects/php/phpstan-rules/no-misnamed-foreach-values-over-plural-variables-and-properties"
+            "url": "$HOME/projects/php/phpstan-rules/*"
         },
         {
             "type": "path",

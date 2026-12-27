@@ -10,8 +10,7 @@ A preset: it names and pins the tools a project's checks run, holds their
 settings, and gives every project the same tasks, with Go's names and meanings.
 It holds no check of its own and no code a project calls: its custom PHPStan and
 Rector rules are packages of their own, which the preset requires:
-phpstan-only-checked-phpdoc-tags,
-phpstan-no-misnamed-foreach-values-over-plural-variables-and-properties,
+the PHPStan ones that [Custom PHPStan rules](#custom-phpstan-rules) lists,
 rector-name-all-arguments and
 rector-name-foreach-values-after-plural-variables-and-properties.
 
@@ -26,7 +25,7 @@ so a project that requires it in `require-dev` gets those versions in its
 | `composer.json` | The tools, pinned: PHPStan, spaze/phpstan-disallowed-calls, Pint, PHPUnit, Rector, Infection, and the custom rules' packages, which [What it is](#what-it-is) names | `"ianflanagan1/php-preset-ianf-strict-2": "dev-main"` in its `require-dev`, with the repositories below |
 | `plugin.json` | The devbox packages: PHP, Composer, pcov (Infection's coverage driver), go-task and coupled | `"include": ["path:$HOME/projects/php/presets/php-preset-ianf-strict-2/plugin.json"]` in its `devbox.json` |
 | `Taskfile.project.yml` | `setup`, `pre-commit`, `check`, `fix`, `fix:check`, `lint`, `analyze`, `test:unit`, `test:all` (alias `test`) and `test:mutation`, each run in the project's directory | Each task in its `Taskfile.yml` runs `task -t vendor/ianflanagan1/php-preset-ianf-strict-2/Taskfile.project.yml <task>` |
-| `config/phpstan.neon` | PHPStan at level 10, with phpstan-only-checked-phpdoc-tags and phpstan-no-misnamed-foreach-values-over-plural-variables-and-properties, checked exceptions, and the calls, classes and constants no code may use, banned through spaze/phpstan-disallowed-calls | The tasks pass it with `--configuration` |
+| `config/phpstan.neon` | PHPStan at level 10, with the [custom rules](#custom-phpstan-rules) and their settings, checked exceptions, and the calls, classes and constants no code may use, banned through spaze/phpstan-disallowed-calls | The tasks pass it with `--configuration` |
 | `config/exemptions.neon` | Every exemption the preset gives a PHPStan rule; see [Exemptions](#exemptions) | `config/phpstan.neon` includes it |
 | `config/pint.json` | Pint's rules | The tasks pass it with `--config` |
 | `config/rector.php` | Rector's PHP-version set, for the release `composer.json` asks for, name-all-arguments, name-foreach-values-after-plural-variables-and-properties, the rules that rewrite array callables and `call_user_func`, and those that make a final class's protected members private | The tasks pass it with `--config` |
@@ -59,13 +58,16 @@ them itself:
 "repositories": [
     {"type": "path", "url": "$HOME/projects/php/presets/php-preset-ianf-strict-2"},
     {"type": "vcs", "url": "https://github.com/ianflanagan1/name-all-arguments"},
-    {"type": "path", "url": "$HOME/projects/php/phpstan-rules/only-checked-phpdoc-tags"},
-    {"type": "path", "url": "$HOME/projects/php/phpstan-rules/no-misnamed-foreach-values-over-plural-variables-and-properties"},
+    {"type": "path", "url": "$HOME/projects/php/phpstan-rules/*"},
     {"type": "path", "url": "$HOME/projects/php/rector-rules/name-foreach-values-after-plural-variables-and-properties"}
 ],
 "minimum-stability": "dev",
 "prefer-stable": true
 ```
+
+The `*` offers Composer every PHPStan rule's checkout, so a rule the preset adds
+needs only `composer update` in a project. Composer installs just those the
+preset requires.
 
 `minimum-stability` is `dev` because the preset and the custom rules' packages
 are required at `dev-main` until they are tagged; `prefer-stable` keeps
@@ -120,7 +122,7 @@ preset runs takes a list. PHPStan's own rules and other packages' take none.
 
 | Tool | How |
 |---|---|
-| PHPStan | `analyze`, at level 10, with bans through spaze/phpstan-disallowed-calls on what no code does whatever its role (such as `eval`, `assert`, sleeping, mocks, dependency-injection containers and reaching past visibility), checked exceptions, phpstan-only-checked-phpdoc-tags (every PHPDoc tag PHPStan takes as true without checking it, `@throws` and conditional types among them), phpstan-no-misnamed-foreach-values-over-plural-variables-and-properties (a `foreach` value the Rector rule below couldn't safely rename), a ban on the four calls that make a lazy object (`ReflectionClass::newLazyGhost`, `newLazyProxy`, `resetAsLazyGhost` and `resetAsLazyProxy`), whose first property read runs code its class doesn't declare, `checkMissingOverrideMethodAttribute`, and `reportMaybesInMethodSignatures` (an override whose PHPDoc `@param` takes less, or whose `@return` gives more, than the method it overrides) |
+| PHPStan | `analyze`, at level 10, with bans through spaze/phpstan-disallowed-calls on what no code does whatever its role (such as `eval`, `assert`, sleeping, mocks, dependency-injection containers and reaching past visibility), checked exceptions, the [custom rules](#custom-phpstan-rules), a ban on the four calls that make a lazy object (`ReflectionClass::newLazyGhost`, `newLazyProxy`, `resetAsLazyGhost` and `resetAsLazyProxy`), whose first property read runs code its class doesn't declare, `checkMissingOverrideMethodAttribute`, and `reportMaybesInMethodSignatures` (an override whose PHPDoc `@param` takes less, or whose `@return` gives more, than the method it overrides) |
 | Pint | `fix`, and with `--test` in `fix:check`, with `config/pint.json`: PSR-12 and the rules it adds, among them the order of a class's members: by kind, then public, protected, private, and in each of those static first. Members of one group stay in the order they were written, so related ones can sit together |
 | Rector | `fix`, and with `--dry-run` in `fix:check`: the PHP-version set for the minor release `composer.json` asks for, name-all-arguments, name-foreach-values-after-plural-variables-and-properties (`$classes as $c` becomes `$classes as $class`; phpstan-no-misnamed-foreach-values-over-plural-variables-and-properties reports each loop it leaves, so neither is enabled without the other), and, so PHPStan can follow each call, `ArrayToFirstClassCallableRector` (`[$this, 'method']` becomes `$this->method(...)`; the set already brings it) and `CallUserFuncToMethodCallRector` (`call_user_func([$object, 'method'], $x)` becomes `$object->method($x)`), without the set's `FunctionFirstClassCallableRector`; and `PrivatizeFinalClassConstantRector`, `PrivatizeFinalClassMethodRector` and `PrivatizeFinalClassPropertyRector`, which make a final class's protected members private unless a parent or trait declares them. Each further set or rule is a decision of its own, since it rewrites every project at once |
 | PHPUnit | `test:unit` and `test:all`, failing on every issue it reports (`failOnAllIssues`), and strict about output and global state |
@@ -128,13 +130,30 @@ preset runs takes a list. PHPStan's own rules and other packages' take none.
 | `composer validate`, `composer audit` | `lint` and `analyze` |
 | coupled | `lint`; pinned in `plugin.json` |
 
+### Custom PHPStan rules
+
+Each is a package of its own, under `~/projects/php/phpstan-rules/`, whose README says exactly what it reports.
+
+| Package | Reports | Set by the preset |
+|---|---|---|
+| phpstan-only-checked-phpdoc-tags | Every PHPDoc tag PHPStan takes as true without checking it, `@throws` and conditional types among them | |
+| phpstan-no-misnamed-foreach-values-over-plural-variables-and-properties | A `foreach` value the Rector rule above couldn't safely rename | |
+| phpstan-no-match-defaults-or-switches-on-closed-families | A default arm in a `match` on an enum, a sealed type or a union of final classes, and a `switch` on one | |
+| phpstan-no-parameter-defaults-except-inherited | A parameter with a default value, in an interface too, unless the method it overrides or implements has it | |
+| phpstan-no-extends-except-php-exceptions-and-listed-parents | A class that extends another, unless the parent is one of PHP's own exceptions or is listed | `allowedParents`: `PHPUnit\Framework\TestCase` |
+| phpstan-no-dependency-cycles-between-classes | Classes that depend on each other in a cycle, a sealed type and its variants counted as one | |
+| phpstan-no-static-state-outside-listed-paths | A static property or static variable | `paths`: `tests/*` |
+| phpstan-no-static-methods-taking-their-own-class | A static method that takes a value of its own class, which should be an instance method: `$bag->count($member)`, not `ImmutableBag::count($bag, $member)` | |
+| phpstan-no-getters | A method that only returns a property, unless an interface or a parent declares it | |
+
 ### Known gaps
 
 | Gap | Why |
 |---|---|
 | Nothing checks which role's code references which | deptrac did, with layers that told each role from a directory named for it, such as `src/Core/`. Code is named for its subject now, so the preset stopped running deptrac on 2026-12-27. A check that tells roles from the code is to replace it |
 | Nothing stops core code from reading a file, the clock, randomness, the network, a database, a process, the console, a global log or configuration, or from calling code that does | php-ianf-strict-baseline banned each outside the directories of the roles that may perform it, and followed the core's calls. Those directories were named for roles too, so the checks went when the preset stopped requiring the baseline, on 2026-12-27. `config/phpstan.neon` keeps the bans that hold for every role |
-| Nothing reports a default arm in a `match` on an enum or sealed type, a `switch` on one, a default parameter value, a class that extends another, classes that depend on each other in a cycle, a static property or variable, or a long function or script in an adapter or entrypoint | They were php-ianf-strict-baseline's own PHPStan rules, which went with it. Each is to come back as a package of its own, as phpstan-only-checked-phpdoc-tags is |
+| Nothing reports a long function or script in an adapter or entrypoint | php-ianf-strict-baseline did, by the same directories. It too waits on a check that tells roles from the code |
+| Nothing reports a conversion between two of a project's types declared on one of them | A conversion (`Celsius::toFahrenheit()`) has the same signature as a view that gives another type (`Order::total()`) and as a factory method (`ImmutableSet::fromList()`), so no check could tell them apart. What a conversion on each type leads to, the two depending on each other, phpstan-no-dependency-cycles-between-classes reports |
 | String callables aren't rewritten | Rector's two rules for them can name a different function or class than the string did: a string callable names one from the global namespace, and the same name in code is read from the file's namespace. `FunctionFirstClassCallableRector`, which the PHP-version set brings and `config/rector.php` skips, turns `'Helper::shout'` in a namespaced file into `Helper::shout(...)`, which names the namespace's `Helper`. `CallUserFuncArrayToVariadicRector`, which isn't enabled, turns `call_user_func_array('strlen', $args)` into `strlen(...$args)`, which calls the namespace's `strlen` where one is declared, and `'Helper::shout'` likewise. With Rector 2.9.4 |
 | PHPStan doesn't analyse this preset's own `config/rector.php` | It crashes there: Rector's bootstrap autoloader includes a Rector class that another autoloader PHPStan called has already included ("Cannot redeclare interface Rector\RuleDoc\Contract\DocumentedRuleInterface"), with Rector 2.9.4 and PHPStan 2.4.0, and with Rector 2.8.5 and PHPStan 2.3.7. Only this checkout lists the file; in a project it is under `vendor/`. Pint, Rector and the suppression ban still read it |
 
