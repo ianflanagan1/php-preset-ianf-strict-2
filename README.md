@@ -24,6 +24,7 @@ so a project that requires it in `require-dev` gets those versions in its
 | `plugin.json` | The devbox packages: PHP, Composer, pcov (Infection's coverage driver), go-task and coupled | `"include": ["path:$HOME/projects/php/presets/php-preset-ianf-strict-2/plugin.json"]` in its `devbox.json` |
 | `Taskfile.project.yml` | `setup`, `pre-commit`, `check`, `fix`, `fix:check`, `lint`, `analyze`, `test:unit`, `test:all` (alias `test`) and `test:mutation`, each run in the project's directory | Each task in its `Taskfile.yml` runs `task -t vendor/ianflanagan1/php-preset-ianf-strict-2/Taskfile.project.yml <task>` |
 | `config/phpstan.neon` | PHPStan at level 10, with the baseline's rules and spaze/phpstan-disallowed-calls | The tasks pass it with `--configuration` |
+| `config/exemptions.neon` | Every exemption the preset gives a PHPStan rule; see [Exemptions](#exemptions) | `config/phpstan.neon` includes it |
 | `config/rector.php` | Rector's PHP-version set, for the release `composer.json` asks for, name-all-arguments, and the rules that rewrite array callables and `call_user_func` | The tasks pass it with `--config` |
 | `config/phpunit.xml`, `config/infection.json5` | PHPUnit's and Infection's settings, as templates | The tasks write each to the project's `cache/` with the project's absolute path in it, and pass that copy |
 | `.github/workflows/check.yml` | CI: `task setup`, then `task check`, on each push and pull request, each action pinned by commit SHA | A reusable workflow: `uses: ianflanagan1/php-preset-ianf-strict-2/.github/workflows/check.yml@<commit SHA>`. It can't pass until the preset is published, since CI can't reach a path on this machine |
@@ -105,6 +106,16 @@ A stale `composer.lock` fails `lint`, not `fix:check`, because no fixer can
 bring it up to date: that takes `composer update`, which chooses versions.
 `composer validate` runs with `--no-check-all`, which leaves out only its
 warnings about version constraints, since the preset's are exact on purpose.
+
+## Exemptions
+
+A custom PHPStan rule that needs exemptions takes a list of them from a
+parameter, in the one form phpstan-exemptions
+(`~/projects/php/phpstan-exemptions`) gives every rule. `config/exemptions.neon`
+holds every list. Each entry names one class or method and the reason, and holds
+only in the tests of the project that declares it. A project has no way to add
+one of its own: an entry is a commit here. There are none yet, since no rule the
+preset runs takes a list. PHPStan's own rules and other packages' take none.
 
 ## Tools
 

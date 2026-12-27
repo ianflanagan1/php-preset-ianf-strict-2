@@ -1,0 +1,10 @@
+# Every exemption the preset gives a PHPStan rule: a class or method the rule doesn't report on in
+# the tests of the project that declares it, and why. An entry needs Ian's agreement, like any
+# other loosening of a check. The form is ianflanagan1/phpstan-exemptions', whose README gives it.
+#
+# There are none: no rule the preset runs takes a list yet. The first goes here as
+#
+# parameters:
+#     <the rule's parameter>:
+#         ownTests:
+#             'App\Money::parse()': "why its tests need it"

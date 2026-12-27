@@ -10,6 +10,7 @@
 includes:
     - %currentWorkingDirectory%/vendor/spaze/phpstan-disallowed-calls/extension.neon
     - %currentWorkingDirectory%/vendor/ianflanagan1/php-ianf-strict-baseline/config/phpstan.neon
+    - exemptions.neon
 
 parameters:
     # PHPStan's strictest. PHPStan reads the level only from the file it is given and what that
