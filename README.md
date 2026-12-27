@@ -150,7 +150,7 @@ Each is a package of its own, under `~/projects/php/phpstan-rules/`, whose READM
 | phpstan-no-static-state-outside-listed-paths | A static property or static variable | `paths`: `tests/*` |
 | phpstan-no-static-methods-taking-their-own-class | A static method that takes a value of its own class, which should be an instance method: `$bag->count($member)`, not `ImmutableBag::count($bag, $member)` | |
 | phpstan-no-getters | A method that only returns a property, unless an interface or a parent declares it | |
-| phpstan-no-magic-methods-or-property-hooks | A magic method other than the constructor, unless a package's interface or class has it, and a property hook with a body | |
+| phpstan-no-implicitly-called-methods | Code that PHP runs with no call that names it: a magic method other than the constructor, a property hook with a body, and a class that takes on `ArrayAccess`, `Countable`, `Iterator`, `IteratorAggregate` or `JsonSerializable`. A magic method or interface that a package's interface or class has is allowed | |
 
 ### Array functions
 
