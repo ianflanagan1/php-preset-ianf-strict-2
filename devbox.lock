@@ -95,41 +95,41 @@
         }
       }
     },
-    "php85Packages.composer@2.10.3": {
-      "last_modified": "2026-11-04T21:12:09Z",
-      "resolved": "github:NixOS/nixpkgs/6dadaf4375be35033e1c84395adbd53ff5fded96#php85Packages.composer",
+    "php85Packages.composer@2.11.4": {
+      "last_modified": "2026-12-26T05:38:13Z",
+      "resolved": "github:NixOS/nixpkgs/dc6ea0273c338051f4e9a3cbfc6f6525e1a04aa0#php85Packages.composer",
       "source": "devbox-search",
-      "version": "2.10.3",
+      "version": "2.11.4",
       "systems": {
         "aarch64-darwin": {
           "outputs": [
             {
               "name": "out",
-              "path": "/nix/store/8zp4kw5h7qbpykvgqahl872zkvdgxmvr-composer-2.10.3",
+              "path": "/nix/store/vz62fxrqd108d3d2wc5cjhr6ac3hgj8s-composer-2.11.4",
               "default": true
             }
           ],
-          "store_path": "/nix/store/8zp4kw5h7qbpykvgqahl872zkvdgxmvr-composer-2.10.3"
+          "store_path": "/nix/store/vz62fxrqd108d3d2wc5cjhr6ac3hgj8s-composer-2.11.4"
         },
         "aarch64-linux": {
           "outputs": [
             {
               "name": "out",
-              "path": "/nix/store/akaqpnidwk5nf0jq9q4a2n77s67131k8-composer-2.10.3",
+              "path": "/nix/store/55z49y1q97y094s6il0bjsh0zcn371a9-composer-2.11.4",
               "default": true
             }
           ],
-          "store_path": "/nix/store/akaqpnidwk5nf0jq9q4a2n77s67131k8-composer-2.10.3"
+          "store_path": "/nix/store/55z49y1q97y094s6il0bjsh0zcn371a9-composer-2.11.4"
         },
         "x86_64-linux": {
           "outputs": [
             {
               "name": "out",
-              "path": "/nix/store/yr1napnphhvq7wvvc8f8ry83js38vfxn-composer-2.10.3",
+              "path": "/nix/store/nabpblpj21g7pxr52d6c3d4xlqp4wcgr-composer-2.11.4",
               "default": true
             }
           ],
-          "store_path": "/nix/store/yr1napnphhvq7wvvc8f8ry83js38vfxn-composer-2.10.3"
+          "store_path": "/nix/store/nabpblpj21g7pxr52d6c3d4xlqp4wcgr-composer-2.11.4"
         }
       }
     },
