@@ -24,7 +24,7 @@ so a project that requires it in `require-dev` gets those versions in its
 | `plugin.json` | The devbox packages: PHP, Composer, pcov (Infection's coverage driver), go-task and coupled | `"include": ["path:$HOME/projects/php/presets/php-preset-ianf-strict-2/plugin.json"]` in its `devbox.json` |
 | `Taskfile.project.yml` | `setup`, `pre-commit`, `check`, `fix`, `fix:check`, `lint`, `analyze`, `test:unit`, `test:all` (alias `test`) and `test:mutation`, each run in the project's directory | Each task in its `Taskfile.yml` runs `task -t vendor/ianflanagan1/php-preset-ianf-strict-2/Taskfile.project.yml <task>` |
 | `config/phpstan.neon` | PHPStan at level 10, with the baseline's rules and spaze/phpstan-disallowed-calls | The tasks pass it with `--configuration` |
-| `config/rector.php` | Rector's PHP-version set, for the release `composer.json` asks for, and name-all-arguments | The tasks pass it with `--config` |
+| `config/rector.php` | Rector's PHP-version set, for the release `composer.json` asks for, name-all-arguments, and the rules that rewrite array callables and `call_user_func` | The tasks pass it with `--config` |
 | `config/deptrac.yaml`, `config/phpunit.xml`, `config/infection.json5` | deptrac's, PHPUnit's and Infection's settings, as templates | The tasks write each to the project's `cache/` with the project's absolute path in it, and pass that copy |
 | `.github/workflows/check.yml` | CI: `task setup`, then `task check`, on each push and pull request, each action pinned by commit SHA | A reusable workflow: `uses: ianflanagan1/php-preset-ianf-strict-2/.github/workflows/check.yml@<commit SHA>`. It can't pass until the preset is published, since CI can't reach a path on this machine |
 
@@ -117,7 +117,7 @@ warnings about version constraints, since the preset's are exact on purpose.
 | PHPStan | `analyze`, at level 10, with php-ianf-strict-baseline's rules and its bans through spaze/phpstan-disallowed-calls, and `checkMissingOverrideMethodAttribute` |
 | deptrac | `analyze`, with php-ianf-strict-baseline's layers |
 | Pint | `fix`, and with `--test` in `fix:check`, with php-ianf-strict-baseline's rules |
-| Rector | `fix`, and with `--dry-run` in `fix:check`: the PHP-version set for the minor release `composer.json` asks for, and name-all-arguments. Each further set or rule is a decision of its own, since it rewrites every project at once |
+| Rector | `fix`, and with `--dry-run` in `fix:check`: the PHP-version set for the minor release `composer.json` asks for, name-all-arguments, and, so PHPStan can follow each call, `ArrayToFirstClassCallableRector` (`[$this, 'method']` becomes `$this->method(...)`; the set already brings it) and `CallUserFuncToMethodCallRector` (`call_user_func([$object, 'method'], $x)` becomes `$object->method($x)`), without the set's `FunctionFirstClassCallableRector`. Each further set or rule is a decision of its own, since it rewrites every project at once |
 | PHPUnit | `test:unit` and `test:all`, failing on every issue it reports (`failOnAllIssues`), and strict about output and global state |
 | Infection | `test:mutation`, with pcov, at 100% MSI and 100% covered MSI |
 | `composer validate`, `composer audit` | `lint` and `analyze` |
@@ -128,6 +128,7 @@ warnings about version constraints, since the preset's are exact on purpose.
 
 | Gap | Why |
 |---|---|
+| String callables aren't rewritten | Rector's two rules for them can name a different function or class than the string did: a string callable names one from the global namespace, and the same name in code is read from the file's namespace. `FunctionFirstClassCallableRector`, which the PHP-version set brings and `config/rector.php` skips, turns `'Helper::shout'` in a namespaced file into `Helper::shout(...)`, which names the namespace's `Helper`. `CallUserFuncArrayToVariadicRector`, which isn't enabled, turns `call_user_func_array('strlen', $args)` into `strlen(...$args)`, which calls the namespace's `strlen` where one is declared, and `'Helper::shout'` likewise. With Rector 2.9.4 |
 | PHPStan doesn't analyse this preset's own `config/rector.php` | It crashes there: Rector's bootstrap autoloader includes a Rector class that another autoloader PHPStan called has already included ("Cannot redeclare interface Rector\RuleDoc\Contract\DocumentedRuleInterface"), with Rector 2.9.4 and PHPStan 2.4.0, and with Rector 2.8.5 and PHPStan 2.3.7. Only this checkout lists the file; in a project it is under `vendor/`. Pint, Rector and the suppression ban still read it |
 
 ## Local development
