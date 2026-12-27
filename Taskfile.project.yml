@@ -227,7 +227,7 @@ tasks:
       - |
         found=""
         for file in phpstan.neon phpstan.neon.dist phpstan.dist.neon phpstan-baseline.neon phpstan-baseline.php \
-          deptrac.yaml deptrac.yml deptrac.php pint.json phpunit.xml phpunit.xml.dist phpunit.dist.xml \
+          pint.json phpunit.xml phpunit.xml.dist phpunit.dist.xml \
           rector.php infection.json5 infection.json infection.json5.dist infection.json.dist \
           .php-cs-fixer.php .php-cs-fixer.dist.php; do
           [ ! -e "$file" ] || found="$found
@@ -243,7 +243,7 @@ tasks:
       - coupled
 
   analyze:
-    desc: PHPStan, deptrac and composer audit; reports, fixes nothing
+    desc: PHPStan and composer audit; reports, fixes nothing
     dir: "{{.USER_WORKING_DIR}}"
     cmds:
       # PHPStan keeps its result cache only when at least one analysed path is a directory, so
@@ -299,15 +299,6 @@ tasks:
         EOF
         [ "$#" -gt 0 ] || exit 0
         vendor/bin/phpstan analyse --configuration {{.PHPSTAN_CONFIG}} --no-progress --memory-limit=1G "$@"
-      # deptrac over the project's code, the directories composer.json's autoload.psr-4 names,
-      # with php-ianf-strict-baseline's layers.
-      - |
-        {{.COMPOSER_DIRS}}
-        {{.RENDER}}
-        has_php autoload || exit 0
-        paths=$(composer_dirs autoload json) || exit 1
-        render {{shellQuote (joinPath .CONFIG_DIR "deptrac.yaml")}} cache/deptrac/deptrac.yaml PATHS "$paths"
-        vendor/bin/deptrac analyse --config-file=cache/deptrac/deptrac.yaml --no-progress
       # The vulnerability step: fails on a locked dependency with a known advisory.
       - composer audit --locked --no-interaction
 

@@ -9,7 +9,7 @@ python-preset-ianf-strict-2.
 A preset: it names and pins the tools a project's checks run, holds their
 settings, and gives every project the same tasks, with Go's names and meanings.
 It holds no check of its own and no code a project calls: the PHPStan rules,
-deptrac layers, Pint rules and `verify` command are php-ianf-strict-baseline's,
+Pint rules and `verify` command are php-ianf-strict-baseline's,
 and the Rector rule is rector-name-all-arguments', which the preset requires.
 
 It is a Composer package. Its dependencies are the tools, each pinned exactly,
@@ -20,40 +20,38 @@ so a project that requires it in `require-dev` gets those versions in its
 
 | File | What it holds | How a project uses it |
 |---|---|---|
-| `composer.json` | The tools, pinned: PHPStan, spaze/phpstan-disallowed-calls, deptrac, Pint, PHPUnit, Rector, Infection, php-ianf-strict-baseline and rector-name-all-arguments | `"ianflanagan1/php-preset-ianf-strict-2": "dev-main"` in its `require-dev`, with the repositories below |
+| `composer.json` | The tools, pinned: PHPStan, spaze/phpstan-disallowed-calls, Pint, PHPUnit, Rector, Infection, php-ianf-strict-baseline and rector-name-all-arguments | `"ianflanagan1/php-preset-ianf-strict-2": "dev-main"` in its `require-dev`, with the repositories below |
 | `plugin.json` | The devbox packages: PHP, Composer, pcov (Infection's coverage driver), go-task and coupled | `"include": ["path:$HOME/projects/php/presets/php-preset-ianf-strict-2/plugin.json"]` in its `devbox.json` |
 | `Taskfile.project.yml` | `setup`, `pre-commit`, `check`, `fix`, `fix:check`, `lint`, `analyze`, `test:unit`, `test:all` (alias `test`) and `test:mutation`, each run in the project's directory | Each task in its `Taskfile.yml` runs `task -t vendor/ianflanagan1/php-preset-ianf-strict-2/Taskfile.project.yml <task>` |
 | `config/phpstan.neon` | PHPStan at level 10, with the baseline's rules and spaze/phpstan-disallowed-calls | The tasks pass it with `--configuration` |
 | `config/rector.php` | Rector's PHP-version set, for the release `composer.json` asks for, name-all-arguments, and the rules that rewrite array callables and `call_user_func` | The tasks pass it with `--config` |
-| `config/deptrac.yaml`, `config/phpunit.xml`, `config/infection.json5` | deptrac's, PHPUnit's and Infection's settings, as templates | The tasks write each to the project's `cache/` with the project's absolute path in it, and pass that copy |
+| `config/phpunit.xml`, `config/infection.json5` | PHPUnit's and Infection's settings, as templates | The tasks write each to the project's `cache/` with the project's absolute path in it, and pass that copy |
 | `.github/workflows/check.yml` | CI: `task setup`, then `task check`, on each push and pull request, each action pinned by commit SHA | A reusable workflow: `uses: ianflanagan1/php-preset-ianf-strict-2/.github/workflows/check.yml@<commit SHA>`. It can't pass until the preset is published, since CI can't reach a path on this machine |
 
 Pint's rules are the baseline's `config/pint.json`, which the tasks pass
-directly. deptrac, PHPUnit and Infection read each path from the directory of
-the file that names it, and deptrac expands no parameter in an import, so their
-settings are written to the project's `cache/` before each run, with the
+directly. PHPUnit and Infection read each path from the directory of
+the file that names it, so their settings are written to the project's `cache/` before each run, with the
 project's directories in them. PHPStan expands `%currentWorkingDirectory%`, so
 its settings are used where they are.
 
 The preset's tasks fix no layout. A project's code is in the directories its
 `composer.json` maps namespaces to in `autoload.psr-4`, and its tests in those
-of `autoload-dev.psr-4`: deptrac, PHPUnit's source and Infection read the first,
+of `autoload-dev.psr-4`: PHPUnit's source and Infection read the first,
 PHPUnit's test suite the second. A script is any file without an extension
 whose first line is a shebang naming php, wherever it is. A namespace mapped to
 the project's root fails the tasks, since its code would take in `vendor/` and
 `cache/`.
 
-php-ianf-strict-baseline's checks still take each role from a directory: its
-deptrac layers from `src/Core/`, `src/Ports/`, `src/Orchestrators/`,
-`src/Adapters/Driving/`, `src/Adapters/Driven/`, `src/Fakes/` and
-`src/Testing/`, and its bans and length limits from `bin/`, `public/` and
-`tests/`. Code elsewhere is in no deptrac layer, so deptrac passes it without
-reading what it references, and the bans treat it as code in none of the
-directories they allow an operation in. That holds until the baseline's rules
-move into the preset and stop reading roles from directories.
+php-ianf-strict-baseline's PHPStan rules still take each role from a directory:
+its bans and length limits name `src/Adapters/Driving/`, `src/Adapters/Driven/`,
+`bin/`, `public/` and `tests/`, and its rule that follows the core's calls to an
+impure operation reads only `src/Core/`. The bans treat code elsewhere as code in
+none of the directories they allow an operation in, so it may perform none, and
+nothing follows its calls. That holds until the baseline's rules move into the
+preset and stop reading roles from directories.
 
 A project can't add settings of its own for PHPStan,
-deptrac, Pint, PHPUnit, Rector or Infection, and can't require
+Pint, PHPUnit, Rector or Infection, and can't require
 phpstan/extension-installer: `lint` refuses them, because the tasks pass the
 preset's on the command line and would ignore a project's, or a project's would
 change what the checks mean.
@@ -80,7 +78,7 @@ every other package at a release.
 | `fix` | Every fixer, fixes applied: `composer install` (`vendor/` follows `composer.lock`), Rector, then Pint. It fails only when a tool errors, never on a finding it can't fix |
 | `fix:check` | The same without fixing: Rector with `--dry-run` and Pint with `--test`. It fails if either would change a file |
 | `lint` | `composer validate` (which fails on a stale `composer.lock`), the pinned PHP (devbox's, the release `plugin.json` pins, with `require.php` at its minor release and no `config.platform.php`), php-ianf-strict-baseline's `verify`, the ban on comments and attributes that turn a check off, the ban on a project's own tool settings, and `coupled` |
-| `analyze` | PHPStan, deptrac over the project's code (`autoload.psr-4`'s directories), and `composer audit` |
+| `analyze` | PHPStan and `composer audit` |
 | `test:unit` | PHPUnit, every test not in the `integration` group |
 | `test:all` (alias `test`) | PHPUnit, every test, including those in the `integration` group, which need real outside services |
 | `test:mutation` | Infection over the project's code (`autoload.psr-4`'s directories), running every test against each mutant. It fails below 100% MSI and 100% covered MSI |
@@ -115,7 +113,6 @@ warnings about version constraints, since the preset's are exact on purpose.
 | Tool | How |
 |---|---|
 | PHPStan | `analyze`, at level 10, with php-ianf-strict-baseline's rules and its bans through spaze/phpstan-disallowed-calls, and `checkMissingOverrideMethodAttribute` |
-| deptrac | `analyze`, with php-ianf-strict-baseline's layers |
 | Pint | `fix`, and with `--test` in `fix:check`, with php-ianf-strict-baseline's rules |
 | Rector | `fix`, and with `--dry-run` in `fix:check`: the PHP-version set for the minor release `composer.json` asks for, name-all-arguments, and, so PHPStan can follow each call, `ArrayToFirstClassCallableRector` (`[$this, 'method']` becomes `$this->method(...)`; the set already brings it) and `CallUserFuncToMethodCallRector` (`call_user_func([$object, 'method'], $x)` becomes `$object->method($x)`), without the set's `FunctionFirstClassCallableRector`. Each further set or rule is a decision of its own, since it rewrites every project at once |
 | PHPUnit | `test:unit` and `test:all`, failing on every issue it reports (`failOnAllIssues`), and strict about output and global state |
@@ -128,6 +125,7 @@ warnings about version constraints, since the preset's are exact on purpose.
 
 | Gap | Why |
 |---|---|
+| Nothing checks which role's code references which | deptrac did, with php-ianf-strict-baseline's layers, which told each role from a directory named for it, such as `src/Core/`. Code is named for its subject now, so the preset stopped running deptrac on 2026-12-27. A check that tells roles from the code is to replace it. The baseline still requires deptrac, so the package stays in `vendor/`, unused |
 | String callables aren't rewritten | Rector's two rules for them can name a different function or class than the string did: a string callable names one from the global namespace, and the same name in code is read from the file's namespace. `FunctionFirstClassCallableRector`, which the PHP-version set brings and `config/rector.php` skips, turns `'Helper::shout'` in a namespaced file into `Helper::shout(...)`, which names the namespace's `Helper`. `CallUserFuncArrayToVariadicRector`, which isn't enabled, turns `call_user_func_array('strlen', $args)` into `strlen(...$args)`, which calls the namespace's `strlen` where one is declared, and `'Helper::shout'` likewise. With Rector 2.9.4 |
 | PHPStan doesn't analyse this preset's own `config/rector.php` | It crashes there: Rector's bootstrap autoloader includes a Rector class that another autoloader PHPStan called has already included ("Cannot redeclare interface Rector\RuleDoc\Contract\DocumentedRuleInterface"), with Rector 2.9.4 and PHPStan 2.4.0, and with Rector 2.8.5 and PHPStan 2.3.7. Only this checkout lists the file; in a project it is under `vendor/`. Pint, Rector and the suppression ban still read it |
 

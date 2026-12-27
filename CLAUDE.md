@@ -19,7 +19,7 @@ Run each as `devbox run -- task <name>`:
 | `fix` | Every fixer, fixes applied: `composer install`, Rector and Pint. Fails only when a tool errors, never on a finding it can't fix |
 | `fix:check` | The same without fixing: Rector `--dry-run` and Pint `--test`; fails if either would change a file |
 | `lint` | The project's own guardrails: `composer validate`, the pinned PHP, php-ianf-strict-baseline's `verify`, no comment that turns a check off, no tool settings of the project's own, and `coupled` |
-| `analyze` | PHPStan (level 10, with the baseline's rules), deptrac and `composer audit` |
+| `analyze` | PHPStan (level 10, with the baseline's rules) and `composer audit` |
 | `test:unit` | PHPUnit, every test not in the `integration` group |
 | `test:all` (alias `test`) | PHPUnit, every test |
 | `test:mutation` | Infection at 100% MSI and 100% covered MSI |
@@ -32,7 +32,7 @@ project.
 
 ## Tools and layout
 
-- This repository is a preset: it pins tools and holds their settings and the shared tasks. It holds no check of its own and no code a project calls. A PHPStan rule or a deptrac layer belongs in php-ianf-strict-baseline, a Rector rule in a repository of its own, which the preset then pins.
+- This repository is a preset: it pins tools and holds their settings and the shared tasks. It holds no check of its own and no code a project calls. A PHPStan rule belongs in php-ianf-strict-baseline, a Rector rule in a repository of its own, which the preset then pins.
 - The files projects use are `Taskfile.project.yml`, `plugin.json` and `config/`. `Taskfile.yml` and `devbox.json` are this repository's. A tool's pin is in `composer.json`'s `require`; PHP, Composer, pcov, go-task and coupled are in `plugin.json`.
 - Projects name this checkout through `$HOME` in a Composer path repository until it is published, so a change to a project-facing file takes effect in every project at once: run `devbox run -- task check` after one in each project under `~/projects/php/` on the preset: php-result-object, php-test-only, php-value-equality, php-value-collections and php-email-address.
 - When a tool or rule is left out, or a check can't reach something, record why in the file that leaves it out and in README.md.
@@ -48,4 +48,4 @@ checkout's copy, so a change made in a slot reaches them only when it lands.
 
 ## Depends on a repository being phased out
 
-php-ianf-strict-baseline is being phased out, and this preset is what replaces it, but the preset still requires the baseline, from GitHub, for its PHPStan rules, deptrac layers and `verify`, and every project on the preset runs `php-ianf-strict-baseline verify` in `lint` and lists the baseline's GitHub repository in its `composer.json`. Before the baseline goes, move those into this preset or a package of their own, then drop the requirement here and the repository entry and `verify` call from each project and from php-ianf-strict-template.
+php-ianf-strict-baseline is being phased out, and this preset is what replaces it, but the preset still requires the baseline, from GitHub, for its PHPStan and Pint rules and `verify`, and every project on the preset runs `php-ianf-strict-baseline verify` in `lint` and lists the baseline's GitHub repository in its `composer.json`. Before the baseline goes, move those into this preset or a package of their own, then drop the requirement here and the repository entry and `verify` call from each project and from php-ianf-strict-template.

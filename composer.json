@@ -10,7 +10,6 @@
     ],
     "require": {
         "php": "^8.5",
-        "deptrac/deptrac": "4.7.3",
         "ianflanagan1/php-ianf-strict-baseline": "dev-main",
         "ianflanagan1/rector-name-all-arguments": "dev-main",
         "infection/infection": "0.35.15",
