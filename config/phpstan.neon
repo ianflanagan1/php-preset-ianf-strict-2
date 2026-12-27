@@ -25,3 +25,15 @@ parameters:
     # Reports an override whose PHPDoc @param takes less, or whose @return gives more, than the
     # method it overrides, which PHPStan otherwise reports only when the native types differ.
     reportMaybesInMethodSignatures: true
+    # A lazy object of any class, a final one among them, runs an initializer its class doesn't
+    # declare at its first property read or write, so no reader of the code can see that code run.
+    # These four are the only calls that make one; ReflectionClass's other lazy-object methods act
+    # on one already made.
+    disallowedMethodCalls:
+        -
+            method:
+                - 'ReflectionClass::newLazyGhost()'
+                - 'ReflectionClass::newLazyProxy()'
+                - 'ReflectionClass::resetAsLazyGhost()'
+                - 'ReflectionClass::resetAsLazyProxy()'
+            message: 'makes a lazy object, whose first property read or write runs an initializer its class doesn''t declare; build the object with its factory method where the code needs it, or, to put off costly work, pass a Closure that does it and call it where the value is needed'
