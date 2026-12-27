@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "a5c026ddbd91b93cedf4e15be6f61c13",
+    "content-hash": "13a5ad9dca2e421ef50cb270205cb76b",
     "packages": [
         {
             "name": "colinodell/json5",
@@ -974,6 +974,54 @@
                 "phpstan-extension",
                 "phpstan-rule",
                 "static analysis"
+            ],
+            "transport-options": {
+                "relative": false
+            }
+        },
+        {
+            "name": "ianflanagan1/rector-add-override-attributes",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "/Users/ian/projects/php/rector-rules/add-override-attributes",
+                "reference": "8e3f303b994ce62b1f8bfa8cb0c1c98081e4c17b"
+            },
+            "require": {
+                "php": "^8.3",
+                "rector/rector": "^2.8"
+            },
+            "require-dev": {
+                "infection/infection": "^0.35",
+                "laravel/pint": "^1.32",
+                "phpstan/phpstan": "^2.1",
+                "phpunit/phpunit": "^12.5"
+            },
+            "type": "rector-extension",
+            "autoload": {
+                "psr-4": {
+                    "IanFlanagan\\RectorRules\\AddOverrideAttributes\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "IanFlanagan\\RectorRules\\AddOverrideAttributes\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Ian Flanagan"
+                }
+            ],
+            "description": "A Rector rule that adds the Override attribute to each method that overrides or implements another and lacks it.",
+            "keywords": [
+                "rector",
+                "rector-extension",
+                "rector-rule",
+                "refactoring"
             ],
             "transport-options": {
                 "relative": false
@@ -5325,6 +5373,7 @@
         "ianflanagan1/phpstan-no-static-methods-taking-their-own-class": 20,
         "ianflanagan1/phpstan-no-static-state-outside-listed-paths": 20,
         "ianflanagan1/phpstan-only-checked-phpdoc-tags": 20,
+        "ianflanagan1/rector-add-override-attributes": 20,
         "ianflanagan1/rector-name-all-arguments": 20,
         "ianflanagan1/rector-name-foreach-values-after-plural-variables-and-properties": 20,
         "ianflanagan1/rector-replace-scalar-conversion-functions-with-casts": 20

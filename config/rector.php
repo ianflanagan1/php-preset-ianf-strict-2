@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use IanFlanagan\RectorRules\AddOverrideAttributes\AddOverrideAttributesRector;
 use IanFlanagan\RectorRules\NameAllArguments\NameAllArgumentsRector;
 use IanFlanagan\RectorRules\NameForeachValuesAfterPluralVariablesAndProperties\NameForeachValuesAfterPluralVariablesAndPropertiesRector;
 use IanFlanagan\RectorRules\ReplaceScalarConversionFunctionsWithCasts\ReplaceScalarConversionFunctionsWithCastsRector;
@@ -60,6 +61,12 @@ use Rector\Privatization\Rector\Property\PrivatizeFinalClassPropertyRector;
  * code that doesn't parse for an argument name-all-arguments has named: strval(value: 5) became
  * (string) (value: 5), so Pint failed on the file.
  *
+ * AddOverrideAttributesRector adds #[\Override] to each method that overrides or implements another
+ * and lacks it (decided 2026-12-27): the methods checkMissingOverrideMethodAttribute, in
+ * config/phpstan.neon, reports. That setting stays, to catch what the rule misses. The cost is that
+ * a method that overrides another by accident, as when a library adds one of the same name to an
+ * interface, is marked as meant rather than reported, and shows only in the diff.
+ *
  * Each further set or rule is a decision of its own: it rewrites code in every project at once.
  */
 return RectorConfig::configure()
@@ -68,6 +75,7 @@ return RectorConfig::configure()
         NameAllArgumentsRector::class,
         NameForeachValuesAfterPluralVariablesAndPropertiesRector::class,
         ReplaceScalarConversionFunctionsWithCastsRector::class,
+        AddOverrideAttributesRector::class,
         ArrayToFirstClassCallableRector::class,
         CallUserFuncToMethodCallRector::class,
         PrivatizeFinalClassConstantRector::class,
