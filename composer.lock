@@ -633,7 +633,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-implicitly-called-methods",
-                "reference": "35bddb193ef0bdbac3703cc4bb21b703060c6cff"
+                "reference": "b7574e62d75568517ab854053c451037592304c6"
             },
             "require": {
                 "php": "^8.3",

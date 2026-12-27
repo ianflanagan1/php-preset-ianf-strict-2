@@ -34,8 +34,8 @@ includes:
     # No method only returns a property, which is public and read-only instead.
     - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-getters/rules.neon
     # No class has a magic method but its constructor, a property hook, or one of the interfaces
-    # ArrayAccess, Countable, Iterator, IteratorAggregate and JsonSerializable, since PHP runs the
-    # code of each with no call that names it.
+    # ArrayAccess, Countable, Iterator, IteratorAggregate, JsonSerializable and Serializable, since
+    # PHP runs the code of each with no call that names it.
     - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-implicitly-called-methods/rules.neon
     - exemptions.neon
 
