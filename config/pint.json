@@ -41,7 +41,6 @@
         },
         "single_quote": true,
         "new_expression_parentheses": true,
-        "modernize_types_casting": true,
         "phpdoc_var_without_name": true,
         "global_namespace_import": {
             "import_classes": true,

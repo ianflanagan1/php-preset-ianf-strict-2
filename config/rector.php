@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use IanFlanagan\RectorRules\NameAllArguments\NameAllArgumentsRector;
 use IanFlanagan\RectorRules\NameForeachValuesAfterPluralVariablesAndProperties\NameForeachValuesAfterPluralVariablesAndPropertiesRector;
+use IanFlanagan\RectorRules\ReplaceScalarConversionFunctionsWithCasts\ReplaceScalarConversionFunctionsWithCastsRector;
 use Rector\CodingStyle\Rector\FuncCall\CallUserFuncToMethodCallRector;
 use Rector\CodingStyle\Rector\FuncCall\FunctionFirstClassCallableRector;
 use Rector\Config\RectorConfig;
@@ -54,6 +55,11 @@ use Rector\Privatization\Rector\Property\PrivatizeFinalClassPropertyRector;
  * alone where renaming might change what the code does, and phpstan-no-misnamed-foreach-values-over-plural-variables-and-properties,
  * which config/phpstan.neon includes, reports each it leaves. Never enable one without the other.
  *
+ * ReplaceScalarConversionFunctionsWithCastsRector turns intval($x), floatval($x), doubleval($x), strval($x) and
+ * boolval($x) into casts (decided 2026-12-27). It replaces Pint's modernize_types_casting, which writes
+ * code that doesn't parse for an argument name-all-arguments has named: strval(value: 5) became
+ * (string) (value: 5), so Pint failed on the file.
+ *
  * Each further set or rule is a decision of its own: it rewrites code in every project at once.
  */
 return RectorConfig::configure()
@@ -61,6 +67,7 @@ return RectorConfig::configure()
     ->withRules([
         NameAllArgumentsRector::class,
         NameForeachValuesAfterPluralVariablesAndPropertiesRector::class,
+        ReplaceScalarConversionFunctionsWithCastsRector::class,
         ArrayToFirstClassCallableRector::class,
         CallUserFuncToMethodCallRector::class,
         PrivatizeFinalClassConstantRector::class,

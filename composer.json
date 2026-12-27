@@ -21,6 +21,7 @@
         "ianflanagan1/phpstan-only-checked-phpdoc-tags": "dev-main",
         "ianflanagan1/rector-name-all-arguments": "dev-main",
         "ianflanagan1/rector-name-foreach-values-after-plural-variables-and-properties": "dev-main",
+        "ianflanagan1/rector-replace-scalar-conversion-functions-with-casts": "dev-main",
         "infection/infection": "0.35.15",
         "laravel/pint": "1.32.3",
         "phpstan/phpstan": "2.4.0",
@@ -40,6 +41,10 @@
         {
             "type": "path",
             "url": "$HOME/projects/php/rector-rules/name-foreach-values-after-plural-variables-and-properties"
+        },
+        {
+            "type": "path",
+            "url": "$HOME/projects/php/rector-rules/replace-scalar-conversion-functions-with-casts"
         }
     ],
     "minimum-stability": "dev",
