@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "4e74f0eedc1e20409ba5b2f15f806ecf",
+    "content-hash": "5b02e5519dc3679695c7b526897e5b42",
     "packages": [
         {
             "name": "colinodell/json5",
@@ -560,6 +560,63 @@
                 "static analysis"
             ],
             "time": "2026-12-13T21:18:46+00:00"
+        },
+        {
+            "name": "ianflanagan1/phpstan-only-checked-phpdoc-tags",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "/Users/ian/projects/php/phpstan-rules/only-checked-phpdoc-tags",
+                "reference": "4ff557f128fefb6c28333f3ac7c0a7d2c8aa2f69"
+            },
+            "require": {
+                "php": "^8.3",
+                "phpstan/phpstan": "^2.1"
+            },
+            "require-dev": {
+                "laravel/pint": "^1.32",
+                "phpunit/phpunit": "^12.5"
+            },
+            "type": "phpstan-extension",
+            "extra": {
+                "phpstan": {
+                    "includes": [
+                        "rules.neon"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "IanFlanagan\\PhpstanRules\\OnlyCheckedPhpdocTags\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "IanFlanagan\\PhpstanRules\\OnlyCheckedPhpdocTags\\Tests\\": "tests/"
+                },
+                "classmap": [
+                    "tests/data/"
+                ]
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Ian Flanagan"
+                }
+            ],
+            "description": "PHPStan rule reporting every PHPDoc tag that PHPStan takes as true without checking it",
+            "keywords": [
+                "phpdoc",
+                "phpstan",
+                "phpstan-extension",
+                "phpstan-rule",
+                "static analysis"
+            ],
+            "transport-options": {
+                "relative": false
+            }
         },
         {
             "name": "ianflanagan1/rector-name-all-arguments",
@@ -5688,6 +5745,7 @@
     "minimum-stability": "dev",
     "stability-flags": {
         "ianflanagan1/php-ianf-strict-baseline": 20,
+        "ianflanagan1/phpstan-only-checked-phpdoc-tags": 20,
         "ianflanagan1/rector-name-all-arguments": 20
     },
     "prefer-stable": true,

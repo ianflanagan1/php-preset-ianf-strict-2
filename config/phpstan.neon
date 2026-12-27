@@ -10,6 +10,9 @@
 includes:
     - %currentWorkingDirectory%/vendor/spaze/phpstan-disallowed-calls/extension.neon
     - %currentWorkingDirectory%/vendor/ianflanagan1/php-ianf-strict-baseline/config/phpstan.neon
+    # Reports every PHPDoc tag PHPStan takes as true without holding the code to it, so each type
+    # PHPStan gives the project's code is one something checked.
+    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-only-checked-phpdoc-tags/rules.neon
     - exemptions.neon
 
 parameters:

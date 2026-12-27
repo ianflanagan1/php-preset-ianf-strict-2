@@ -11,6 +11,7 @@
     "require": {
         "php": "^8.5",
         "ianflanagan1/php-ianf-strict-baseline": "dev-main",
+        "ianflanagan1/phpstan-only-checked-phpdoc-tags": "dev-main",
         "ianflanagan1/rector-name-all-arguments": "dev-main",
         "infection/infection": "0.35.15",
         "laravel/pint": "1.32.3",
@@ -27,6 +28,10 @@
         {
             "type": "vcs",
             "url": "https://github.com/ianflanagan1/name-all-arguments"
+        },
+        {
+            "type": "path",
+            "url": "$HOME/projects/php/phpstan-rules/only-checked-phpdoc-tags"
         }
     ],
     "minimum-stability": "dev",

@@ -9,8 +9,9 @@ python-preset-ianf-strict-2.
 A preset: it names and pins the tools a project's checks run, holds their
 settings, and gives every project the same tasks, with Go's names and meanings.
 It holds no check of its own and no code a project calls: the PHPStan rules,
-Pint rules and `verify` command are php-ianf-strict-baseline's,
-and the Rector rule is rector-name-all-arguments', which the preset requires.
+Pint rules and `verify` command are php-ianf-strict-baseline's, beside
+phpstan-only-checked-phpdoc-tags' rule, and the Rector rule is
+rector-name-all-arguments', which the preset requires.
 
 It is a Composer package. Its dependencies are the tools, each pinned exactly,
 so a project that requires it in `require-dev` gets those versions in its
@@ -20,10 +21,10 @@ so a project that requires it in `require-dev` gets those versions in its
 
 | File | What it holds | How a project uses it |
 |---|---|---|
-| `composer.json` | The tools, pinned: PHPStan, spaze/phpstan-disallowed-calls, Pint, PHPUnit, Rector, Infection, php-ianf-strict-baseline and rector-name-all-arguments | `"ianflanagan1/php-preset-ianf-strict-2": "dev-main"` in its `require-dev`, with the repositories below |
+| `composer.json` | The tools, pinned: PHPStan, spaze/phpstan-disallowed-calls, Pint, PHPUnit, Rector, Infection, php-ianf-strict-baseline, phpstan-only-checked-phpdoc-tags and rector-name-all-arguments | `"ianflanagan1/php-preset-ianf-strict-2": "dev-main"` in its `require-dev`, with the repositories below |
 | `plugin.json` | The devbox packages: PHP, Composer, pcov (Infection's coverage driver), go-task and coupled | `"include": ["path:$HOME/projects/php/presets/php-preset-ianf-strict-2/plugin.json"]` in its `devbox.json` |
 | `Taskfile.project.yml` | `setup`, `pre-commit`, `check`, `fix`, `fix:check`, `lint`, `analyze`, `test:unit`, `test:all` (alias `test`) and `test:mutation`, each run in the project's directory | Each task in its `Taskfile.yml` runs `task -t vendor/ianflanagan1/php-preset-ianf-strict-2/Taskfile.project.yml <task>` |
-| `config/phpstan.neon` | PHPStan at level 10, with the baseline's rules and spaze/phpstan-disallowed-calls | The tasks pass it with `--configuration` |
+| `config/phpstan.neon` | PHPStan at level 10, with the baseline's rules, phpstan-only-checked-phpdoc-tags and spaze/phpstan-disallowed-calls | The tasks pass it with `--configuration` |
 | `config/exemptions.neon` | Every exemption the preset gives a PHPStan rule; see [Exemptions](#exemptions) | `config/phpstan.neon` includes it |
 | `config/rector.php` | Rector's PHP-version set, for the release `composer.json` asks for, name-all-arguments, and the rules that rewrite array callables and `call_user_func` | The tasks pass it with `--config` |
 | `config/phpunit.xml`, `config/infection.json5` | PHPUnit's and Infection's settings, as templates | The tasks write each to the project's `cache/` with the project's absolute path in it, and pass that copy |
@@ -64,14 +65,15 @@ them itself:
 "repositories": [
     {"type": "path", "url": "$HOME/projects/php/presets/php-preset-ianf-strict-2"},
     {"type": "vcs", "url": "https://github.com/ianflanagan1/php-ianf-strict-baseline"},
-    {"type": "vcs", "url": "https://github.com/ianflanagan1/name-all-arguments"}
+    {"type": "vcs", "url": "https://github.com/ianflanagan1/name-all-arguments"},
+    {"type": "path", "url": "$HOME/projects/php/phpstan-rules/only-checked-phpdoc-tags"}
 ],
 "minimum-stability": "dev",
 "prefer-stable": true
 ```
 
-`minimum-stability` is `dev` because the preset, the baseline and the Rector
-rule are required at `dev-main` until they are tagged; `prefer-stable` keeps
+`minimum-stability` is `dev` because the preset, the baseline, the PHPDoc
+rule and the Rector rule are required at `dev-main` until they are tagged; `prefer-stable` keeps
 every other package at a release.
 
 | Task | Runs |
@@ -123,7 +125,7 @@ preset runs takes a list. PHPStan's own rules and other packages' take none.
 
 | Tool | How |
 |---|---|
-| PHPStan | `analyze`, at level 10, with php-ianf-strict-baseline's rules and its bans through spaze/phpstan-disallowed-calls, and `checkMissingOverrideMethodAttribute` |
+| PHPStan | `analyze`, at level 10, with php-ianf-strict-baseline's rules and its bans through spaze/phpstan-disallowed-calls, phpstan-only-checked-phpdoc-tags (every PHPDoc tag PHPStan takes as true without checking it, `@throws` and conditional types among them), and `checkMissingOverrideMethodAttribute` |
 | Pint | `fix`, and with `--test` in `fix:check`, with php-ianf-strict-baseline's rules |
 | Rector | `fix`, and with `--dry-run` in `fix:check`: the PHP-version set for the minor release `composer.json` asks for, name-all-arguments, and, so PHPStan can follow each call, `ArrayToFirstClassCallableRector` (`[$this, 'method']` becomes `$this->method(...)`; the set already brings it) and `CallUserFuncToMethodCallRector` (`call_user_func([$object, 'method'], $x)` becomes `$object->method($x)`), without the set's `FunctionFirstClassCallableRector`. Each further set or rule is a decision of its own, since it rewrites every project at once |
 | PHPUnit | `test:unit` and `test:all`, failing on every issue it reports (`failOnAllIssues`), and strict about output and global state |
