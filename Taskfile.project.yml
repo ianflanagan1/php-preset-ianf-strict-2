@@ -13,6 +13,8 @@ version: "3"
 vars:
   CONFIG_DIR: '{{joinPath .TASKFILE_DIR "config"}}'
   PHPSTAN_CONFIG: '{{shellQuote (joinPath .TASKFILE_DIR "config" "phpstan.neon")}}'
+  # The same, and the ban on PHP's array functions, for a project that requires php-value-collections.
+  PHPSTAN_COLLECTIONS_CONFIG: '{{shellQuote (joinPath .TASKFILE_DIR "config" "phpstan-with-collections.neon")}}'
   RECTOR_CONFIG: '{{shellQuote (joinPath .TASKFILE_DIR "config" "rector.php")}}'
   PLUGIN_JSON: '{{shellQuote (joinPath .TASKFILE_DIR "plugin.json")}}'
   PINT_CONFIG: '{{shellQuote (joinPath .TASKFILE_DIR "config" "pint.json")}}'
@@ -300,7 +302,10 @@ tasks:
         $(git ls-files --cached --others --exclude-standard)
         EOF
         [ "$#" -gt 0 ] || exit 0
-        vendor/bin/phpstan analyse --configuration {{.PHPSTAN_CONFIG}} --no-progress --memory-limit=1G "$@"
+        config={{.PHPSTAN_CONFIG}}
+        collections=$(php -r '$c = json_decode((string) file_get_contents("composer.json"), true); echo isset($c["require"]["ianflanagan1/php-value-collections"]) ? "yes" : "no";') || exit 1
+        [ "$collections" = no ] || config={{.PHPSTAN_COLLECTIONS_CONFIG}}
+        vendor/bin/phpstan analyse --configuration "$config" --no-progress --memory-limit=1G "$@"
       # The vulnerability step: fails on a locked dependency with a known advisory.
       - composer audit --locked --no-interaction
 

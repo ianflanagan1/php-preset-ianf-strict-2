@@ -27,6 +27,7 @@ so a project that requires it in `require-dev` gets those versions in its
 | `plugin.json` | The devbox packages: PHP, Composer, pcov (Infection's coverage driver), go-task and coupled | `"include": ["path:$HOME/projects/php/presets/php-preset-ianf-strict-2/plugin.json"]` in its `devbox.json` |
 | `Taskfile.project.yml` | `setup`, `pre-commit`, `check`, `fix`, `fix:check`, `lint`, `analyze`, `test:unit`, `test:all` (alias `test`) and `test:mutation`, each run in the project's directory | Each task in its `Taskfile.yml` runs `task -t vendor/ianflanagan1/php-preset-ianf-strict-2/Taskfile.project.yml <task>` |
 | `config/phpstan.neon` | PHPStan at level 10, with the [custom rules](#custom-phpstan-rules) and their settings, checked exceptions, and the calls, classes and constants no code may use, banned through spaze/phpstan-disallowed-calls | The tasks pass it with `--configuration` |
+| `config/phpstan-with-collections.neon` | `config/phpstan.neon`, and the [ban on PHP's array functions](#array-functions) | `analyze` passes it instead for a project whose `composer.json` requires `ianflanagan1/php-value-collections` |
 | `config/exemptions.neon` | Every exemption the preset gives a PHPStan rule; see [Exemptions](#exemptions) | `config/phpstan.neon` includes it |
 | `config/pint.json` | Pint's rules | The tasks pass it with `--config` |
 | `config/rector.php` | Rector's PHP-version set, for the release `composer.json` asks for, name-all-arguments, name-foreach-values-after-plural-variables-and-properties, replace-scalar-conversion-functions-with-casts, the rules that rewrite array callables and `call_user_func`, and those that make a final class's protected members private | The tasks pass it with `--config` |
@@ -148,12 +149,24 @@ Each is a package of its own, under `~/projects/php/phpstan-rules/`, whose READM
 | phpstan-no-static-methods-taking-their-own-class | A static method that takes a value of its own class, which should be an instance method: `$bag->count($member)`, not `ImmutableBag::count($bag, $member)` | |
 | phpstan-no-getters | A method that only returns a property, unless an interface or a parent declares it | |
 
+### Array functions
+
+In a project whose `composer.json` requires `ianflanagan1/php-value-collections`, no code calls a PHP function that computes a value from an array: a collection's own operation does it. phpstan-disallowed-calls reports each call and says what to write instead. The ban holds in tests and adapters too, which make a list of an array that PHP's or a package's code gives them (`ImmutableList::fromArray($rows)->map(...)`).
+
+| | Functions |
+|---|---|
+| Banned | Every `array_*` function but those allowed below; `count`, `sizeof`, `iterator_count`, `in_array`, `implode`, `join`, `range`, `key_exists`, `preg_grep`, `shuffle`, `compact` and `extract`; the functions that sort an array or move its internal pointer; and `max` and `min` of one array |
+| Allowed | `array_values`, `array_keys` and `iterator_to_array`, which give the list `fromArray()` takes; `array_is_list` and `array_key_exists`, which parse an array from outside; and functions that split a string into an array, such as `explode` |
+
+A project that doesn't require the package has nothing to call instead, so the ban leaves it alone. That covers the packages the collections are built from, and php-value-collections itself, with no list of exemptions.
+
 ### Known gaps
 
 | Gap | Why |
 |---|---|
 | Nothing checks which role's code references which | deptrac did, with layers that told each role from a directory named for it, such as `src/Core/`. Code is named for its subject now, so the preset stopped running deptrac on 2026-12-27. A check that tells roles from the code is to replace it |
 | Nothing stops core code from reading a file, the clock, randomness, the network, a database, a process, the console, a global log or configuration, or from calling code that does | php-ianf-strict-baseline banned each outside the directories of the roles that may perform it, and followed the core's calls. Those directories were named for roles too, so the checks went when the preset stopped requiring the baseline, on 2026-12-27. `config/phpstan.neon` keeps the bans that hold for every role |
+| Nothing stops code in a project with php-value-collections from holding an array, or from computing a value from one in a `foreach` | Adapters and entrypoints may hold arrays, so a rule on array types waits on a check that tells roles from the code. A `foreach` that only computes needs a custom rule, which isn't written |
 | Nothing reports a long function or script in an adapter or entrypoint | php-ianf-strict-baseline did, by the same directories. It too waits on a check that tells roles from the code |
 | Nothing reports a conversion between two of a project's types declared on one of them | A conversion (`Celsius::toFahrenheit()`) has the same signature as a view that gives another type (`Order::total()`) and as a factory method (`ImmutableSet::fromList()`), so no check could tell them apart. What a conversion on each type leads to, the two depending on each other, phpstan-no-dependency-cycles-between-classes reports |
 | String callables aren't rewritten | Rector's two rules for them can name a different function or class than the string did: a string callable names one from the global namespace, and the same name in code is read from the file's namespace. `FunctionFirstClassCallableRector`, which the PHP-version set brings and `config/rector.php` skips, turns `'Helper::shout'` in a namespaced file into `Helper::shout(...)`, which names the namespace's `Helper`. `CallUserFuncArrayToVariadicRector`, which isn't enabled, turns `call_user_func_array('strlen', $args)` into `strlen(...$args)`, which calls the namespace's `strlen` where one is declared, and `'Helper::shout'` likewise. With Rector 2.9.4 |
