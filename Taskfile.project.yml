@@ -15,8 +15,7 @@ vars:
   PHPSTAN_CONFIG: '{{shellQuote (joinPath .TASKFILE_DIR "config" "phpstan.neon")}}'
   RECTOR_CONFIG: '{{shellQuote (joinPath .TASKFILE_DIR "config" "rector.php")}}'
   PLUGIN_JSON: '{{shellQuote (joinPath .TASKFILE_DIR "plugin.json")}}'
-  # Pint's rules are php-ianf-strict-baseline's, which the preset requires.
-  PINT_CONFIG: vendor/ianflanagan1/php-ianf-strict-baseline/config/pint.json
+  PINT_CONFIG: '{{shellQuote (joinPath .TASKFILE_DIR "config" "pint.json")}}'
   # Sets "$@" to the project's PHP files: tracked, or untracked and not ignored, ending in .php,
   # and each script without an extension, wherever it is, whose first line is a shebang naming
   # php. The tools take them on the command line, since paths in the preset's settings would
@@ -180,7 +179,7 @@ tasks:
         fi
 
   lint:
-    desc: Check the project's own guardrails (composer.json and its lock, pinned PHP, the baseline's verify, no suppression comments, no settings of its own, coupled markers); reports, fixes nothing
+    desc: Check the project's own guardrails (composer.json and its lock, pinned PHP, cache/ ignored, no suppression comments, no settings of its own, coupled markers); reports, fixes nothing
     dir: "{{.USER_WORKING_DIR}}"
     cmds:
       # composer.lock matches composer.json. Here rather than in fix:check, because no fixer can
@@ -209,10 +208,14 @@ tasks:
           echo "PHP isn't the release the preset pins:$problems" >&2
           exit 1
         fi
-      # php-ianf-strict-baseline's own check of the project.
-      - vendor/bin/php-ianf-strict-baseline verify
+      # The tools keep their caches in the project's cache/, which git must ignore.
+      - |
+        if ! grep -q '^/cache/ *$' .gitignore 2>/dev/null; then
+          echo ".gitignore: add the line /cache/, for the directory the tools keep their caches in" >&2
+          exit 1
+        fi
       # The no-escape-hatches step: no comment or attribute turns a check off for some code. Fix
-      # the code, or ask for the guardrail to change in the preset or the baseline.
+      # the code, or ask for the guardrail to change in the preset.
       - |
         {{.SET_PHP_FILES}}
         [ "$#" -gt 0 ] || exit 0
@@ -234,7 +237,7 @@ tasks:
         $file"
         done
         if grep -q '"name": "phpstan/extension-installer"' composer.lock; then found="$found
-        phpstan/extension-installer in composer.lock, which makes PHPStan include the baseline's settings a second time: composer remove it"; fi
+        phpstan/extension-installer in composer.lock, which makes PHPStan include the rules' settings a second time: composer remove it"; fi
         if [ -n "$found" ]; then
           echo "The project has settings of its own for a tool the preset sets up: delete them; the preset's apply:$found" >&2
           exit 1
@@ -261,8 +264,7 @@ tasks:
       # than through PHPStan's excludePaths, because PHPStan fails when it finds no file to
       # analyse, which is so in the preset's checkout, whose only PHP is there.
       #
-      # php-ianf-strict-baseline's rule that follows the core's calls parses every file they reach,
-      # which takes more than PHP's default 128M in a worker.
+      # PHP's default limit of 128M can be too little for a worker on a larger project.
       - |
         set --
         dirs="

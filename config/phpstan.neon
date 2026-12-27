@@ -9,27 +9,120 @@
 # second time: lint refuses it.
 includes:
     - %currentWorkingDirectory%/vendor/spaze/phpstan-disallowed-calls/extension.neon
-    - %currentWorkingDirectory%/vendor/ianflanagan1/php-ianf-strict-baseline/config/phpstan.neon
     # Reports every PHPDoc tag PHPStan takes as true without holding the code to it, so each type
     # PHPStan gives the project's code is one something checked.
     - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-only-checked-phpdoc-tags/rules.neon
     - exemptions.neon
 
 parameters:
-    # PHPStan's strictest. PHPStan reads the level only from the file it is given and what that
-    # file includes directly, so php-ianf-strict-baseline's config can't set it.
+    # PHPStan's strictest. From level 4 it reports a match that leaves out a case, from 6 a
+    # parameter, return value or property with no type and an array with no value type, and from 9
+    # and 10 anything done with a mixed but testing it or passing it on.
     level: 10
     # Beside the other tools' caches, in the project's cache/, which .gitignore ignores.
     tmpDir: %currentWorkingDirectory%/cache/phpstan
+    # A method that overrides or implements another carries #[\Override], so PHPStan reports it
+    # once the method it overrides is renamed or removed.
     checkMissingOverrideMethodAttribute: true
     # Reports an override whose PHPDoc @param takes less, or whose @return gives more, than the
     # method it overrides, which PHPStan otherwise reports only when the native types differ.
     reportMaybesInMethodSignatures: true
-    # A lazy object of any class, a final one among them, runs an initializer its class doesn't
-    # declare at its first property read or write, so no reader of the code can see that code run.
-    # These four are the only calls that make one; ReflectionClass's other lazy-object methods act
-    # on one already made.
+    # Checked exceptions. An exception is for a failure no caller could handle, and an expected
+    # failure is a value a function returns. PHPStan reports a checked exception that a function
+    # throws, or lets escape from a call, without a @throws tag, and an implementation whose @throws
+    # tag names one that its interface's @throws tag doesn't. Every exception is
+    # checked but an Error, a LogicException, a RuntimeException, a Random\RandomException and
+    # their subclasses, which are for what no caller could handle: a bug, or infrastructure that
+    # failed, such as a lost connection or a random source that can't be read.
+    exceptions:
+        check:
+            missingCheckedExceptionInThrows: true
+            throwTypeCovariance: true
+            tooWideThrowType: true
+        uncheckedExceptionClasses:
+            - Error
+            - LogicException
+            - RuntimeException
+            - Random\RandomException
+    # What no code does, whatever its role. An impure operation that only some roles' code may
+    # perform, such as reading a file or the clock, isn't here, since nothing yet tells a role from
+    # the code: README.md's known gaps list them.
+    disallowedFunctionCalls:
+        -
+            function:
+                - 'sleep()'
+                - 'usleep()'
+                - 'time_nanosleep()'
+                - 'time_sleep_until()'
+            message: 'sleeps, which no code does, a test included; fail the work back to whatever can wait, such as a queue that redelivers the message later'
+        -
+            function: 'eval()'
+            message: 'runs code built as text; write the code, and choose between its branches with a value'
+        -
+            function:
+                - 'call_user_func()'
+                - 'call_user_func_array()'
+            message: 'calls by a name held in a value; call the function by name, or pass a first-class callable such as trim(...) and call that'
+        -
+            function: 'assert()'
+            message: 'narrows a type with a test production builds skip; test the value with instanceof or an is_*() function and handle its not having the type'
+        -
+            function: 'get_mangled_object_vars()'
+            message: 'reads properties their visibility hides; read them through the methods their class declares'
+        -
+            function:
+                - 'mysqli_fetch_object()'
+                - 'pg_fetch_object()'
+            message: 'has the database driver build an object without its factory method; fetch the row as an array and pass its values to the factory method'
+        -
+            function: 'unserialize()'
+            message: 'builds whatever classes the data names, without their factory methods; pass [''allowed_classes'' => false], or decode JSON and pass its values to a factory method'
+            allowParamsAnywhere:
+                -
+                    position: 2
+                    name: 'options'
+                    typeString: 'array{allowed_classes: false}'
+        -
+            function:
+                - 'array_walk()'
+                - 'array_walk_recursive()'
+                - 'iterator_apply()'
+            message: 'runs a function for each element only for its effect; use a foreach loop'
     disallowedMethodCalls:
+        -
+            method:
+                - 'PHPUnit\Framework\TestCase::createMock*()'
+                - 'PHPUnit\Framework\TestCase::createStub*()'
+                - 'PHPUnit\Framework\TestCase::createConfiguredMock()'
+                - 'PHPUnit\Framework\TestCase::createConfiguredStub()'
+                - 'PHPUnit\Framework\TestCase::createPartialMock()'
+                - 'PHPUnit\Framework\TestCase::getMockBuilder()'
+            message: 'builds a scripted double; write the port''s fake by hand, once, and set its state'
+        -
+            method:
+                - 'Closure::bindTo()'
+                - 'Closure::call()'
+            message: 'binds a closure to a class to reach what its visibility hides; call the methods the class declares'
+        # Every method, the constructor among them, so that one built by ReflectionClass::getProperty()
+        # or getMethod() is reported where it is used.
+        -
+            method:
+                - 'ReflectionProperty::*()'
+                - 'ReflectionMethod::*()'
+            message: 'reaches a property or a method through reflection, past its visibility; call the methods the class declares'
+        -
+            method:
+                - 'ReflectionClass::newInstanceWithoutConstructor()'
+            message: 'builds an object without its constructor; call the class''s factory method'
+        -
+            method:
+                - 'PDOStatement::fetchObject()'
+                - 'mysqli_result::fetch_object()'
+            message: 'has the database driver build an object without its factory method; fetch the row as an array and pass its values to the factory method'
+        # A lazy object of any class, a final one among them, runs an initializer its class doesn't
+        # declare at its first property read or write, so no reader of the code can see that code run.
+        # These four are the only calls that make one; ReflectionClass's other lazy-object methods act
+        # on one already made.
         -
             method:
                 - 'ReflectionClass::newLazyGhost()'
@@ -37,3 +130,50 @@ parameters:
                 - 'ReflectionClass::resetAsLazyGhost()'
                 - 'ReflectionClass::resetAsLazyProxy()'
             message: 'makes a lazy object, whose first property read or write runs an initializer its class doesn''t declare; build the object with its factory method where the code needs it, or, to put off costly work, pass a Closure that does it and call it where the value is needed'
+    disallowedStaticCalls:
+        -
+            method:
+                - 'PHPUnit\Framework\TestCase::createStub*()'
+                - 'PHPUnit\Framework\TestCase::createConfiguredStub()'
+            message: 'builds a scripted double; write the port''s fake by hand, once, and set its state'
+        -
+            method: 'Closure::bind()'
+            message: 'binds a closure to a class to reach what its visibility hides; call the methods the class declares'
+    disallowedNamespaces:
+        -
+            namespace:
+                - 'Psr\Container\*'
+                - 'DI\*'
+                - 'Symfony\Component\DependencyInjection\*'
+                - 'Illuminate\Container\*'
+                - 'Illuminate\Contracts\Container\*'
+                - 'League\Container\*'
+                - 'Laminas\ServiceManager\*'
+                - 'Nette\DI\*'
+                - 'Pimple\*'
+            message: 'is a dependency-injection container; construct each adapter and orchestrator in the entrypoint and pass it in'
+        -
+            namespace:
+                - 'Mockery'
+                - 'Mockery\*'
+                - 'Prophecy\*'
+            message: 'is a mocking library; write the port''s fake by hand, once, and set its state'
+    disallowedConstants:
+        -
+            class: 'PDO'
+            constant:
+                - 'FETCH_CLASS'
+                - 'FETCH_INTO'
+            message: 'has PDO set an object''s properties without its factory method; fetch the row as an array and pass its values to the factory method'
+    # Global state, which no code keeps; a project's tests may.
+    disallowedSuperglobals:
+        -
+            superglobal:
+                - '$GLOBALS'
+            message: 'is global state, which no code keeps; pass state in'
+            allowIn: [tests/*]
+    disallowedKeywords:
+        -
+            keyword: 'global'
+            message: 'is global state, which no code keeps; pass state in'
+            allowIn: [tests/*]
