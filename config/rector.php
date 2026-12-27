@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use IanFlanagan\RectorRules\NameAllArguments\NameAllArgumentsRector;
+use IanFlanagan\RectorRules\NameForeachValuesAfterPluralVariablesAndProperties\NameForeachValuesAfterPluralVariablesAndPropertiesRector;
 use Rector\CodingStyle\Rector\FuncCall\CallUserFuncToMethodCallRector;
 use Rector\CodingStyle\Rector\FuncCall\FunctionFirstClassCallableRector;
 use Rector\Config\RectorConfig;
@@ -48,12 +49,18 @@ use Rector\Privatization\Rector\Property\PrivatizeFinalClassPropertyRector;
  * They are listed one by one because Rector's privatization set also brings
  * PrivatizeLocalGetterToPropertyRector, which replaces a call to a getter with the property.
  *
+ * NameForeachValuesAfterPluralVariablesAndPropertiesRector names a foreach value for the
+ * singular of the plural variable or property it loops over (decided 2026-12-27). It leaves a loop
+ * alone where renaming might change what the code does, and phpstan-no-misnamed-foreach-values-over-plural-variables-and-properties,
+ * which config/phpstan.neon includes, reports each it leaves. Never enable one without the other.
+ *
  * Each further set or rule is a decision of its own: it rewrites code in every project at once.
  */
 return RectorConfig::configure()
     ->withPhpSets()
     ->withRules([
         NameAllArgumentsRector::class,
+        NameForeachValuesAfterPluralVariablesAndPropertiesRector::class,
         ArrayToFirstClassCallableRector::class,
         CallUserFuncToMethodCallRector::class,
         PrivatizeFinalClassConstantRector::class,

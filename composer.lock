@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "4fa4a7c1ec8b31a45727709d23e5cf3c",
+    "content-hash": "a1a1ae1c783b456bac1038e983543d8f",
     "packages": [
         {
             "name": "colinodell/json5",
@@ -233,6 +233,96 @@
             "time": "2026-11-25T19:20:28+00:00"
         },
         {
+            "name": "doctrine/inflector",
+            "version": "2.1.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/doctrine/inflector.git",
+                "reference": "46351b6812b7b6d52b82c3efa5dfb786a198ec88"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/doctrine/inflector/zipball/46351b6812b7b6d52b82c3efa5dfb786a198ec88",
+                "reference": "46351b6812b7b6d52b82c3efa5dfb786a198ec88",
+                "shasum": ""
+            },
+            "require": {
+                "php": "^7.2 || ^8.0"
+            },
+            "require-dev": {
+                "doctrine/coding-standard": "^12.0 || ^14.0",
+                "phpstan/phpstan": "^1.12 || ^2.0",
+                "phpstan/phpstan-phpunit": "^1.4 || ^2.0",
+                "phpstan/phpstan-strict-rules": "^1.6 || ^2.0",
+                "phpunit/phpunit": "^8.5 || ^12.2"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Doctrine\\Inflector\\": "src"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Guilherme Blanco",
+                    "email": "guilhermeblanco@gmail.com"
+                },
+                {
+                    "name": "Roman Borschel",
+                    "email": "roman@code-factory.org"
+                },
+                {
+                    "name": "Benjamin Eberlei",
+                    "email": "kontakt@beberlei.de"
+                },
+                {
+                    "name": "Jonathan Wage",
+                    "email": "jonwage@gmail.com"
+                },
+                {
+                    "name": "Johannes Schmitt",
+                    "email": "schmittjoh@gmail.com"
+                }
+            ],
+            "description": "PHP Doctrine Inflector is a small library that can perform string manipulations with regard to upper/lowercase and singular/plural forms of words.",
+            "homepage": "https://www.doctrine-project.org/projects/inflector.html",
+            "keywords": [
+                "inflection",
+                "inflector",
+                "lowercase",
+                "manipulation",
+                "php",
+                "plural",
+                "singular",
+                "strings",
+                "uppercase",
+                "words"
+            ],
+            "support": {
+                "issues": "https://github.com/doctrine/inflector/issues",
+                "source": "https://github.com/doctrine/inflector/tree/2.1.1"
+            },
+            "funding": [
+                {
+                    "url": "https://www.doctrine-project.org/sponsorship.html",
+                    "type": "custom"
+                },
+                {
+                    "url": "https://www.patreon.com/phpdoctrine",
+                    "type": "patreon"
+                },
+                {
+                    "url": "https://tidelift.com/funding/github/packagist/doctrine%2Finflector",
+                    "type": "tidelift"
+                }
+            ],
+            "time": "2026-10-26T08:14:14+00:00"
+        },
+        {
             "name": "ergebnis/agent-detector",
             "version": "3.0.0",
             "source": {
@@ -364,6 +454,66 @@
             "time": "2026-12-02T09:50:32+00:00"
         },
         {
+            "name": "ianflanagan1/phpstan-no-misnamed-foreach-values-over-plural-variables-and-properties",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "/Users/ian/projects/php/phpstan-rules/no-misnamed-foreach-values-over-plural-variables-and-properties",
+                "reference": "d8014d67bea042a98f515c5c76e4f01ebf318c4f"
+            },
+            "require": {
+                "doctrine/inflector": "^2.1",
+                "php": "^8.3",
+                "phpstan/phpstan": "^2.4"
+            },
+            "require-dev": {
+                "laravel/pint": "^1.32",
+                "nikic/php-parser": "^5.6",
+                "phpunit/phpunit": "^12.5"
+            },
+            "type": "phpstan-extension",
+            "extra": {
+                "phpstan": {
+                    "includes": [
+                        "rules.neon"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "IanFlanagan\\PhpstanRules\\NoMisnamedForeachValuesOverPluralVariablesAndProperties\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "IanFlanagan\\PhpstanRules\\NoMisnamedForeachValuesOverPluralVariablesAndProperties\\Tests\\": "tests/"
+                },
+                "classmap": [
+                    "tests/data/"
+                ]
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Ian Flanagan"
+                }
+            ],
+            "description": "PHPStan rule reporting a foreach value not named for the singular of the plural variable or property it loops over",
+            "keywords": [
+                "foreach",
+                "naming",
+                "phpstan",
+                "phpstan-extension",
+                "phpstan-rule",
+                "static analysis"
+            ],
+            "transport-options": {
+                "relative": false
+            }
+        },
+        {
             "name": "ianflanagan1/phpstan-only-checked-phpdoc-tags",
             "version": "dev-main",
             "dist": {
@@ -426,12 +576,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/ianflanagan1/name-all-arguments.git",
-                "reference": "6a614f51b14a401e8c3c75648e5eb49f60d21a09"
+                "reference": "5810607d25a8f703fd673ef2a48cec0cd18e5f67"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/ianflanagan1/name-all-arguments/zipball/6a614f51b14a401e8c3c75648e5eb49f60d21a09",
-                "reference": "6a614f51b14a401e8c3c75648e5eb49f60d21a09",
+                "url": "https://api.github.com/repos/ianflanagan1/name-all-arguments/zipball/5810607d25a8f703fd673ef2a48cec0cd18e5f67",
+                "reference": "5810607d25a8f703fd673ef2a48cec0cd18e5f67",
                 "shasum": ""
             },
             "require": {
@@ -471,7 +621,60 @@
                 "rector-rule",
                 "refactoring"
             ],
-            "time": "2026-12-13T23:52:22+00:00"
+            "support": {
+                "source": "https://github.com/ianflanagan1/name-all-arguments/tree/main",
+                "issues": "https://github.com/ianflanagan1/name-all-arguments/issues"
+            },
+            "time": "2026-12-27T08:35:03+00:00"
+        },
+        {
+            "name": "ianflanagan1/rector-name-foreach-values-after-plural-variables-and-properties",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "/Users/ian/projects/php/rector-rules/name-foreach-values-after-plural-variables-and-properties",
+                "reference": "4551ab051a906443f724dee414086253ab2e74d8"
+            },
+            "require": {
+                "ianflanagan1/phpstan-no-misnamed-foreach-values-over-plural-variables-and-properties": "dev-main",
+                "php": "^8.3",
+                "rector/rector": "^2.8"
+            },
+            "require-dev": {
+                "infection/infection": "^0.35",
+                "laravel/pint": "^1.32",
+                "phpstan/phpstan": "^2.1",
+                "phpunit/phpunit": "^12.5"
+            },
+            "type": "rector-extension",
+            "autoload": {
+                "psr-4": {
+                    "IanFlanagan\\RectorRules\\NameForeachValuesAfterPluralVariablesAndProperties\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "IanFlanagan\\RectorRules\\NameForeachValuesAfterPluralVariablesAndProperties\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Ian Flanagan"
+                }
+            ],
+            "description": "A Rector rule that names each foreach value for the singular of the plural variable or property it loops over.",
+            "keywords": [
+                "rector",
+                "rector-extension",
+                "rector-rule",
+                "refactoring"
+            ],
+            "transport-options": {
+                "relative": false
+            }
         },
         {
             "name": "infection/abstract-testframework-adapter",
@@ -4656,8 +4859,10 @@
     "aliases": [],
     "minimum-stability": "dev",
     "stability-flags": {
+        "ianflanagan1/phpstan-no-misnamed-foreach-values-over-plural-variables-and-properties": 20,
         "ianflanagan1/phpstan-only-checked-phpdoc-tags": 20,
-        "ianflanagan1/rector-name-all-arguments": 20
+        "ianflanagan1/rector-name-all-arguments": 20,
+        "ianflanagan1/rector-name-foreach-values-after-plural-variables-and-properties": 20
     },
     "prefer-stable": true,
     "prefer-lowest": false,
