@@ -22,3 +22,6 @@ parameters:
     # Beside the other tools' caches, in the project's cache/, which .gitignore ignores.
     tmpDir: %currentWorkingDirectory%/cache/phpstan
     checkMissingOverrideMethodAttribute: true
+    # Reports an override whose PHPDoc @param takes less, or whose @return gives more, than the
+    # method it overrides, which PHPStan otherwise reports only when the native types differ.
+    reportMaybesInMethodSignatures: true

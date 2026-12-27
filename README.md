@@ -125,7 +125,7 @@ preset runs takes a list. PHPStan's own rules and other packages' take none.
 
 | Tool | How |
 |---|---|
-| PHPStan | `analyze`, at level 10, with php-ianf-strict-baseline's rules and its bans through spaze/phpstan-disallowed-calls, phpstan-only-checked-phpdoc-tags (every PHPDoc tag PHPStan takes as true without checking it, `@throws` and conditional types among them), and `checkMissingOverrideMethodAttribute` |
+| PHPStan | `analyze`, at level 10, with php-ianf-strict-baseline's rules and its bans through spaze/phpstan-disallowed-calls, phpstan-only-checked-phpdoc-tags (every PHPDoc tag PHPStan takes as true without checking it, `@throws` and conditional types among them), `checkMissingOverrideMethodAttribute`, and `reportMaybesInMethodSignatures` (an override whose PHPDoc `@param` takes less, or whose `@return` gives more, than the method it overrides) |
 | Pint | `fix`, and with `--test` in `fix:check`, with php-ianf-strict-baseline's rules |
 | Rector | `fix`, and with `--dry-run` in `fix:check`: the PHP-version set for the minor release `composer.json` asks for, name-all-arguments, and, so PHPStan can follow each call, `ArrayToFirstClassCallableRector` (`[$this, 'method']` becomes `$this->method(...)`; the set already brings it) and `CallUserFuncToMethodCallRector` (`call_user_func([$object, 'method'], $x)` becomes `$object->method($x)`), without the set's `FunctionFirstClassCallableRector`. Each further set or rule is a decision of its own, since it rewrites every project at once |
 | PHPUnit | `test:unit` and `test:all`, failing on every issue it reports (`failOnAllIssues`), and strict about output and global state |
