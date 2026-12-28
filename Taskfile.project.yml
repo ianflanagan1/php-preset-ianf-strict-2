@@ -221,7 +221,7 @@ tasks:
       - |
         {{.SET_PHP_FILES}}
         [ "$#" -gt 0 ] || exit 0
-        pattern='@phpstan-ignore|@psalm-suppress|phpcs:(ignore|disable)|@codingStandardsIgnore|@?codeCoverageIgnore|CodeCoverageIgnore|@infection-ignore-all'
+        pattern='@phpstan-ignore|@psalm-suppress|phpcs:(ignore|disable)|@codingStandardsIgnore|@?codeCoverageIgnore|CodeCoverageIgnore|@infection-ignore|@php-cs-fixer-ignore'
         if found=$(grep -inE -- "$pattern" "$@"); then
           echo "These comments or attributes turn a check off: delete each, and fix what the check reports:" >&2
           echo "$found" >&2
