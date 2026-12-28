@@ -151,6 +151,7 @@ Each is a package of its own, under `~/projects/php/phpstan-rules/`, whose READM
 | phpstan-no-static-methods-taking-their-own-class | A static method that takes a value of its own class, which should be an instance method: `$bag->count($member)`, not `ImmutableBag::count($bag, $member)` | |
 | phpstan-no-getters | A method that only returns a property, unless an interface or a parent declares it | |
 | phpstan-no-implicitly-called-methods | Code that PHP runs with no call that names it: a magic method other than the constructor, a property hook with a body, and a class that takes on `ArrayAccess`, `Countable`, `Iterator`, `IteratorAggregate`, `JsonSerializable` or `Serializable`. A magic method or interface that a package's interface or class has is allowed | |
+| phpstan-no-dropped-return-values | A call that drops the value it returns: as a statement, by a `(void)` cast, or in a variable the function never reads. It covers the project's functions and, by the settings, those of every `IanFlanagan` package, and any function's value that is or holds a `Success` or a `Failure` | `ownNamespaces`: `IanFlanagan`; `resultTypes`: php-result-type's `Success` and `Failure` |
 
 ### Array functions
 

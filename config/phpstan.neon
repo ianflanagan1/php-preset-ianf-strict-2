@@ -37,6 +37,10 @@ includes:
     # ArrayAccess, Countable, Iterator, IteratorAggregate, JsonSerializable and Serializable, since
     # PHP runs the code of each with no call that names it.
     - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-implicitly-called-methods/rules.neon
+    # No call of the project's own code, or of these packages', drops the value it returns, and no
+    # call at all drops a Success or a Failure: not as a statement, by a (void) cast, nor in a
+    # variable nothing reads.
+    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-dropped-return-values/rules.neon
     - exemptions.neon
 
 parameters:
@@ -73,6 +77,14 @@ parameters:
     noExtendsExceptPhpExceptionsAndListedParents:
         allowedParents:
             - PHPUnit\Framework\TestCase
+    # Every package of ours is held to the rule as the project's own code is. A value that is or
+    # holds a result is never dropped, whoever returns it.
+    noDroppedReturnValues:
+        ownNamespaces:
+            - IanFlanagan
+        resultTypes:
+            - IanFlanagan\PhpResultType\Success
+            - IanFlanagan\PhpResultType\Failure
     # Global state, as $GLOBALS and global are below.
     noStaticStateOutsideListedPaths:
         paths:

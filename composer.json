@@ -11,6 +11,7 @@
     "require": {
         "php": "^8.5",
         "ianflanagan1/phpstan-no-dependency-cycles-between-classes": "dev-main",
+        "ianflanagan1/phpstan-no-dropped-return-values": "dev-main",
         "ianflanagan1/phpstan-no-extends-except-php-exceptions-and-listed-parents": "dev-main",
         "ianflanagan1/phpstan-no-getters": "dev-main",
         "ianflanagan1/phpstan-no-implicitly-called-methods": "dev-main",
