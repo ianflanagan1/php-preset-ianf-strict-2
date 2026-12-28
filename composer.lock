@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "ab7f18a4048bfbe65038afce14b9b52a",
+    "content-hash": "5198d595c95a064384e4508ae98483e9",
     "packages": [
         {
             "name": "colinodell/json5",
@@ -508,12 +508,12 @@
             }
         },
         {
-            "name": "ianflanagan1/phpstan-exemptions",
+            "name": "ianflanagan1/php-rule-exemptions",
             "version": "dev-main",
             "dist": {
                 "type": "path",
-                "url": "/Users/ian/projects/php/phpstan-exemptions",
-                "reference": "172ff7ed7c4b0596f65d77fd704f3251657a6efa"
+                "url": "/Users/ian/projects/php/php-rule-exemptions",
+                "reference": "84d405780cd041391756422040436636d9f31c32"
             },
             "require": {
                 "php": "^8.3",
@@ -521,7 +521,8 @@
             },
             "require-dev": {
                 "laravel/pint": "^1.32",
-                "phpunit/phpunit": "^12.5"
+                "phpunit/phpunit": "^12.5",
+                "rector/rector": "^2.8"
             },
             "type": "library",
             "extra": {
@@ -531,12 +532,12 @@
             },
             "autoload": {
                 "psr-4": {
-                    "IanFlanagan\\PhpstanExemptions\\": "src/"
+                    "IanFlanagan\\PhpRuleExemptions\\": "src/"
                 }
             },
             "autoload-dev": {
                 "psr-4": {
-                    "IanFlanagan\\PhpstanExemptions\\Tests\\": "tests/"
+                    "IanFlanagan\\PhpRuleExemptions\\Tests\\": "tests/"
                 },
                 "classmap": [
                     "tests/data/"
@@ -550,10 +551,12 @@
                     "name": "Ian Flanagan"
                 }
             ],
-            "description": "One form of exemption list for custom PHPStan rules: which declarations a rule doesn't report on, why, and where that holds",
+            "description": "One form of exemption list for custom PHPStan and Rector rules: which declarations a rule leaves alone, why, and where that holds",
             "keywords": [
                 "phpstan",
                 "phpstan-rule",
+                "rector",
+                "rector-rule",
                 "static analysis"
             ],
             "transport-options": {
@@ -1048,10 +1051,10 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-clock-reads",
-                "reference": "768ea57fd7804add1ccc8303aa081f0234342120"
+                "reference": "c0a24236119e45afafc50620dbc86cd49d830cd7"
             },
             "require": {
-                "ianflanagan1/phpstan-exemptions": "^0.1@dev",
+                "ianflanagan1/php-rule-exemptions": "^0.1@dev",
                 "ianflanagan1/phpstan-name-bans": "^0.1@dev",
                 "php": "^8.3",
                 "phpstan/phpstan": "^2.4"

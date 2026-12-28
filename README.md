@@ -63,7 +63,7 @@ them itself:
     {"type": "path", "url": "$HOME/projects/php/presets/php-preset-ianf-strict-2"},
     {"type": "vcs", "url": "https://github.com/ianflanagan1/name-all-arguments"},
     {"type": "path", "url": "$HOME/projects/php/facts/interface-kinds"},
-    {"type": "path", "url": "$HOME/projects/php/phpstan-exemptions"},
+    {"type": "path", "url": "$HOME/projects/php/php-rule-exemptions"},
     {"type": "path", "url": "$HOME/projects/php/phpstan-name-bans"},
     {"type": "path", "url": "$HOME/projects/php/phpstan-rules/*"},
     {"type": "path", "url": "$HOME/projects/php/rector-rules/*"}
@@ -124,8 +124,8 @@ warnings about version constraints, since the preset's are exact on purpose.
 ## Exemptions
 
 A custom PHPStan rule that needs exemptions takes a list of them from a
-parameter, in the one form phpstan-exemptions
-(`~/projects/php/phpstan-exemptions`) gives every rule. `config/exemptions.neon`
+parameter, in the one form php-rule-exemptions
+(`~/projects/php/php-rule-exemptions`) gives every rule. `config/exemptions.neon`
 holds every list, of two kinds:
 
 - `ownTests` names a class or method, and holds only in the tests of the project

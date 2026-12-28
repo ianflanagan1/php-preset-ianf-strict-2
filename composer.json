@@ -70,7 +70,7 @@
         },
         {
             "type": "path",
-            "url": "$HOME/projects/php/phpstan-exemptions"
+            "url": "$HOME/projects/php/php-rule-exemptions"
         },
         {
             "type": "path",

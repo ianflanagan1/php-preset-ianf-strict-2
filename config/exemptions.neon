@@ -1,5 +1,5 @@
 # Every exemption the preset gives a PHPStan rule, and why. An entry needs Ian's agreement, like any
-# other loosening of a check. The two forms are ianflanagan1/phpstan-exemptions', whose README gives
+# other loosening of a check. The two forms are ianflanagan1/php-rule-exemptions', whose README gives
 # them:
 #
 # - ownTests: a class or method the rule doesn't report on in the tests of the project that declares it
