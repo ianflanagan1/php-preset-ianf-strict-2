@@ -1,4 +1,5 @@
-# phpstan.neon, and the ban on PHP's array functions. The analyze task passes this file instead for a
+# phpstan.neon, and the bans on PHP's array functions and on a foreach that does only what a
+# collection's method does. The analyze task passes this file instead for a
 # project whose composer.json requires ianflanagan1/php-value-collections: each value computed from a
 # collection comes from an operation of ImmutableList, ImmutableSet, ImmutableMap or ImmutableBag. It
 # holds in all the project's code, its tests and adapters among them, which make a list of an array
@@ -15,3 +16,4 @@
 includes:
     - phpstan.neon
     - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-array-functions/rules.neon
+    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-loops-that-php-value-collections-replaces/rules.neon

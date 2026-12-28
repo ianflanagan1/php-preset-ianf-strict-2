@@ -276,6 +276,7 @@ Each is a package of its own, under `~/projects/php/phpstan-rules/`, whose READM
 | phpstan-no-regex-end-anchors-that-allow-a-newline | `$` or `\Z` in a regex given to a `preg_` function, which match before a final newline too; `\z` doesn't | |
 | phpstan-no-array-walks | `array_walk()`, `array_walk_recursive()` and `iterator_apply()` | |
 | phpstan-no-array-functions | A PHP function that computes from an array, only in a project with php-value-collections: see [Array functions](#array-functions) | |
+| phpstan-no-loops-that-php-value-collections-replaces | A `foreach` over an array that only does what a method of php-value-collections does, such as `map()`, `some()` or `fold()`, only in a project with that package | |
 
 ### Array functions
 
@@ -296,7 +297,8 @@ A project that doesn't require the package has nothing to call instead, so the b
 | A package from elsewhere that does the operation isn't reported | The rules report PHP's own functions and classes, so Symfony's `Yaml::parseFile()` and Guzzle pass. Each rule's README lists what it can't find |
 | `check.yml` starts no Postgres or Redis server | The integration tests of php-database, php-redis and php-sessions need one, so their `check` can't pass in CI until their workflows start it |
 | Core code that is passed an adapter can call it | The rules report the operation itself, not a call of code that does it |
-| Nothing stops code in a project with php-value-collections from holding an array, or from computing a value from one in a `foreach` | Adapters and entrypoints may hold arrays, so a rule on array types waits on a check that tells roles from the code. A `foreach` that only computes needs a custom rule, which isn't written |
+| Nothing stops code in a project with php-value-collections from holding an array | Adapters and entrypoints may hold arrays, so a rule on array types waits on a check that tells roles from the code |
+| Some loops that a collection's method could replace aren't reported | phpstan-no-loops-that-php-value-collections-replaces reports a loop only where the method gives the same result; its README lists what it doesn't find |
 | Nothing reports a long function or script in an adapter or entrypoint | Their limit differs from other code's, so it waits on a check that tells roles from the code |
 | Nothing reports a conversion between two of a project's types declared on one of them | A conversion (`Celsius::toFahrenheit()`) has the same signature as a view that gives another type (`Order::total()`) and as a factory method (`ImmutableSet::fromList()`), so no check could tell them apart. What a conversion on each type leads to, the two depending on each other, phpstan-no-dependency-cycles-between-classes reports |
 | String callables aren't rewritten | Rector's two rules for them can name a different function or class than the string did: a string callable names one from the global namespace, and the same name in code is read from the file's namespace. `FunctionFirstClassCallableRector`, which the PHP-version set brings and `config/rector.php` skips, turns `'Helper::shout'` in a namespaced file into `Helper::shout(...)`, which names the namespace's `Helper`. `CallUserFuncArrayToVariadicRector`, which isn't enabled, turns `call_user_func_array('strlen', $args)` into `strlen(...$args)`, which calls the namespace's `strlen` where one is declared, and `'Helper::shout'` likewise. With Rector 2.9.4 |

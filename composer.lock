@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "495570b2afcc745c3a9b97e641b77b37",
+    "content-hash": "5ab5c4eb0457fd65f209f7a561cdf4b9",
     "packages": [
         {
             "name": "colinodell/json5",
@@ -2177,6 +2177,69 @@
             }
         },
         {
+            "name": "ianflanagan1/phpstan-no-loops-that-php-value-collections-replaces",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "/Users/ian/projects/php/phpstan-rules/no-loops-that-php-value-collections-replaces",
+                "reference": "46554a7d5ce709cdac493aa9b750491e59ed4e90"
+            },
+            "require": {
+                "ianflanagan1/php-rule-exemptions": "^0.1@dev",
+                "php": "^8.3",
+                "phpstan/phpstan": "^2.4"
+            },
+            "require-dev": {
+                "infection/infection": "^0.35",
+                "laravel/pint": "^1.32",
+                "nikic/php-parser": "^5.6",
+                "phpunit/phpunit": "^12.5"
+            },
+            "type": "phpstan-extension",
+            "extra": {
+                "branch-alias": {
+                    "dev-main": "0.1.x-dev"
+                },
+                "phpstan": {
+                    "includes": [
+                        "rules.neon"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "IanFlanagan\\PhpstanRules\\NoLoopsThatPhpValueCollectionsReplaces\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "IanFlanagan\\PhpstanRules\\NoLoopsThatPhpValueCollectionsReplaces\\Tests\\": "tests/"
+                },
+                "classmap": [
+                    "tests/data/"
+                ]
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Ian Flanagan"
+                }
+            ],
+            "description": "PHPStan rule reporting a foreach whose whole job a method of php-value-collections does, for projects that use it",
+            "keywords": [
+                "collections",
+                "phpstan",
+                "phpstan-extension",
+                "phpstan-rule",
+                "static analysis"
+            ],
+            "transport-options": {
+                "relative": false
+            }
+        },
+        {
             "name": "ianflanagan1/phpstan-no-malformed-value-classes",
             "version": "dev-main",
             "dist": {
@@ -2560,7 +2623,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-parameter-changes",
-                "reference": "16233db184af9a3207d84754d3ae0e45004c65c3"
+                "reference": "7a014c0f70e0223a88816dfca53988845545310c"
             },
             "require": {
                 "php": "^8.3",
@@ -7970,6 +8033,7 @@
         "ianflanagan1/phpstan-no-dependency-injection-containers": 20,
         "ianflanagan1/phpstan-no-eval-or-call-user-func": 20,
         "ianflanagan1/phpstan-no-globals-outside-listed-paths": 20,
+        "ianflanagan1/phpstan-no-loops-that-php-value-collections-replaces": 20,
         "ianflanagan1/phpstan-no-mocking-libraries": 20,
         "ianflanagan1/phpstan-no-objects-built-without-their-factory-methods": 20,
         "ianflanagan1/phpstan-no-reaching-past-visibility": 20,

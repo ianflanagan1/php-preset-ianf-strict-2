@@ -35,6 +35,7 @@
         "ianflanagan1/phpstan-no-globals-outside-listed-paths": "dev-main",
         "ianflanagan1/phpstan-no-implicitly-called-methods": "^0.1",
         "ianflanagan1/phpstan-no-includes-or-requires-except-composers-autoloader": "^0.1",
+        "ianflanagan1/phpstan-no-loops-that-php-value-collections-replaces": "dev-main",
         "ianflanagan1/phpstan-no-malformed-value-classes": "^0.1",
         "ianflanagan1/phpstan-no-match-defaults-or-switches-on-closed-families": "^0.1",
         "ianflanagan1/phpstan-no-misnamed-foreach-values-over-plural-variables-and-properties": "^0.1",
