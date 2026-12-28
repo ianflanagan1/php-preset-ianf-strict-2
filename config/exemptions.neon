@@ -93,7 +93,7 @@ parameters:
         approvedCode:
             'IanFlanagan\PhpHttpClient\HttpClient::send()':
                 reason: "the one place that sends a request, which a project's own adapter holds"
-                hash: '07fbcdfd476e49ddf2c1876eecf71c0ea36d019c2b69eb51395d4d84a97926b0'
+                hash: 'f962d07f4220f906d1feff6035fe84ca3f363ac7ed752b9257df4d3712299f97'
     noProcessControl:
         approvedCode:
             'IanFlanagan\PhpProcesses\ProcessRunner::run()':
