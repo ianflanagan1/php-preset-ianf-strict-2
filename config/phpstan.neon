@@ -94,7 +94,7 @@ includes:
     - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-globals-outside-listed-paths/rules.neon
     # No code runs a function for each element only for its effect, as array_walk() does.
     - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-array-walks/rules.neon
-    # The seven below each ban an impure operation in all code, whatever its role, but for the methods
+    # The eight below each ban an impure operation in all code, whatever its role, but for the methods
     # approved in exemptions.neon and a project's tests. A package of ours holds each approved method.
     # No code reads, writes or looks at a file.
     - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-file-access/rules.neon
@@ -110,6 +110,8 @@ includes:
     - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-randomness/rules.neon
     # No code writes to the output or a log, or reads the terminal.
     - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-console-or-log-writes/rules.neon
+    # No code receives a web request or sends its response, public/index.php included.
+    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-web-request-access/rules.neon
     - exemptions.neon
 
 parameters:
@@ -198,5 +200,8 @@ parameters:
         excludePaths:
             - tests/*
     noConsoleOrLogWrites:
+        excludePaths:
+            - tests/*
+    noWebRequestAccess:
         excludePaths:
             - tests/*

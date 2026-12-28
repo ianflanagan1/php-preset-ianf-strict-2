@@ -53,6 +53,7 @@
         "ianflanagan1/phpstan-no-static-state-outside-listed-paths": "^0.1",
         "ianflanagan1/phpstan-no-traits": "^0.1",
         "ianflanagan1/phpstan-no-tuples": "^0.1",
+        "ianflanagan1/phpstan-no-web-request-access": "^0.1",
         "ianflanagan1/phpstan-only-promoted-parameters-in-constructors": "^0.1",
         "ianflanagan1/rector-add-override-attributes": "dev-main",
         "ianflanagan1/rector-make-classes-final": "dev-main",

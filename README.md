@@ -187,6 +187,7 @@ requires the package itself:
 | Running a program | php-processes | The same, with `ProcessRunner` |
 | Standard output and standard error | php-console | An adapter or the entrypoint holds `Console` |
 | Environment variables | php-environment | Its entrypoint calls `Environment` |
+| Web requests and responses | php-http-server | `public/index.php` calls `WebExchange`, and passes the request to the driving adapter |
 
 Each is in `~/projects/php/`. The entries that aren't plain from that table:
 
@@ -249,13 +250,14 @@ Each is a package of its own, under `~/projects/php/phpstan-rules/`, whose READM
 | phpstan-no-tuples | A parameter, return type or property that is a tuple, such as `array{int, int}`, whose values only their position tells apart | |
 | phpstan-no-functions-over-a-complexity-limit | A function with a cognitive complexity over the limit, which counts branches and loops, and nested ones more | `limit`: 10; `excludePaths`: `tests/*` |
 | phpstan-no-clock-reads | Code that reads the clock or the default time zone, such as `time()` or `new DateTimeImmutable`, even of a fixed date | `approvedCode`: php-clock's `SystemClock::now()` and php-processes' `ProcessRunner::finish()`, in `config/exemptions.neon`; `excludePaths`: `tests/*` |
-| phpstan-no-file-access | Code that reads, writes or looks at a file or directory, such as `file_get_contents()` or `new SplFileObject` | `approvedCode`: php-files' `LocalFiles::read()` and php-console's `Console::write()`, in `config/exemptions.neon`; `excludePaths`: `tests/*` |
+| phpstan-no-file-access | Code that reads, writes or looks at a file or directory, such as `file_get_contents()` or `new SplFileObject` | `approvedCode`: php-files' `LocalFiles::read()`, php-console's `Console::write()` and php-http-server's `WebExchange::receive()`, in `config/exemptions.neon`; `excludePaths`: `tests/*` |
 | phpstan-no-database-access | Code that uses PDO or another of PHP's database extensions | `approvedCode`: the five methods of php-database's `PostgresDatabase` that use PDO, in `config/exemptions.neon`; `excludePaths`: `tests/*` |
 | phpstan-no-network-access | Code that uses the network, such as `curl_exec()`, a socket, a DNS lookup or `mail()` | `approvedCode`: php-http-client's `HttpClient::send()`, in `config/exemptions.neon`; `excludePaths`: `tests/*` |
 | phpstan-no-process-control | Code that starts, changes or ends a process, such as `exec()`, backticks or `exit` | `approvedCode`: php-processes' `ProcessRunner::run()` and `finish()`, in `config/exemptions.neon`; `excludePaths`: `tests/*`; `exitPaths`, where `exit` alone is allowed: `bin/*` and `public/*` |
-| phpstan-no-configuration-reads | Code that reads or changes the environment or PHP's settings, such as `getenv()`, `$_SERVER` or `ini_set()`, or reads a fact about the machine, such as `PHP_OS_FAMILY` | `approvedCode`: php-environment's `Environment::variable()`, in `config/exemptions.neon`; `excludePaths`: `tests/*` |
+| phpstan-no-configuration-reads | Code that reads or changes the environment or PHP's settings, such as `getenv()`, `$_SERVER` or `ini_set()`, or reads a fact about the machine, such as `PHP_OS_FAMILY` | `approvedCode`: php-environment's `Environment::variable()` and php-http-server's `WebExchange::receive()`, in `config/exemptions.neon`; `excludePaths`: `tests/*` |
 | phpstan-no-randomness | Code that makes a random value, such as `random_bytes()`, `shuffle()` or `uniqid()`. `password_hash()` is allowed, since it can't be given its random part | `approvedCode`: php-randomness's `SystemRandomness::bytes()`, in `config/exemptions.neon`; `excludePaths`: `tests/*` |
-| phpstan-no-console-or-log-writes | Code that writes to the output or a log, such as `echo` or `error_log()`, or reads the terminal | `excludePaths`: `tests/*` |
+| phpstan-no-console-or-log-writes | Code that writes to the output or a log, such as `echo` or `error_log()`, or reads the terminal | `approvedCode`: php-http-server's `WebExchange::send()`, in `config/exemptions.neon`; `excludePaths`: `tests/*` |
+| phpstan-no-web-request-access | Code that reads the web request or changes its response, such as `$_POST`, `header()` or `setcookie()`, `public/index.php` included | `approvedCode`: php-http-server's `WebExchange::send()`, in `config/exemptions.neon`; `excludePaths`: `tests/*` |
 | phpstan-no-sleeping | `sleep()` and the like, a test's among them | `approvedCode`: php-processes' `ProcessPipes::exchange()`, in `config/exemptions.neon` |
 | phpstan-no-eval-or-call-user-func | `eval()`, `call_user_func()` and `call_user_func_array()` | |
 | phpstan-no-reaching-past-visibility | A closure bound to a class, and a property or method reached through reflection | |
@@ -282,7 +284,8 @@ A project that doesn't require the package has nothing to call instead, so the b
 | Gap | Why |
 |---|---|
 | Nothing checks which role's code references which | deptrac did, with layers that told each role from a directory named for it, such as `src/Core/`. Code is named for its subject now, so the preset stopped running deptrac on 2026-12-27. A check that tells roles from the code is to replace it |
-| No approved code receives a web request, writes or lists files, or reads standard input | No project on the preset has needed one yet. `public/index.php` can't read `$_SERVER`, so the first web project needs a package that turns the request into a value, approved as the others are. `$_GET`, `$_POST`, `header()` and `setcookie()` aren't banned until then |
+| No approved code writes or lists files, or reads standard input | No project on the preset has needed one yet |
+| Nothing bans PHP's sessions, `$_SESSION` and `session_*()` | No package replaces them yet |
 | A package from elsewhere that does the operation isn't reported | The rules report PHP's own functions and classes, so Symfony's `Yaml::parseFile()` and Guzzle pass. Each rule's README lists what it can't find |
 | `check.yml` starts no Postgres server | php-database's integration tests need one, so its `check` can't pass in CI until its workflow starts it |
 | Core code that is passed an adapter can call it | The rules report the operation itself, not a call of code that does it |

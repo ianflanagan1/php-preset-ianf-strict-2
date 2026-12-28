@@ -36,6 +36,9 @@ parameters:
             'IanFlanagan\PhpConsole\Console::write()':
                 reason: "standard output and standard error can only be opened as files where STDOUT and STDERR don't exist, as under PHP-FPM"
                 hash: '4a656d37514e3fc544684db6b221f2296ad91c2e7bcccc0d41421440d803c72b'
+            'IanFlanagan\PhpHttpServer\WebExchange::receive()':
+                reason: "the web request's body can only be read as the file php://input"
+                hash: '2f543b7b8e6b1dc3a7f292017c02ab88d2361ce5c03040d0093c27d8c084055f'
     noDatabaseAccess:
         approvedCode:
             'IanFlanagan\PhpDatabase\PostgresDatabase::open()':
@@ -57,7 +60,7 @@ parameters:
         approvedCode:
             'IanFlanagan\PhpHttpClient\HttpClient::send()':
                 reason: "the one place that sends a request, which a project's own adapter holds"
-                hash: '0ace07058a5364bc8215cadd6539348d6756de0bf5638e88c5c3c9598a56e6ba'
+                hash: '07fbcdfd476e49ddf2c1876eecf71c0ea36d019c2b69eb51395d4d84a97926b0'
     noProcessControl:
         approvedCode:
             'IanFlanagan\PhpProcesses\ProcessRunner::run()':
@@ -71,8 +74,21 @@ parameters:
             'IanFlanagan\PhpEnvironment\Environment::variable()':
                 reason: "the one place that reads the environment, which a project's entrypoint calls"
                 hash: '52e957e034107ad59ef83b6b9a4a7403b6413395eb68f1287def936c8e45b028'
+            'IanFlanagan\PhpHttpServer\WebExchange::receive()':
+                reason: "the one place that reads the web request, which PHP puts in $_SERVER beside the environment"
+                hash: '2f543b7b8e6b1dc3a7f292017c02ab88d2361ce5c03040d0093c27d8c084055f'
     noRandomness:
         approvedCode:
             'IanFlanagan\PhpRandomness\SystemRandomness::bytes()':
                 reason: "the one place that takes random bytes, behind php-randomness's Randomness port"
                 hash: 'f194bcb0555caa15b4d8fe6059b068e63f5a23a10b6544aab1194cb46c3f2982'
+    noConsoleOrLogWrites:
+        approvedCode:
+            'IanFlanagan\PhpHttpServer\WebExchange::send()':
+                reason: "the one place that sends a response's body, which PHP takes only as output"
+                hash: '2f543b7b8e6b1dc3a7f292017c02ab88d2361ce5c03040d0093c27d8c084055f'
+    noWebRequestAccess:
+        approvedCode:
+            'IanFlanagan\PhpHttpServer\WebExchange::send()':
+                reason: "the one place that sends a response's status and headers, which public/index.php calls"
+                hash: '2f543b7b8e6b1dc3a7f292017c02ab88d2361ce5c03040d0093c27d8c084055f'

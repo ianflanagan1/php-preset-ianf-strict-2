@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "785fdc9c1177cc37b5fccfa2c6dfbe32",
+    "content-hash": "4cb0178a860e7a041a3b1772c74a1c2a",
     "packages": [
         {
             "name": "colinodell/json5",
@@ -1178,7 +1178,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-configuration-reads",
-                "reference": "56123a583b16dbe79b271ba659a81361a3c32ea4"
+                "reference": "bc447149cbd0192148b15d1766cd0abc4378169e"
             },
             "require": {
                 "ianflanagan1/php-rule-exemptions": "^0.1@dev",
@@ -1242,7 +1242,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-console-or-log-writes",
-                "reference": "c4a53c239a746e66bc57558dc766e393c7f9fc9b"
+                "reference": "c8b627f9d370e0739163bf110ed7c717719c8e00"
             },
             "require": {
                 "ianflanagan1/php-rule-exemptions": "^0.1@dev",
@@ -3296,6 +3296,70 @@
                 "phpstan-rule",
                 "static analysis",
                 "tuples"
+            ],
+            "transport-options": {
+                "relative": false
+            }
+        },
+        {
+            "name": "ianflanagan1/phpstan-no-web-request-access",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "/Users/ian/projects/php/phpstan-rules/no-web-request-access",
+                "reference": "9757f9ee160fe7c0707d01c608febe0f713cc9a2"
+            },
+            "require": {
+                "ianflanagan1/php-rule-exemptions": "^0.1@dev",
+                "ianflanagan1/phpstan-name-bans": "^0.1@dev",
+                "php": "^8.3",
+                "phpstan/phpstan": "^2.4"
+            },
+            "require-dev": {
+                "infection/infection": "^0.35",
+                "laravel/pint": "^1.32",
+                "nikic/php-parser": "^5.6",
+                "phpunit/phpunit": "^12.5"
+            },
+            "type": "phpstan-extension",
+            "extra": {
+                "branch-alias": {
+                    "dev-main": "0.1.x-dev"
+                },
+                "phpstan": {
+                    "includes": [
+                        "rules.neon"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "IanFlanagan\\PhpstanRules\\NoWebRequestAccess\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "IanFlanagan\\PhpstanRules\\NoWebRequestAccess\\Tests\\": "tests/"
+                },
+                "classmap": [
+                    "tests/data/"
+                ]
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Ian Flanagan"
+                }
+            ],
+            "description": "PHPStan rule reporting code that reads the web request or changes the response sent for it",
+            "keywords": [
+                "http",
+                "phpstan",
+                "phpstan-extension",
+                "phpstan-rule",
+                "static analysis"
             ],
             "transport-options": {
                 "relative": false
