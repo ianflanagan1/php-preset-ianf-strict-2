@@ -28,3 +28,51 @@ parameters:
             'IanFlanagan\PhpProcesses\ProcessPipes::exchange()':
                 reason: "PHP has no wait for a process with a timeout, once the program has closed its pipes"
                 hash: 'e3af14835625b11603ba85b44421b5f10820bf6d8bbf9dc785721f88505a4221'
+    noFileAccess:
+        approvedCode:
+            'IanFlanagan\PhpFiles\LocalFiles::read()':
+                reason: "the one place that reads a file, which a project's own adapter holds"
+                hash: '9a720fc09cc942221d426c1fef5fe6463e15d987dcca8bb886575cec2af4b1f4'
+            'IanFlanagan\PhpConsole\Console::write()':
+                reason: "standard output and standard error can only be opened as files where STDOUT and STDERR don't exist, as under PHP-FPM"
+                hash: '4a656d37514e3fc544684db6b221f2296ad91c2e7bcccc0d41421440d803c72b'
+    noDatabaseAccess:
+        approvedCode:
+            'IanFlanagan\PhpDatabase\PostgresDatabase::open()':
+                reason: "the one place that connects to a database"
+                hash: '7a4e407f398cca6d4c5a382393fc8f10cc6218f9feaf301226bdb4f3355f4c72'
+            'IanFlanagan\PhpDatabase\PostgresDatabase::query()':
+                reason: "reads a statement's rows"
+                hash: '7a4e407f398cca6d4c5a382393fc8f10cc6218f9feaf301226bdb4f3355f4c72'
+            'IanFlanagan\PhpDatabase\PostgresDatabase::execute()':
+                reason: "counts the rows a statement changed"
+                hash: '7a4e407f398cca6d4c5a382393fc8f10cc6218f9feaf301226bdb4f3355f4c72'
+            'IanFlanagan\PhpDatabase\PostgresDatabase::inTransaction()':
+                reason: "opens, commits and rolls back a transaction"
+                hash: '7a4e407f398cca6d4c5a382393fc8f10cc6218f9feaf301226bdb4f3355f4c72'
+            'IanFlanagan\PhpDatabase\PostgresDatabase::run()':
+                reason: "prepares and runs each statement"
+                hash: '7a4e407f398cca6d4c5a382393fc8f10cc6218f9feaf301226bdb4f3355f4c72'
+    noNetworkAccess:
+        approvedCode:
+            'IanFlanagan\PhpHttpClient\HttpClient::send()':
+                reason: "the one place that sends a request, which a project's own adapter holds"
+                hash: '0ace07058a5364bc8215cadd6539348d6756de0bf5638e88c5c3c9598a56e6ba'
+    noProcessControl:
+        approvedCode:
+            'IanFlanagan\PhpProcesses\ProcessRunner::run()':
+                reason: "the one place that starts a program, which a project's own adapter holds"
+                hash: '997b5f88dcca2e37eda58a473884da697ce6b01b5c58f88a1dba4c4fadf9e180'
+            'IanFlanagan\PhpProcesses\ProcessRunner::finish()':
+                reason: "waits for the program, and ends one that runs past its timeout"
+                hash: '997b5f88dcca2e37eda58a473884da697ce6b01b5c58f88a1dba4c4fadf9e180'
+    noConfigurationReads:
+        approvedCode:
+            'IanFlanagan\PhpEnvironment\Environment::variable()':
+                reason: "the one place that reads the environment, which a project's entrypoint calls"
+                hash: '52e957e034107ad59ef83b6b9a4a7403b6413395eb68f1287def936c8e45b028'
+    noRandomness:
+        approvedCode:
+            'IanFlanagan\PhpRandomness\SystemRandomness::bytes()':
+                reason: "the one place that takes random bytes, behind php-randomness's Randomness port"
+                hash: 'f194bcb0555caa15b4d8fe6059b068e63f5a23a10b6544aab1194cb46c3f2982'

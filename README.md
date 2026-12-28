@@ -150,19 +150,33 @@ holds every list, of two kinds:
   the hash that was approved.
 
 Each entry gives the reason. A project has no way to add one of its own: an
-entry is a commit here. phpstan-no-clock-reads and phpstan-no-sleeping are the
-only rules the preset runs that take a list. PHPStan's own rules and other packages' take none.
+entry is a commit here. phpstan-no-clock-reads, phpstan-no-sleeping and the bans on
+the other impure operations are the only rules the preset runs that take a list.
+PHPStan's own rules and other packages' take none.
 
-There are three entries, each for a method of a package that the preset doesn't
-require, since an entry only names it:
+Every entry is for a method of one of the packages below, which the preset
+doesn't require, since an entry only names it. A project that needs an operation
+requires the package itself:
 
-- `noClockReads.approvedCode` has `IanFlanagan\PhpClock\SystemClock::now()`, the
-  one place that reads the time of day. It is in php-clock
-  (`~/projects/php/php-clock`), which a project that needs the time requires
-  itself.
-- It also has `IanFlanagan\PhpProcesses\ProcessRunner::finish()`, in
-  php-processes (`~/projects/php/php-processes`), which times a program out with
-  `hrtime()`, since that never goes back, as the time of day can.
+| Operation | Package | How a project uses it |
+|---|---|---|
+| The time of day | php-clock | Its orchestrators hold the `Clock` port; `SystemClock` implements it |
+| Random bytes | php-randomness, and php-uuid for IDs made from them | Its orchestrators hold the `Randomness` port; `SystemRandomness` implements it |
+| Reading a file | php-files | An adapter of its own, behind its own port, holds `LocalFiles` |
+| Postgres | php-database | The same, with `PostgresDatabase` |
+| Sending an HTTP request | php-http-client | The same, with `HttpClient` |
+| Running a program | php-processes | The same, with `ProcessRunner` |
+| Standard output and standard error | php-console | An adapter or the entrypoint holds `Console` |
+| Environment variables | php-environment | Its entrypoint calls `Environment` |
+
+Each is in `~/projects/php/`. The entries that aren't plain from that table:
+
+- `noClockReads.approvedCode` has `IanFlanagan\PhpProcesses\ProcessRunner::finish()`,
+  which times a program out with `hrtime()`, since that never goes back, as the
+  time of day can.
+- `noFileAccess.approvedCode` has `IanFlanagan\PhpConsole\Console::write()`, which
+  opens `php://stdout` and `php://stderr`, since the constants for them don't
+  exist under PHP-FPM.
 - `noSleeping.approvedCode` has `IanFlanagan\PhpProcesses\ProcessPipes::exchange()`,
   which sleeps for a millisecond at a time once a program has closed its pipes,
   since PHP has no wait for a process with a timeout.
@@ -215,6 +229,13 @@ Each is a package of its own, under `~/projects/php/phpstan-rules/`, whose READM
 | phpstan-no-tuples | A parameter, return type or property that is a tuple, such as `array{int, int}`, whose values only their position tells apart | |
 | phpstan-no-functions-over-a-complexity-limit | A function with a cognitive complexity over the limit, which counts branches and loops, and nested ones more | `limit`: 10; `excludePaths`: `tests/*` |
 | phpstan-no-clock-reads | Code that reads the clock or the default time zone, such as `time()` or `new DateTimeImmutable`, even of a fixed date | `approvedCode`: php-clock's `SystemClock::now()` and php-processes' `ProcessRunner::finish()`, in `config/exemptions.neon`; `excludePaths`: `tests/*` |
+| phpstan-no-file-access | Code that reads, writes or looks at a file or directory, such as `file_get_contents()` or `new SplFileObject` | `approvedCode`: php-files' `LocalFiles::read()` and php-console's `Console::write()`, in `config/exemptions.neon`; `excludePaths`: `tests/*` |
+| phpstan-no-database-access | Code that uses PDO or another of PHP's database extensions | `approvedCode`: the five methods of php-database's `PostgresDatabase` that use PDO, in `config/exemptions.neon`; `excludePaths`: `tests/*` |
+| phpstan-no-network-access | Code that uses the network, such as `curl_exec()`, a socket, a DNS lookup or `mail()` | `approvedCode`: php-http-client's `HttpClient::send()`, in `config/exemptions.neon`; `excludePaths`: `tests/*` |
+| phpstan-no-process-control | Code that starts, changes or ends a process, such as `exec()`, backticks or `exit` | `approvedCode`: php-processes' `ProcessRunner::run()` and `finish()`, in `config/exemptions.neon`; `excludePaths`: `tests/*`; `exitPaths`, where `exit` alone is allowed: `bin/*` and `public/*` |
+| phpstan-no-configuration-reads | Code that reads or changes the environment or PHP's settings, such as `getenv()`, `$_SERVER` or `ini_set()`, or reads a fact about the machine, such as `PHP_OS_FAMILY` | `approvedCode`: php-environment's `Environment::variable()`, in `config/exemptions.neon`; `excludePaths`: `tests/*` |
+| phpstan-no-randomness | Code that makes a random value, such as `random_bytes()`, `shuffle()` or `uniqid()`. `password_hash()` is allowed, since it can't be given its random part | `approvedCode`: php-randomness's `SystemRandomness::bytes()`, in `config/exemptions.neon`; `excludePaths`: `tests/*` |
+| phpstan-no-console-or-log-writes | Code that writes to the output or a log, such as `echo` or `error_log()`, or reads the terminal | `excludePaths`: `tests/*` |
 | phpstan-no-sleeping | `sleep()` and the like, a test's among them | `approvedCode`: php-processes' `ProcessPipes::exchange()`, in `config/exemptions.neon` |
 | phpstan-no-eval-or-call-user-func | `eval()`, `call_user_func()` and `call_user_func_array()` | |
 | phpstan-no-reaching-past-visibility | A closure bound to a class, and a property or method reached through reflection | |
@@ -241,7 +262,9 @@ A project that doesn't require the package has nothing to call instead, so the b
 | Gap | Why |
 |---|---|
 | Nothing checks which role's code references which | deptrac did, with layers that told each role from a directory named for it, such as `src/Core/`. Code is named for its subject now, so the preset stopped running deptrac on 2026-12-27. A check that tells roles from the code is to replace it |
-| Nothing stops core code from reading a file, randomness, the network, a database, a process, the console, a global log or configuration, or from calling code that does | php-ianf-strict-baseline banned each outside the directories of the roles that may perform it, and followed the core's calls. Those directories were named for roles too, so the checks went when the preset stopped requiring the baseline, on 2026-12-27. Each is to get a rule of its own that reports it in all code, whatever its role, but for the one adapter `config/exemptions.neon` approves, as phpstan-no-clock-reads does for the clock. Such a rule needs the shared adapter first, or no project could do the operation at all |
+| No approved code receives a web request, writes or lists files, or reads standard input | No project on the preset has needed one yet. `public/index.php` can't read `$_SERVER`, so the first web project needs a package that turns the request into a value, approved as the others are. `$_GET`, `$_POST`, `header()` and `setcookie()` aren't banned until then |
+| A package from elsewhere that does the operation isn't reported | The rules report PHP's own functions and classes, so Symfony's `Yaml::parseFile()` and Guzzle pass. Each rule's README lists what it can't find |
+| `check.yml` starts no Postgres server | php-database's integration tests need one, so its `check` can't pass in CI until its workflow starts it |
 | Core code that is passed an adapter can call it | The rules report the operation itself, not a call of code that does it |
 | Nothing stops code in a project with php-value-collections from holding an array, or from computing a value from one in a `foreach` | Adapters and entrypoints may hold arrays, so a rule on array types waits on a check that tells roles from the code. A `foreach` that only computes needs a custom rule, which isn't written |
 | Nothing reports a long function or script in an adapter or entrypoint | php-ianf-strict-baseline did, by the same directories. It too waits on a check that tells roles from the code |

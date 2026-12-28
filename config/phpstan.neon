@@ -94,6 +94,22 @@ includes:
     - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-globals-outside-listed-paths/rules.neon
     # No code runs a function for each element only for its effect, as array_walk() does.
     - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-array-walks/rules.neon
+    # The seven below each ban an impure operation in all code, whatever its role, but for the methods
+    # approved in exemptions.neon and a project's tests. A package of ours holds each approved method.
+    # No code reads, writes or looks at a file.
+    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-file-access/rules.neon
+    # No code uses a database.
+    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-database-access/rules.neon
+    # No code uses the network.
+    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-network-access/rules.neon
+    # No code starts, changes or ends a process.
+    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-process-control/rules.neon
+    # No code reads or changes the environment, PHP's settings or facts about the machine.
+    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-configuration-reads/rules.neon
+    # No code makes a random value.
+    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-randomness/rules.neon
+    # No code writes to the output or a log, or reads the terminal.
+    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-console-or-log-writes/rules.neon
     - exemptions.neon
 
 parameters:
@@ -154,9 +170,32 @@ parameters:
     noGlobalsOutsideListedPaths:
         paths:
             - tests/*
-    # A test may read the clock, as an adapter's does. exemptions.neon lists the methods approved.
-    # No other impure operation, such as reading a file, is kept out of the core yet: README.md's
-    # known gaps list them.
+    # A test may do what an adapter does, to check it. exemptions.neon lists the methods approved.
     noClockReads:
+        excludePaths:
+            - tests/*
+    noFileAccess:
+        excludePaths:
+            - tests/*
+    noDatabaseAccess:
+        excludePaths:
+            - tests/*
+    noNetworkAccess:
+        excludePaths:
+            - tests/*
+    noProcessControl:
+        excludePaths:
+            - tests/*
+        # An entrypoint sets the program's exit code. Only exit and die are allowed there.
+        exitPaths:
+            - bin/*
+            - public/*
+    noConfigurationReads:
+        excludePaths:
+            - tests/*
+    noRandomness:
+        excludePaths:
+            - tests/*
+    noConsoleOrLogWrites:
         excludePaths:
             - tests/*
