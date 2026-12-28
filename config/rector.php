@@ -11,7 +11,6 @@ use IanFlanagan\RectorRules\ReplaceScalarConversionFunctionsWithCasts\ReplaceSca
 use Rector\CodingStyle\Rector\FuncCall\CallUserFuncToMethodCallRector;
 use Rector\CodingStyle\Rector\FuncCall\FunctionFirstClassCallableRector;
 use Rector\Config\RectorConfig;
-use Rector\Php81\Rector\Array_\ArrayToFirstClassCallableRector;
 use Rector\Privatization\Rector\ClassConst\PrivatizeFinalClassConstantRector;
 use Rector\Privatization\Rector\ClassMethod\PrivatizeFinalClassMethodRector;
 use Rector\Privatization\Rector\Property\PrivatizeFinalClassPropertyRector;
@@ -27,9 +26,10 @@ use Rector\Privatization\Rector\Property\PrivatizeFinalClassPropertyRector;
  *
  * Callables are rewritten so PHPStan can follow each call (decided 2026-12-27):
  * - ArrayToFirstClassCallableRector turns [$this, 'method'] and [Foo::class, 'method'] into
- *   $this->method(...) and Foo::method(...). The PHP 8.1 set already brings it; it is listed so
- *   the decision survives a change to the set. The value becomes a Closure, so code that used it
- *   as an array (an offset, a comparison) changes; PHPStan reports each such use.
+ *   $this->method(...) and Foo::method(...). The PHP 8.1 set brings it. It isn't listed below,
+ *   since Rector warns about a rule registered twice, and still passes. The value becomes a
+ *   Closure, so code that used it as an array (an offset, a comparison) changes; PHPStan reports
+ *   each such use.
  * - CallUserFuncToMethodCallRector turns call_user_func([$object, 'method'], ...) into
  *   $object->method(...). A method that takes a parameter by reference now gets it by reference;
  *   call_user_func passed a copy and raised a warning, which fails PHPUnit's run.
@@ -91,7 +91,6 @@ return RectorConfig::configure()
         AddOverrideAttributesRector::class,
         MakeClassesFinalRector::class,
         RemoveNoDiscardAttributesRector::class,
-        ArrayToFirstClassCallableRector::class,
         CallUserFuncToMethodCallRector::class,
         PrivatizeFinalClassConstantRector::class,
         PrivatizeFinalClassMethodRector::class,
