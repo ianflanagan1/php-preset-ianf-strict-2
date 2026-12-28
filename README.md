@@ -37,13 +37,13 @@ so a project that requires it in `require-dev` gets those versions in its
 
 | File | What it holds | How a project uses it |
 |---|---|---|
-| `composer.json` | The tools, pinned: PHPStan, Pint, PHPUnit, Rector, Infection, and the custom rules' packages, which [What it is](#what-it-is) names | `"ianflanagan1/php-preset-ianf-strict-2": "dev-main"` in its `require-dev`, with the repositories below |
+| `composer.json` | The tools, pinned: PHPStan, PHP-CS-Fixer, PHPUnit, Rector, Infection, and the custom rules' packages, which [What it is](#what-it-is) names | `"ianflanagan1/php-preset-ianf-strict-2": "dev-main"` in its `require-dev`, with the repositories below |
 | `plugin.json` | The devbox packages: PHP, Composer, pcov (Infection's coverage driver), go-task, coupled and guardrail-integrity | `"include": ["path:$HOME/projects/php/presets/php-preset-ianf-strict-2/plugin.json"]` in its `devbox.json` |
 | `Taskfile.project.yml` | `setup`, `pre-commit`, `check`, `fix`, `fix:check`, `lint`, `analyze`, `test:unit`, `test:all` (alias `test`) and `test:mutation`, each run in the project's directory | Each task in its `Taskfile.yml` runs `task -t vendor/ianflanagan1/php-preset-ianf-strict-2/Taskfile.project.yml <task>` |
 | `config/phpstan.neon` | PHPStan at level 10, with the [custom rules](#custom-phpstan-rules) and their settings, and checked exceptions | The tasks pass it with `--configuration` |
 | `config/phpstan-with-collections.neon` | `config/phpstan.neon`, and the [ban on PHP's array functions](#array-functions) | `analyze` passes it instead for a project whose `composer.json` requires `ianflanagan1/php-value-collections` |
 | `config/exemptions.neon` | Every exemption the preset gives a PHPStan rule; see [Exemptions](#exemptions) | `config/phpstan.neon` includes it |
-| `config/pint.json` | Pint's rules | The tasks pass it with `--config` |
+| `config/php-cs-fixer.php` | PHP-CS-Fixer's rules | The tasks pass it with `--config` |
 | `config/rector.php` | Rector's PHP-version set, for the release `composer.json` asks for, name-all-arguments, name-foreach-values-after-plural-variables-and-properties, replace-scalar-conversion-functions-with-casts, add-override-attributes, remove-no-discard-attributes, the rules that rewrite array callables and `call_user_func`, and those that make a final class's protected members private | The tasks pass it with `--config` |
 | `config/phpunit.xml`, `config/infection.json5` | PHPUnit's and Infection's settings, as templates | The tasks write each to the project's `cache/` with the project's absolute path in it, and pass that copy |
 | `config/guardrail-integrity.toml` | What must hold in a project for the preset's checks to apply to it, with the message for each failure, and which files are the project's PHP files | `lint` passes it to `guardrail-integrity check`, and the tasks that take the project's PHP files to `guardrail-integrity files` |
@@ -75,7 +75,7 @@ A library can hold PHPStan rules for the code that calls it, as php-escaped-html
 Would the rule mean anything in a project without the library? If not, it belongs in the library. If so, it is a package of its own that this preset pins.
 
 A project can't add settings of its own for PHPStan,
-Pint, PHPUnit, Rector or Infection, and can't require
+PHP-CS-Fixer, PHPUnit, Rector or Infection, and can't require
 phpstan/extension-installer: `lint` refuses them, because the tasks pass the
 preset's on the command line and would ignore a project's, or a project's would
 change what the checks mean.
@@ -115,8 +115,8 @@ until they are tagged; `prefer-stable` keeps every other package at a release.
 
 | Task | Runs |
 |---|---|
-| `fix` | Every fixer, fixes applied: `composer install` (`vendor/` follows `composer.lock`), Rector, then Pint. It fails only when a tool errors, never on a finding it can't fix |
-| `fix:check` | The same without fixing: Rector with `--dry-run` and Pint with `--test`. It fails if either would change a file |
+| `fix` | Every fixer, fixes applied: `composer install` (`vendor/` follows `composer.lock`), Rector, then PHP-CS-Fixer. It fails only when a tool errors, never on a finding it can't fix |
+| `fix:check` | The same without fixing: Rector with `--dry-run` and PHP-CS-Fixer's `check`. It fails if either would change a file |
 | `lint` | `composer validate` (which fails on a stale `composer.lock`); `guardrail-integrity`, which checks the pinned PHP (devbox's, the release `plugin.json` pins, with `require.php` at its minor release and no `config.platform.php`), no autoloading but `psr-4` in `composer.json`, `/cache/` in `.gitignore`, the ban on comments and attributes that turn a check off, the ban on a project's own tool settings and, unless `CI=true`, that git looks for hooks in `.githooks`, which `task setup` sets in each clone: without it every commit skips `pre-commit`; and `coupled` |
 | `analyze` | PHPStan and `composer audit` |
 | `test:unit` | PHPUnit, every test not in the `integration` group |
@@ -125,7 +125,7 @@ until they are tagged; `prefer-stable` keeps every other package at a release.
 | `pre-commit` | `fix`, `lint`, `analyze`, `test:unit`, in that order: the fast local gate a project's git pre-commit hook runs |
 | `check` | `fix:check`, `lint`, `analyze`, `test:all`, `test:mutation`: for CI, and changes nothing |
 
-Rector, Pint and the ban on comments that turn a check off take the project's
+Rector, PHP-CS-Fixer and the ban on comments that turn a check off take the project's
 PHP files on the command line: each tracked or untracked file that isn't
 ignored and ends in `.php`, and each script. `guardrail-integrity files` lists
 them, and a task fails when it can't, such as when git fails.
@@ -215,8 +215,8 @@ Each is in `~/projects/php/`. The entries that aren't plain from that table:
 | Tool | How |
 |---|---|
 | PHPStan | `analyze`, at level 10, with checked exceptions, the [custom rules](#custom-phpstan-rules), `checkMissingOverrideMethodAttribute`, and `reportMaybesInMethodSignatures` (an override whose PHPDoc `@param` takes less, or whose `@return` gives more, than the method it overrides) |
-| Pint | `fix`, and with `--test` in `fix:check`, with `config/pint.json`: PSR-12 and the rules it adds, among them the order of a class's members: by kind, then public, protected, private, and in each of those static first. Members of one group stay in the order they were written, so related ones can sit together |
-| Rector | `fix`, and with `--dry-run` in `fix:check`: the PHP-version set for the minor release `composer.json` asks for, name-all-arguments, name-foreach-values-after-plural-variables-and-properties (`$classes as $c` becomes `$classes as $class`; phpstan-no-misnamed-foreach-values-over-plural-variables-and-properties reports each loop it leaves, so neither is enabled without the other), replace-scalar-conversion-functions-with-casts (`intval($x)` becomes `(int) $x`, and likewise `floatval`, `doubleval`, `strval` and `boolval`; Pint's `modernize_types_casting` is off, since it breaks a call whose argument is named), make-classes-final (`final` on every named class that isn't abstract), add-override-attributes (`#[\Override]` on each method that overrides or implements another; PHPStan's `checkMissingOverrideMethodAttribute` stays on to catch what it misses), remove-no-discard-attributes (removes `#[\NoDiscard]`, since phpstan-no-dropped-return-values reports each dropped value without it, so it is never enabled without that rule), and, so PHPStan can follow each call, `ArrayToFirstClassCallableRector` (`[$this, 'method']` becomes `$this->method(...)`; the set already brings it) and `CallUserFuncToMethodCallRector` (`call_user_func([$object, 'method'], $x)` becomes `$object->method($x)`), without the set's `FunctionFirstClassCallableRector`; and `PrivatizeFinalClassConstantRector`, `PrivatizeFinalClassMethodRector` and `PrivatizeFinalClassPropertyRector`, which make a final class's protected members private unless a parent or trait declares them. Each further set or rule is a decision of its own, since it rewrites every project at once |
+| PHP-CS-Fixer | `fix`, and as `check` in `fix:check`, with `config/php-cs-fixer.php`: PSR-12 and the rules it adds, among them the order of a class's members: by kind, then public, protected, private, and in each of those static first. Members of one group stay in the order they were written, so related ones can sit together |
+| Rector | `fix`, and with `--dry-run` in `fix:check`: the PHP-version set for the minor release `composer.json` asks for, name-all-arguments, name-foreach-values-after-plural-variables-and-properties (`$classes as $c` becomes `$classes as $class`; phpstan-no-misnamed-foreach-values-over-plural-variables-and-properties reports each loop it leaves, so neither is enabled without the other), replace-scalar-conversion-functions-with-casts (`intval($x)` becomes `(int) $x`, and likewise `floatval`, `doubleval`, `strval` and `boolval`; PHP-CS-Fixer's `modernize_types_casting` is off, since it breaks a call whose argument is named), make-classes-final (`final` on every named class that isn't abstract), add-override-attributes (`#[\Override]` on each method that overrides or implements another; PHPStan's `checkMissingOverrideMethodAttribute` stays on to catch what it misses), remove-no-discard-attributes (removes `#[\NoDiscard]`, since phpstan-no-dropped-return-values reports each dropped value without it, so it is never enabled without that rule), and, so PHPStan can follow each call, `ArrayToFirstClassCallableRector` (`[$this, 'method']` becomes `$this->method(...)`; the set already brings it) and `CallUserFuncToMethodCallRector` (`call_user_func([$object, 'method'], $x)` becomes `$object->method($x)`), without the set's `FunctionFirstClassCallableRector`; and `PrivatizeFinalClassConstantRector`, `PrivatizeFinalClassMethodRector` and `PrivatizeFinalClassPropertyRector`, which make a final class's protected members private unless a parent or trait declares them. Each further set or rule is a decision of its own, since it rewrites every project at once |
 | PHPUnit | `test:unit` and `test:all`, failing on every issue it reports (`failOnAllIssues`), and strict about output and global state |
 | Infection | `test:mutation`, with pcov, at 100% MSI and 100% covered MSI |
 | `composer validate`, `composer audit` | `lint` and `analyze` |

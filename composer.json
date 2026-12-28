@@ -10,6 +10,7 @@
     ],
     "require": {
         "php": "^8.5",
+        "friendsofphp/php-cs-fixer": "3.95.33",
         "ianflanagan1/phpstan-no-array-casts-of-objects": "^0.1",
         "ianflanagan1/phpstan-no-array-functions": "dev-main",
         "ianflanagan1/phpstan-no-array-walks": "dev-main",
@@ -65,7 +66,6 @@
         "ianflanagan1/rector-remove-no-discard-attributes": "dev-main",
         "ianflanagan1/rector-replace-scalar-conversion-functions-with-casts": "dev-main",
         "infection/infection": "0.35.15",
-        "laravel/pint": "1.32.3",
         "phpstan/phpstan": "2.4.0",
         "phpunit/phpunit": "12.5.48",
         "rector/rector": "2.9.4"

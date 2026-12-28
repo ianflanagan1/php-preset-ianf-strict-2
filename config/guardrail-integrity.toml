@@ -78,7 +78,7 @@ heading = "The project has settings of its own for a tool the preset sets up: de
 kind = "paths-absent"
 paths = [
     "phpstan.neon", "phpstan.neon.dist", "phpstan.dist.neon", "phpstan-baseline.neon", "phpstan-baseline.php",
-    "pint.json", "phpunit.xml", "phpunit.xml.dist", "phpunit.dist.xml",
+    "phpunit.xml", "phpunit.xml.dist", "phpunit.dist.xml",
     "rector.php", "infection.json5", "infection.json", "infection.json5.dist", "infection.json.dist",
     ".php-cs-fixer.php", ".php-cs-fixer.dist.php",
 ]

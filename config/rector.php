@@ -47,7 +47,7 @@ use Rector\Privatization\Rector\Property\PrivatizeFinalClassPropertyRector;
  *
  * The three Privatize rules make a final class's protected constants, methods and properties
  * private, since no subclass can use them, unless a parent or trait declares the member (decided
- * 2026-12-27). They replace Pint's protected_to_private, which leaves out every class that extends
+ * 2026-12-27). They replace PHP-CS-Fixer's protected_to_private, which leaves out every class that extends
  * another or uses a trait. Unlike it, they leave protected an enum's members, magic methods
  * (__construct among them), a const statement that declares several constants, and protected(set).
  * They are listed one by one because Rector's privatization set also brings
@@ -59,9 +59,9 @@ use Rector\Privatization\Rector\Property\PrivatizeFinalClassPropertyRector;
  * which config/phpstan.neon includes, reports each it leaves. Never enable one without the other.
  *
  * ReplaceScalarConversionFunctionsWithCastsRector turns intval($x), floatval($x), doubleval($x), strval($x) and
- * boolval($x) into casts (decided 2026-12-27). It replaces Pint's modernize_types_casting, which writes
+ * boolval($x) into casts (decided 2026-12-27). It replaces PHP-CS-Fixer's modernize_types_casting, which writes
  * code that doesn't parse for an argument name-all-arguments has named: strval(value: 5) became
- * (string) (value: 5), so Pint failed on the file.
+ * (string) (value: 5), so PHP-CS-Fixer failed on the file.
  *
  * AddOverrideAttributesRector adds #[\Override] to each method that overrides or implements another
  * and lacks it (decided 2026-12-27): the methods checkMissingOverrideMethodAttribute, in

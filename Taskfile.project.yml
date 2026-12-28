@@ -17,7 +17,7 @@ vars:
   PHPSTAN_COLLECTIONS_CONFIG: '{{shellQuote (joinPath .TASKFILE_DIR "config" "phpstan-with-collections.neon")}}'
   RECTOR_CONFIG: '{{shellQuote (joinPath .TASKFILE_DIR "config" "rector.php")}}'
   INTEGRITY_POLICY: '{{shellQuote (joinPath .TASKFILE_DIR "config" "guardrail-integrity.toml")}}'
-  PINT_CONFIG: '{{shellQuote (joinPath .TASKFILE_DIR "config" "pint.json")}}'
+  PHP_CS_FIXER_CONFIG: '{{shellQuote (joinPath .TASKFILE_DIR "config" "php-cs-fixer.php")}}'
   # Defines with_library_rules CONFIG, which prints the PHPStan settings to run with: CONFIG, or, where
   # a library the project requires has PHPStan rules for the code that calls it, a file it writes to
   # cache/ that includes those before CONFIG, so that CONFIG's settings win.
@@ -190,15 +190,20 @@ tasks:
           printf '%s\n' "$out" >&2
           exit 1
         fi
-      # Rector first, so that Pint formats what it writes.
+      # Rector first, so that PHP-CS-Fixer formats what it writes.
       - |
         {{.SET_PHP_FILES}}
         [ "$#" -gt 0 ] || exit 0
         vendor/bin/rector process --config {{.RECTOR_CONFIG}} --no-progress-bar --no-diffs "$@"
+      # Its output shows only when it fails, and then names each file it couldn't fix.
       - |
         {{.SET_PHP_FILES}}
         [ "$#" -gt 0 ] || exit 0
-        vendor/bin/pint --config {{.PINT_CONFIG}} --quiet "$@"
+        mkdir -p cache
+        if ! out=$(vendor/bin/php-cs-fixer fix --config {{.PHP_CS_FIXER_CONFIG}} --show-progress none "$@" 2>&1); then
+          printf '%s\n' "$out" >&2
+          exit 1
+        fi
 
   fix:check:
     desc: Run every fixer without fixing; fails if any would change a file
@@ -214,8 +219,9 @@ tasks:
       - |
         {{.SET_PHP_FILES}}
         [ "$#" -gt 0 ] || exit 0
-        if ! vendor/bin/pint --config {{.PINT_CONFIG}} --test "$@"; then
-          echo "Pint would format the files above, or failed: run task fix" >&2
+        mkdir -p cache
+        if ! vendor/bin/php-cs-fixer check --config {{.PHP_CS_FIXER_CONFIG}} --show-progress none --diff "$@"; then
+          echo "PHP-CS-Fixer would format the files above, or failed: run task fix" >&2
           exit 1
         fi
 
