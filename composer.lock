@@ -2547,9 +2547,10 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-sleeping",
-                "reference": "1f489cb2b234fde1f737055ec87755f45300106f"
+                "reference": "565b89c256bdaf64b6b102f7cdf248aa07d85457"
             },
             "require": {
+                "ianflanagan1/php-rule-exemptions": "^0.1@dev",
                 "ianflanagan1/phpstan-name-bans": "^0.1@dev",
                 "php": "^8.3",
                 "phpstan/phpstan": "^2.4"

@@ -20,3 +20,11 @@ parameters:
             'IanFlanagan\PhpClock\SystemClock::now()':
                 reason: "the one place that reads the clock, behind php-clock's Clock port"
                 hash: 'e9c81e65e656280d468dc4d6115224acde0b2d672c76ba65678b3ba168bfaff8'
+            'IanFlanagan\PhpProcesses\ProcessRunner::finish()':
+                reason: "a timeout needs hrtime(), which never goes back, as the time php-clock's Clock port gives can"
+                hash: '997b5f88dcca2e37eda58a473884da697ce6b01b5c58f88a1dba4c4fadf9e180'
+    noSleeping:
+        approvedCode:
+            'IanFlanagan\PhpProcesses\ProcessPipes::exchange()':
+                reason: "PHP has no wait for a process with a timeout, once the program has closed its pipes"
+                hash: 'e3af14835625b11603ba85b44421b5f10820bf6d8bbf9dc785721f88505a4221'

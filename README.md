@@ -150,14 +150,22 @@ holds every list, of two kinds:
   the hash that was approved.
 
 Each entry gives the reason. A project has no way to add one of its own: an
-entry is a commit here. phpstan-no-clock-reads is the only rule the preset runs
-that takes a list. PHPStan's own rules and other packages' take none.
+entry is a commit here. phpstan-no-clock-reads and phpstan-no-sleeping are the
+only rules the preset runs that take a list. PHPStan's own rules and other packages' take none.
 
-There is one entry, in `noClockReads.approvedCode`:
-`IanFlanagan\PhpClock\SystemClock::now()`, the one place that reads the clock.
-It is in php-clock (`~/projects/php/php-clock`), which a project that needs the
-time requires itself: the entry names the method, and the preset doesn't require
-the package.
+There are three entries, each for a method of a package that the preset doesn't
+require, since an entry only names it:
+
+- `noClockReads.approvedCode` has `IanFlanagan\PhpClock\SystemClock::now()`, the
+  one place that reads the time of day. It is in php-clock
+  (`~/projects/php/php-clock`), which a project that needs the time requires
+  itself.
+- It also has `IanFlanagan\PhpProcesses\ProcessRunner::finish()`, in
+  php-processes (`~/projects/php/php-processes`), which times a program out with
+  `hrtime()`, since that never goes back, as the time of day can.
+- `noSleeping.approvedCode` has `IanFlanagan\PhpProcesses\ProcessPipes::exchange()`,
+  which sleeps for a millisecond at a time once a program has closed its pipes,
+  since PHP has no wait for a process with a timeout.
 
 ## Tools
 
@@ -206,8 +214,8 @@ Each is a package of its own, under `~/projects/php/phpstan-rules/`, whose READM
 | phpstan-no-boolean-parameters-or-properties | A boolean parameter or property, for which an enum names each choice. A set, `array<K, true>`, is allowed | |
 | phpstan-no-tuples | A parameter, return type or property that is a tuple, such as `array{int, int}`, whose values only their position tells apart | |
 | phpstan-no-functions-over-a-complexity-limit | A function with a cognitive complexity over the limit, which counts branches and loops, and nested ones more | `limit`: 10; `excludePaths`: `tests/*` |
-| phpstan-no-clock-reads | Code that reads the clock or the default time zone, such as `time()` or `new DateTimeImmutable`, even of a fixed date | `approvedCode`: php-clock's `SystemClock::now()`, in `config/exemptions.neon`; `excludePaths`: `tests/*` |
-| phpstan-no-sleeping | `sleep()` and the like | |
+| phpstan-no-clock-reads | Code that reads the clock or the default time zone, such as `time()` or `new DateTimeImmutable`, even of a fixed date | `approvedCode`: php-clock's `SystemClock::now()` and php-processes' `ProcessRunner::finish()`, in `config/exemptions.neon`; `excludePaths`: `tests/*` |
+| phpstan-no-sleeping | `sleep()` and the like, a test's among them | `approvedCode`: php-processes' `ProcessPipes::exchange()`, in `config/exemptions.neon` |
 | phpstan-no-eval-or-call-user-func | `eval()`, `call_user_func()` and `call_user_func_array()` | |
 | phpstan-no-reaching-past-visibility | A closure bound to a class, and a property or method reached through reflection | |
 | phpstan-no-objects-built-without-their-factory-methods | A call that builds an object without its factory method: a database driver's, `unserialize()` that may build one, `newInstanceWithoutConstructor()`, and the four calls that make a lazy object | |

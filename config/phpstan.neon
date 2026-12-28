@@ -77,7 +77,7 @@ includes:
     - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-functions-over-a-complexity-limit/rules.neon
     # No code reads the clock but the methods approved in exemptions.neon, and a project's tests.
     - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-clock-reads/rules.neon
-    # No code sleeps, a test included.
+    # No code sleeps, a test included, but the methods approved in exemptions.neon.
     - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-sleeping/rules.neon
     # No code runs text with eval() or calls by a name through call_user_func().
     - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-eval-or-call-user-func/rules.neon
