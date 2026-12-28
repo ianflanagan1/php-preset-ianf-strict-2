@@ -41,6 +41,32 @@ includes:
     # call at all drops a Success or a Failure: not as a statement, by a (void) cast, nor in a
     # variable nothing reads.
     - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-dropped-return-values/rules.neon
+    # No type is callable, which accepts a function's name as a string; a Closure can be followed.
+    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-callable-type/rules.neon
+    # No call names its function, method or class by a value, which PHPStan can't follow.
+    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-calls-through-a-name-held-in-a-variable/rules.neon
+    # A constructor's body is empty and each of its parameters is promoted, so anything that can fail
+    # is in a factory method, which can return a failure.
+    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-only-promoted-parameters-in-constructors/rules.neon
+    # A class marked as a value is built only through its factory methods, and what it holds can't
+    # change, be null or escape equality.
+    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-malformed-value-classes/rules.neon
+    # No function reassigns a parameter, takes one by reference or changes an object it is passed.
+    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-parameter-changes/rules.neon
+    # No function says it failed by returning false.
+    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-false-in-union-types/rules.neon
+    # No (array) cast of an object, which gives out its private properties.
+    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-array-casts-of-objects/rules.neon
+    # No if, elseif, else or catch is empty, so none drops a failure it has met.
+    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-empty-branches/rules.neon
+    # No code asks which class implements one of the project's open interfaces.
+    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-concrete-type-tests-on-open-interfaces/rules.neon
+    # A sealed type's variants are declared in its own namespace.
+    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-sealed-variants-in-other-namespaces/rules.neon
+    # No include or require works out its path at run time.
+    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-computed-includes/rules.neon
+    # No class uses a trait, which is inheritance by another name.
+    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-traits/rules.neon
     - exemptions.neon
 
 parameters:
@@ -77,6 +103,10 @@ parameters:
     noExtendsExceptPhpExceptionsAndListedParents:
         allowedParents:
             - PHPUnit\Framework\TestCase
+    # The interface that marks a class as a value, from php-result-type. In a project that doesn't
+    # require the package no class has it, so the rules report nothing.
+    noMalformedValueClasses:
+        marker: IanFlanagan\PhpResultType\Value
     # Every package of ours is held to the rule as the project's own code is. A value that is or
     # holds a result is never dropped, whoever returns it.
     noDroppedReturnValues:

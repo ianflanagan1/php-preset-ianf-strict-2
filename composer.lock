@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "9c2ddd7321ac0d712dc98b55fdc64381",
+    "content-hash": "1d4b184c40b38d5c32c07b8a1d7600c4",
     "packages": [
         {
             "name": "colinodell/json5",
@@ -454,6 +454,346 @@
             "time": "2026-12-02T09:50:32+00:00"
         },
         {
+            "name": "ianflanagan1/php-facts-interface-kinds",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "/Users/ian/projects/php/facts/interface-kinds",
+                "reference": "cf0d14d66d77035295b15c1d18d36839a9b86e98"
+            },
+            "require": {
+                "php": "^8.3",
+                "phpstan/phpstan": "^2.4"
+            },
+            "require-dev": {
+                "infection/infection": "^0.35",
+                "laravel/pint": "^1.32",
+                "phpunit/phpunit": "^12.5"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "IanFlanagan\\PhpFactsInterfaceKinds\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "IanFlanagan\\PhpFactsInterfaceKinds\\Tests\\": "tests/"
+                },
+                "classmap": [
+                    "tests/data/"
+                ]
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Ian Flanagan"
+                }
+            ],
+            "description": "Tells PHPStan rules which kind of interface one is: sealed, a marker or open",
+            "keywords": [
+                "interface",
+                "phpstan",
+                "static analysis"
+            ],
+            "transport-options": {
+                "relative": false
+            }
+        },
+        {
+            "name": "ianflanagan1/phpstan-no-array-casts-of-objects",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "/Users/ian/projects/php/phpstan-rules/no-array-casts-of-objects",
+                "reference": "b4beeaab52ce342e52fe3793d79c0c4b8f0b789f"
+            },
+            "require": {
+                "php": "^8.3",
+                "phpstan/phpstan": "^2.4"
+            },
+            "require-dev": {
+                "infection/infection": "^0.35",
+                "laravel/pint": "^1.32",
+                "nikic/php-parser": "^5.6",
+                "phpunit/phpunit": "^12.5"
+            },
+            "type": "phpstan-extension",
+            "extra": {
+                "phpstan": {
+                    "includes": [
+                        "rules.neon"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "IanFlanagan\\PhpstanRules\\NoArrayCastsOfObjects\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "IanFlanagan\\PhpstanRules\\NoArrayCastsOfObjects\\Tests\\": "tests/"
+                },
+                "classmap": [
+                    "tests/data/"
+                ]
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Ian Flanagan"
+                }
+            ],
+            "description": "PHPStan rule reporting an array cast of an object, which gives out its private properties",
+            "keywords": [
+                "phpstan",
+                "phpstan-extension",
+                "phpstan-rule",
+                "static analysis",
+                "visibility"
+            ],
+            "transport-options": {
+                "relative": false
+            }
+        },
+        {
+            "name": "ianflanagan1/phpstan-no-callable-type",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "/Users/ian/projects/php/phpstan-rules/no-callable-type",
+                "reference": "9a716c64da692702deb21e1a7f6b90b87fa1af71"
+            },
+            "require": {
+                "php": "^8.3",
+                "phpstan/phpstan": "^2.1"
+            },
+            "require-dev": {
+                "laravel/pint": "^1.32",
+                "phpunit/phpunit": "^12.5"
+            },
+            "type": "phpstan-extension",
+            "extra": {
+                "phpstan": {
+                    "includes": [
+                        "rules.neon"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "IanFlanagan\\PhpstanRules\\NoCallableType\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "IanFlanagan\\PhpstanRules\\NoCallableType\\Tests\\": "tests/"
+                },
+                "classmap": [
+                    "tests/data/"
+                ]
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Ian Flanagan"
+                }
+            ],
+            "description": "PHPStan rule reporting callable in native and PHPDoc types, which accept a function's name as a string",
+            "keywords": [
+                "phpdoc",
+                "phpstan",
+                "phpstan-extension",
+                "phpstan-rule",
+                "static analysis"
+            ],
+            "transport-options": {
+                "relative": false
+            }
+        },
+        {
+            "name": "ianflanagan1/phpstan-no-calls-through-a-name-held-in-a-variable",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "/Users/ian/projects/php/phpstan-rules/no-calls-through-a-name-held-in-a-variable",
+                "reference": "f682633da0df108607f6bd2c9741f59a359a88d0"
+            },
+            "require": {
+                "php": "^8.3",
+                "phpstan/phpstan": "^2.1"
+            },
+            "require-dev": {
+                "laravel/pint": "^1.32",
+                "phpunit/phpunit": "^12.5"
+            },
+            "type": "phpstan-extension",
+            "extra": {
+                "phpstan": {
+                    "includes": [
+                        "rules.neon"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "IanFlanagan\\PhpstanRules\\NoCallsThroughANameHeldInAVariable\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "IanFlanagan\\PhpstanRules\\NoCallsThroughANameHeldInAVariable\\Tests\\": "tests/"
+                },
+                "classmap": [
+                    "tests/data/"
+                ]
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Ian Flanagan"
+                }
+            ],
+            "description": "PHPStan rule reporting calls through a function, method or class name held in a variable",
+            "keywords": [
+                "phpstan",
+                "phpstan-extension",
+                "phpstan-rule",
+                "static analysis"
+            ],
+            "transport-options": {
+                "relative": false
+            }
+        },
+        {
+            "name": "ianflanagan1/phpstan-no-computed-includes",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "/Users/ian/projects/php/phpstan-rules/no-computed-includes",
+                "reference": "55413bd206cf841034ef7379f485abff82646572"
+            },
+            "require": {
+                "php": "^8.3",
+                "phpstan/phpstan": "^2.4"
+            },
+            "require-dev": {
+                "infection/infection": "^0.35",
+                "laravel/pint": "^1.32",
+                "nikic/php-parser": "^5.6",
+                "phpunit/phpunit": "^12.5"
+            },
+            "type": "phpstan-extension",
+            "extra": {
+                "phpstan": {
+                    "includes": [
+                        "rules.neon"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "IanFlanagan\\PhpstanRules\\NoComputedIncludes\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "IanFlanagan\\PhpstanRules\\NoComputedIncludes\\Tests\\": "tests/"
+                },
+                "classmap": [
+                    "tests/data/"
+                ]
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Ian Flanagan"
+                }
+            ],
+            "description": "PHPStan rule reporting an include or require of a path worked out at run time",
+            "keywords": [
+                "includes",
+                "phpstan",
+                "phpstan-extension",
+                "phpstan-rule",
+                "static analysis"
+            ],
+            "transport-options": {
+                "relative": false
+            }
+        },
+        {
+            "name": "ianflanagan1/phpstan-no-concrete-type-tests-on-open-interfaces",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "/Users/ian/projects/php/phpstan-rules/no-concrete-type-tests-on-open-interfaces",
+                "reference": "a8c1e62b40bc81a04124a2d9f7f04ea99f51cdd3"
+            },
+            "require": {
+                "ianflanagan1/php-facts-interface-kinds": "dev-main",
+                "php": "^8.3",
+                "phpstan/phpstan": "^2.4"
+            },
+            "require-dev": {
+                "infection/infection": "^0.35",
+                "laravel/pint": "^1.32",
+                "nikic/php-parser": "^5.6",
+                "phpunit/phpunit": "^12.5"
+            },
+            "type": "phpstan-extension",
+            "extra": {
+                "phpstan": {
+                    "includes": [
+                        "rules.neon"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "IanFlanagan\\PhpstanRules\\NoConcreteTypeTestsOnOpenInterfaces\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "IanFlanagan\\PhpstanRules\\NoConcreteTypeTestsOnOpenInterfaces\\Tests\\": "tests/"
+                },
+                "classmap": [
+                    "tests/data/"
+                ]
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Ian Flanagan"
+                }
+            ],
+            "description": "PHPStan rule reporting a test of which class implements an open interface",
+            "keywords": [
+                "interfaces",
+                "phpstan",
+                "phpstan-extension",
+                "phpstan-rule",
+                "static analysis"
+            ],
+            "transport-options": {
+                "relative": false
+            }
+        },
+        {
             "name": "ianflanagan1/phpstan-no-dependency-cycles-between-classes",
             "version": "dev-main",
             "dist": {
@@ -575,6 +915,65 @@
             }
         },
         {
+            "name": "ianflanagan1/phpstan-no-empty-branches",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "/Users/ian/projects/php/phpstan-rules/no-empty-branches",
+                "reference": "f24ef3c4325042069030743c490c68c1c1ccf40d"
+            },
+            "require": {
+                "php": "^8.3",
+                "phpstan/phpstan": "^2.4"
+            },
+            "require-dev": {
+                "infection/infection": "^0.35",
+                "laravel/pint": "^1.32",
+                "nikic/php-parser": "^5.6",
+                "phpunit/phpunit": "^12.5"
+            },
+            "type": "phpstan-extension",
+            "extra": {
+                "phpstan": {
+                    "includes": [
+                        "rules.neon"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "IanFlanagan\\PhpstanRules\\NoEmptyBranches\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "IanFlanagan\\PhpstanRules\\NoEmptyBranches\\Tests\\": "tests/"
+                },
+                "classmap": [
+                    "tests/data/"
+                ]
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Ian Flanagan"
+                }
+            ],
+            "description": "PHPStan rule reporting an if, elseif, else or catch that does nothing",
+            "keywords": [
+                "branches",
+                "phpstan",
+                "phpstan-extension",
+                "phpstan-rule",
+                "static analysis"
+            ],
+            "transport-options": {
+                "relative": false
+            }
+        },
+        {
             "name": "ianflanagan1/phpstan-no-extends-except-php-exceptions-and-listed-parents",
             "version": "dev-main",
             "dist": {
@@ -625,6 +1024,65 @@
                 "phpstan",
                 "phpstan-extension",
                 "phpstan-rule",
+                "static analysis"
+            ],
+            "transport-options": {
+                "relative": false
+            }
+        },
+        {
+            "name": "ianflanagan1/phpstan-no-false-in-union-types",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "/Users/ian/projects/php/phpstan-rules/no-false-in-union-types",
+                "reference": "a29e2e06a48df9475c182a9c5e3581a7395cc599"
+            },
+            "require": {
+                "php": "^8.3",
+                "phpstan/phpstan": "^2.4"
+            },
+            "require-dev": {
+                "infection/infection": "^0.35",
+                "laravel/pint": "^1.32",
+                "nikic/php-parser": "^5.6",
+                "phpunit/phpunit": "^12.5"
+            },
+            "type": "phpstan-extension",
+            "extra": {
+                "phpstan": {
+                    "includes": [
+                        "rules.neon"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "IanFlanagan\\PhpstanRules\\NoFalseInUnionTypes\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "IanFlanagan\\PhpstanRules\\NoFalseInUnionTypes\\Tests\\": "tests/"
+                },
+                "classmap": [
+                    "tests/data/"
+                ]
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Ian Flanagan"
+                }
+            ],
+            "description": "PHPStan rule reporting a return type that is a union with false, which stands for a failure without saying so",
+            "keywords": [
+                "phpstan",
+                "phpstan-extension",
+                "phpstan-rule",
+                "return types",
                 "static analysis"
             ],
             "transport-options": {
@@ -744,6 +1202,65 @@
                 "phpstan-rule",
                 "property hooks",
                 "static analysis"
+            ],
+            "transport-options": {
+                "relative": false
+            }
+        },
+        {
+            "name": "ianflanagan1/phpstan-no-malformed-value-classes",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "/Users/ian/projects/php/phpstan-rules/no-malformed-value-classes",
+                "reference": "7ddb3ffacdbe4e6506a08045f2b9892187344cd0"
+            },
+            "require": {
+                "php": "^8.3",
+                "phpstan/phpstan": "^2.4"
+            },
+            "require-dev": {
+                "infection/infection": "^0.35",
+                "laravel/pint": "^1.32",
+                "nikic/php-parser": "^5.6",
+                "phpunit/phpunit": "^12.5"
+            },
+            "type": "phpstan-extension",
+            "extra": {
+                "phpstan": {
+                    "includes": [
+                        "rules.neon"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "IanFlanagan\\PhpstanRules\\NoMalformedValueClasses\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "IanFlanagan\\PhpstanRules\\NoMalformedValueClasses\\Tests\\": "tests/"
+                },
+                "classmap": [
+                    "tests/data/"
+                ]
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Ian Flanagan"
+                }
+            ],
+            "description": "PHPStan rules reporting a class marked as a value that could be built unchecked or changed once built",
+            "keywords": [
+                "phpstan",
+                "phpstan-extension",
+                "phpstan-rule",
+                "static analysis",
+                "value objects"
             ],
             "transport-options": {
                 "relative": false
@@ -870,6 +1387,65 @@
             }
         },
         {
+            "name": "ianflanagan1/phpstan-no-parameter-changes",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "/Users/ian/projects/php/phpstan-rules/no-parameter-changes",
+                "reference": "2d978878b2e5590a1cb00e49c93cc7540dcb4ca1"
+            },
+            "require": {
+                "php": "^8.3",
+                "phpstan/phpstan": "^2.4"
+            },
+            "require-dev": {
+                "infection/infection": "^0.35",
+                "laravel/pint": "^1.32",
+                "nikic/php-parser": "^5.6",
+                "phpunit/phpunit": "^12.5"
+            },
+            "type": "phpstan-extension",
+            "extra": {
+                "phpstan": {
+                    "includes": [
+                        "rules.neon"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "IanFlanagan\\PhpstanRules\\NoParameterChanges\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "IanFlanagan\\PhpstanRules\\NoParameterChanges\\Tests\\": "tests/"
+                },
+                "classmap": [
+                    "tests/data/"
+                ]
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Ian Flanagan"
+                }
+            ],
+            "description": "PHPStan rules reporting a parameter that a function reassigns, takes by reference or changes",
+            "keywords": [
+                "parameters",
+                "phpstan",
+                "phpstan-extension",
+                "phpstan-rule",
+                "static analysis"
+            ],
+            "transport-options": {
+                "relative": false
+            }
+        },
+        {
             "name": "ianflanagan1/phpstan-no-parameter-defaults-except-inherited",
             "version": "dev-main",
             "dist": {
@@ -921,6 +1497,65 @@
                 "phpstan",
                 "phpstan-extension",
                 "phpstan-rule",
+                "static analysis"
+            ],
+            "transport-options": {
+                "relative": false
+            }
+        },
+        {
+            "name": "ianflanagan1/phpstan-no-sealed-variants-in-other-namespaces",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "/Users/ian/projects/php/phpstan-rules/no-sealed-variants-in-other-namespaces",
+                "reference": "d259c638812d9717e672bbffb84e1a148d475f62"
+            },
+            "require": {
+                "php": "^8.3",
+                "phpstan/phpstan": "^2.4"
+            },
+            "require-dev": {
+                "infection/infection": "^0.35",
+                "laravel/pint": "^1.32",
+                "nikic/php-parser": "^5.6",
+                "phpunit/phpunit": "^12.5"
+            },
+            "type": "phpstan-extension",
+            "extra": {
+                "phpstan": {
+                    "includes": [
+                        "rules.neon"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "IanFlanagan\\PhpstanRules\\NoSealedVariantsInOtherNamespaces\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "IanFlanagan\\PhpstanRules\\NoSealedVariantsInOtherNamespaces\\Tests\\": "tests/"
+                },
+                "classmap": [
+                    "tests/data/"
+                ]
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Ian Flanagan"
+                }
+            ],
+            "description": "PHPStan rule reporting a variant of a sealed type that is declared in another namespace",
+            "keywords": [
+                "phpstan",
+                "phpstan-extension",
+                "phpstan-rule",
+                "sealed types",
                 "static analysis"
             ],
             "transport-options": {
@@ -1045,6 +1680,65 @@
             }
         },
         {
+            "name": "ianflanagan1/phpstan-no-traits",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "/Users/ian/projects/php/phpstan-rules/no-traits",
+                "reference": "d93c9bd0a67e4e483d15213880fbee9a6e4df5b7"
+            },
+            "require": {
+                "php": "^8.3",
+                "phpstan/phpstan": "^2.4"
+            },
+            "require-dev": {
+                "infection/infection": "^0.35",
+                "laravel/pint": "^1.32",
+                "nikic/php-parser": "^5.6",
+                "phpunit/phpunit": "^12.5"
+            },
+            "type": "phpstan-extension",
+            "extra": {
+                "phpstan": {
+                    "includes": [
+                        "rules.neon"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "IanFlanagan\\PhpstanRules\\NoTraits\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "IanFlanagan\\PhpstanRules\\NoTraits\\Tests\\": "tests/"
+                },
+                "classmap": [
+                    "tests/data/"
+                ]
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Ian Flanagan"
+                }
+            ],
+            "description": "PHPStan rules reporting the use and the declaration of a trait, which brings in code by inheritance",
+            "keywords": [
+                "phpstan",
+                "phpstan-extension",
+                "phpstan-rule",
+                "static analysis",
+                "traits"
+            ],
+            "transport-options": {
+                "relative": false
+            }
+        },
+        {
             "name": "ianflanagan1/phpstan-only-checked-phpdoc-tags",
             "version": "dev-main",
             "dist": {
@@ -1102,6 +1796,65 @@
             }
         },
         {
+            "name": "ianflanagan1/phpstan-only-promoted-parameters-in-constructors",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "/Users/ian/projects/php/phpstan-rules/only-promoted-parameters-in-constructors",
+                "reference": "be7cfa882975bf209386f759836ff3d09f9f4fdf"
+            },
+            "require": {
+                "php": "^8.3",
+                "phpstan/phpstan": "^2.4"
+            },
+            "require-dev": {
+                "infection/infection": "^0.35",
+                "laravel/pint": "^1.32",
+                "nikic/php-parser": "^5.6",
+                "phpunit/phpunit": "^12.5"
+            },
+            "type": "phpstan-extension",
+            "extra": {
+                "phpstan": {
+                    "includes": [
+                        "rules.neon"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "IanFlanagan\\PhpstanRules\\OnlyPromotedParametersInConstructors\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "IanFlanagan\\PhpstanRules\\OnlyPromotedParametersInConstructors\\Tests\\": "tests/"
+                },
+                "classmap": [
+                    "tests/data/"
+                ]
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Ian Flanagan"
+                }
+            ],
+            "description": "PHPStan rule reporting a constructor that does anything but promote its parameters to properties",
+            "keywords": [
+                "constructors",
+                "phpstan",
+                "phpstan-extension",
+                "phpstan-rule",
+                "static analysis"
+            ],
+            "transport-options": {
+                "relative": false
+            }
+        },
+        {
             "name": "ianflanagan1/rector-add-override-attributes",
             "version": "dev-main",
             "dist": {
@@ -1139,6 +1892,54 @@
                 }
             ],
             "description": "A Rector rule that adds the Override attribute to each method that overrides or implements another and lacks it.",
+            "keywords": [
+                "rector",
+                "rector-extension",
+                "rector-rule",
+                "refactoring"
+            ],
+            "transport-options": {
+                "relative": false
+            }
+        },
+        {
+            "name": "ianflanagan1/rector-make-classes-final",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "/Users/ian/projects/php/rector-rules/make-classes-final",
+                "reference": "032057ee8acfdf1405e3a2f1eef679bf8d30d59b"
+            },
+            "require": {
+                "php": "^8.3",
+                "rector/rector": "^2.8"
+            },
+            "require-dev": {
+                "infection/infection": "^0.35",
+                "laravel/pint": "^1.32",
+                "phpstan/phpstan": "^2.1",
+                "phpunit/phpunit": "^12.5"
+            },
+            "type": "rector-extension",
+            "autoload": {
+                "psr-4": {
+                    "IanFlanagan\\RectorRules\\MakeClassesFinal\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "IanFlanagan\\RectorRules\\MakeClassesFinal\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Ian Flanagan"
+                }
+            ],
+            "description": "A Rector rule that makes every named class final unless it is abstract.",
             "keywords": [
                 "rector",
                 "rector-extension",
@@ -1261,11 +2062,11 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/rector-rules/remove-no-discard-attributes",
-                "reference": "db53ee8091d7cb19a30cbcb25a2792894e342b9f"
+                "reference": "3746e28923473e8959401144cc45718e847d4d5d"
             },
             "require": {
                 "php": "^8.3",
-                "rector/rector": "^2.8"
+                "rector/rector": "^2.9"
             },
             "require-dev": {
                 "infection/infection": "^0.35",
@@ -5534,18 +6335,31 @@
     "aliases": [],
     "minimum-stability": "dev",
     "stability-flags": {
+        "ianflanagan1/phpstan-no-array-casts-of-objects": 20,
+        "ianflanagan1/phpstan-no-callable-type": 20,
+        "ianflanagan1/phpstan-no-calls-through-a-name-held-in-a-variable": 20,
+        "ianflanagan1/phpstan-no-computed-includes": 20,
+        "ianflanagan1/phpstan-no-concrete-type-tests-on-open-interfaces": 20,
         "ianflanagan1/phpstan-no-dependency-cycles-between-classes": 20,
         "ianflanagan1/phpstan-no-dropped-return-values": 20,
+        "ianflanagan1/phpstan-no-empty-branches": 20,
         "ianflanagan1/phpstan-no-extends-except-php-exceptions-and-listed-parents": 20,
+        "ianflanagan1/phpstan-no-false-in-union-types": 20,
         "ianflanagan1/phpstan-no-getters": 20,
         "ianflanagan1/phpstan-no-implicitly-called-methods": 20,
+        "ianflanagan1/phpstan-no-malformed-value-classes": 20,
         "ianflanagan1/phpstan-no-match-defaults-or-switches-on-closed-families": 20,
         "ianflanagan1/phpstan-no-misnamed-foreach-values-over-plural-variables-and-properties": 20,
+        "ianflanagan1/phpstan-no-parameter-changes": 20,
         "ianflanagan1/phpstan-no-parameter-defaults-except-inherited": 20,
+        "ianflanagan1/phpstan-no-sealed-variants-in-other-namespaces": 20,
         "ianflanagan1/phpstan-no-static-methods-taking-their-own-class": 20,
         "ianflanagan1/phpstan-no-static-state-outside-listed-paths": 20,
+        "ianflanagan1/phpstan-no-traits": 20,
         "ianflanagan1/phpstan-only-checked-phpdoc-tags": 20,
+        "ianflanagan1/phpstan-only-promoted-parameters-in-constructors": 20,
         "ianflanagan1/rector-add-override-attributes": 20,
+        "ianflanagan1/rector-make-classes-final": 20,
         "ianflanagan1/rector-name-all-arguments": 20,
         "ianflanagan1/rector-name-foreach-values-after-plural-variables-and-properties": 20,
         "ianflanagan1/rector-remove-no-discard-attributes": 20,

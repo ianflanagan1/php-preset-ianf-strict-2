@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use IanFlanagan\RectorRules\AddOverrideAttributes\AddOverrideAttributesRector;
+use IanFlanagan\RectorRules\MakeClassesFinal\MakeClassesFinalRector;
 use IanFlanagan\RectorRules\NameAllArguments\NameAllArgumentsRector;
 use IanFlanagan\RectorRules\NameForeachValuesAfterPluralVariablesAndProperties\NameForeachValuesAfterPluralVariablesAndPropertiesRector;
 use IanFlanagan\RectorRules\RemoveNoDiscardAttributes\RemoveNoDiscardAttributesRector;
@@ -74,6 +75,11 @@ use Rector\Privatization\Rector\Property\PrivatizeFinalClassPropertyRector;
  * this rule without that one. The cost is PHP's own warning when the code runs, for a caller that
  * isn't on this preset.
  *
+ * MakeClassesFinalRector makes every named class final unless it is abstract (decided 2026-12-28).
+ * phpstan-no-extends-except-php-exceptions-and-listed-parents already stops a class extending one
+ * of the project's own; final says so in the class itself, and lets the three rules above make its
+ * protected members private.
+ *
  * Each further set or rule is a decision of its own: it rewrites code in every project at once.
  */
 return RectorConfig::configure()
@@ -83,6 +89,7 @@ return RectorConfig::configure()
         NameForeachValuesAfterPluralVariablesAndPropertiesRector::class,
         ReplaceScalarConversionFunctionsWithCastsRector::class,
         AddOverrideAttributesRector::class,
+        MakeClassesFinalRector::class,
         RemoveNoDiscardAttributesRector::class,
         ArrayToFirstClassCallableRector::class,
         CallUserFuncToMethodCallRector::class,
