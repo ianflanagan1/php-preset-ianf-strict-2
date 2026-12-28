@@ -24,6 +24,7 @@
         "ianflanagan1/rector-add-override-attributes": "dev-main",
         "ianflanagan1/rector-name-all-arguments": "dev-main",
         "ianflanagan1/rector-name-foreach-values-after-plural-variables-and-properties": "dev-main",
+        "ianflanagan1/rector-remove-no-discard-attributes": "dev-main",
         "ianflanagan1/rector-replace-scalar-conversion-functions-with-casts": "dev-main",
         "infection/infection": "0.35.15",
         "laravel/pint": "1.32.3",
@@ -48,6 +49,10 @@
         {
             "type": "path",
             "url": "$HOME/projects/php/rector-rules/name-foreach-values-after-plural-variables-and-properties"
+        },
+        {
+            "type": "path",
+            "url": "$HOME/projects/php/rector-rules/remove-no-discard-attributes"
         },
         {
             "type": "path",

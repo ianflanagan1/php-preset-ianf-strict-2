@@ -5,6 +5,7 @@ declare(strict_types=1);
 use IanFlanagan\RectorRules\AddOverrideAttributes\AddOverrideAttributesRector;
 use IanFlanagan\RectorRules\NameAllArguments\NameAllArgumentsRector;
 use IanFlanagan\RectorRules\NameForeachValuesAfterPluralVariablesAndProperties\NameForeachValuesAfterPluralVariablesAndPropertiesRector;
+use IanFlanagan\RectorRules\RemoveNoDiscardAttributes\RemoveNoDiscardAttributesRector;
 use IanFlanagan\RectorRules\ReplaceScalarConversionFunctionsWithCasts\ReplaceScalarConversionFunctionsWithCastsRector;
 use Rector\CodingStyle\Rector\FuncCall\CallUserFuncToMethodCallRector;
 use Rector\CodingStyle\Rector\FuncCall\FunctionFirstClassCallableRector;
@@ -67,6 +68,12 @@ use Rector\Privatization\Rector\Property\PrivatizeFinalClassPropertyRector;
  * a method that overrides another by accident, as when a library adds one of the same name to an
  * interface, is marked as meant rather than reported, and shows only in the diff.
  *
+ * RemoveNoDiscardAttributesRector removes PHP's #[\NoDiscard] (decided 2026-12-28), since
+ * phpstan-no-dropped-return-values, which config/phpstan.neon includes, reports every dropped value
+ * of a function of ours without it, a (void) cast and an unread variable among them. Never enable
+ * this rule without that one. The cost is PHP's own warning when the code runs, for a caller that
+ * isn't on this preset.
+ *
  * Each further set or rule is a decision of its own: it rewrites code in every project at once.
  */
 return RectorConfig::configure()
@@ -76,6 +83,7 @@ return RectorConfig::configure()
         NameForeachValuesAfterPluralVariablesAndPropertiesRector::class,
         ReplaceScalarConversionFunctionsWithCastsRector::class,
         AddOverrideAttributesRector::class,
+        RemoveNoDiscardAttributesRector::class,
         ArrayToFirstClassCallableRector::class,
         CallUserFuncToMethodCallRector::class,
         PrivatizeFinalClassConstantRector::class,
