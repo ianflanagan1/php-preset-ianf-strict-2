@@ -62,6 +62,7 @@ them itself:
 "repositories": [
     {"type": "path", "url": "$HOME/projects/php/presets/php-preset-ianf-strict-2"},
     {"type": "vcs", "url": "https://github.com/ianflanagan1/name-all-arguments"},
+    {"type": "path", "url": "$HOME/projects/php/facts/interface-kinds"},
     {"type": "path", "url": "$HOME/projects/php/phpstan-rules/*"},
     {"type": "path", "url": "$HOME/projects/php/rector-rules/*"}
 ],
