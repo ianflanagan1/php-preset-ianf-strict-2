@@ -17,6 +17,13 @@ rector-name-foreach-values-after-plural-variables-and-properties,
 rector-remove-no-discard-attributes and
 rector-replace-scalar-conversion-functions-with-casts.
 
+Its purpose is compulsory guardrails: everything in it applies to every project
+that uses it, and a project can't turn any of it off. A rule may depend on a
+library the project has chosen, as the [array function ban](#array-functions)
+does. It includes no library for a project's own code to call: a project
+requires each one it uses itself, since the preset is in `require-dev`, which a
+production install leaves out.
+
 It is a Composer package. Its dependencies are the tools, each pinned exactly,
 so a project that requires it in `require-dev` gets those versions in its
 `composer.lock`, the same in the main checkout, an agent slot and CI.
