@@ -80,9 +80,16 @@ use Rector\Privatization\Rector\Property\PrivatizeFinalClassPropertyRector;
  * of the project's own; final says so in the class itself, and lets the three rules above make its
  * protected members private.
  *
+ * The cache of files Rector found nothing to change in is in the cache/ of the project the task runs
+ * in, as the path is relative (decided 2026-12-28). Rector's default is one directory for the whole
+ * machine, keyed by each file's path in its project, and it isn't cleared for a config file Rector
+ * hasn't run with before. So a project that moved to this file kept the results of its old config,
+ * and Rector reported nothing to do where it had 77 files to change.
+ *
  * Each further set or rule is a decision of its own: it rewrites code in every project at once.
  */
 return RectorConfig::configure()
+    ->withCache(cacheDirectory: 'cache/rector')
     ->withPhpSets()
     ->withRules([
         NameAllArgumentsRector::class,
