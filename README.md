@@ -18,9 +18,11 @@ rector-remove-no-discard-attributes and
 rector-replace-scalar-conversion-functions-with-casts.
 
 Its purpose is compulsory guardrails: everything in it applies to every project
-that uses it, and a project can't turn any of it off. A rule may depend on a
-library the project has chosen, as the [array function ban](#array-functions)
-does. It includes no library for a project's own code to call: a project
+that uses it, and a project can't turn any of it off. A check on how one
+library is used ships in that library's package, not here, and `analyze` runs it
+in each project that requires the library: see [Rules that come with a
+library](#rules-that-come-with-a-library). The one exception so far is the [array
+function ban](#array-functions). It includes no library for a project's own code to call: a project
 requires each one it uses itself, since the preset is in `require-dev`, which a
 production install leaves out.
 
@@ -55,6 +57,18 @@ PHPUnit's test suite the second. A script is any file without an extension
 whose first line is a shebang naming php, wherever it is. A namespace mapped to
 the project's root fails the tasks, since its code would take in `vendor/` and
 `cache/`.
+
+### Rules that come with a library
+
+A library can hold PHPStan rules for the code that calls it, as php-escaped-html-templates does for its templates. `analyze` runs them in every project whose `composer.json` names the library in `require` or `require-dev`, with nothing to set up. The library:
+
+- is a package of `ianflanagan1/`, of type `library`
+- names its rules' files in its `composer.json`, as phpstan/extension-installer reads them: `"extra": {"phpstan": {"includes": ["rules.neon"]}}`
+- keeps `phpstan/phpstan` out of its `require`, so that a production install doesn't get it
+
+`analyze` writes `cache/phpstan-with-library-rules.neon`, which includes those files and then the preset's own, so the preset's settings win. It doesn't run a library's rules on the library itself, nor those of a package that only another package requires.
+
+Would the rule mean anything in a project without the library? If not, it belongs in the library. If so, it is a package of its own that this preset pins.
 
 A project can't add settings of its own for PHPStan,
 Pint, PHPUnit, Rector or Infection, and can't require

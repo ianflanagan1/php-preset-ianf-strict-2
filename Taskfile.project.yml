@@ -18,6 +18,52 @@ vars:
   RECTOR_CONFIG: '{{shellQuote (joinPath .TASKFILE_DIR "config" "rector.php")}}'
   PLUGIN_JSON: '{{shellQuote (joinPath .TASKFILE_DIR "plugin.json")}}'
   PINT_CONFIG: '{{shellQuote (joinPath .TASKFILE_DIR "config" "pint.json")}}'
+  # Defines with_library_rules CONFIG, which prints the PHPStan settings to run with: CONFIG, or, where
+  # a library the project requires has PHPStan rules for the code that calls it, a file it writes to
+  # cache/ that includes those before CONFIG, so that CONFIG's settings win.
+  #
+  # Such a library is a package of ours, of type library, that composer.json names in require or
+  # require-dev and whose own composer.json names its rules in extra.phpstan.includes, as
+  # phpstan/extension-installer reads it. So the rules come with the library, at its version, and
+  # this preset names no library. It leaves out a package of type phpstan-extension: a rule that every
+  # project gets is one the preset pins and includes itself.
+  WITH_LIBRARY_RULES: |
+    with_library_rules() {
+      php -r '
+        [, $config] = $argv;
+        $read = function (string $file): array {
+          $composer = json_decode((string) file_get_contents($file), true);
+          if (! is_array($composer)) {
+            fwrite(STDERR, "$file cannot be read, so its PHPStan rules cannot be found: run composer install\n");
+            exit(1);
+          }
+          return $composer;
+        };
+        $project = $read("composer.json");
+        $includes = [];
+        foreach (array_keys(($project["require"] ?? []) + ($project["require-dev"] ?? [])) as $name) {
+          if (! str_starts_with($name, "ianflanagan1/")) {
+            continue;
+          }
+          $package = $read("vendor/$name/composer.json");
+          if (($package["type"] ?? "library") !== "library") {
+            continue;
+          }
+          foreach ($package["extra"]["phpstan"]["includes"] ?? [] as $include) {
+            $includes[] = getcwd()."/vendor/$name/$include";
+          }
+        }
+        if ($includes === []) {
+          echo $config;
+          exit;
+        }
+        $lines = array_map(fn (string $file): string => "    - ".json_encode($file, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)."\n", [...$includes, $config]);
+        $output = getcwd()."/cache/phpstan-with-library-rules.neon";
+        is_dir("cache") || mkdir("cache");
+        file_put_contents($output, "includes:\n".implode("", $lines)) !== false || exit(1);
+        echo $output;
+      ' -- "$1"
+    }
   # Sets "$@" to the project's PHP files: tracked, or untracked and not ignored, ending in .php,
   # and each script without an extension, wherever it is, whose first line is a shebang naming
   # php. The tools take them on the command line, since paths in the preset's settings would
@@ -323,6 +369,8 @@ tasks:
         config={{.PHPSTAN_CONFIG}}
         collections=$(php -r '$c = json_decode((string) file_get_contents("composer.json"), true); echo isset($c["require"]["ianflanagan1/php-value-collections"]) ? "yes" : "no";') || exit 1
         [ "$collections" = no ] || config={{.PHPSTAN_COLLECTIONS_CONFIG}}
+        {{.WITH_LIBRARY_RULES}}
+        config=$(with_library_rules "$config") || exit 1
         vendor/bin/phpstan analyse --configuration "$config" --no-progress --memory-limit=1G "$@"
       # The vulnerability step: fails on a locked dependency with a known advisory.
       - composer audit --locked --no-interaction
