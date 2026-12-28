@@ -181,7 +181,7 @@ tasks:
         fi
 
   lint:
-    desc: Check the project's own guardrails (composer.json and its lock, pinned PHP, cache/ ignored, no suppression comments, no settings of its own, coupled markers); reports, fixes nothing
+    desc: Check the project's own guardrails (composer.json and its lock, pinned PHP, psr-4 autoloading alone, cache/ ignored, no suppression comments, no settings of its own, coupled markers); reports, fixes nothing
     dir: "{{.USER_WORKING_DIR}}"
     cmds:
       # composer.lock matches composer.json. Here rather than in fix:check, because no fixer can
@@ -210,6 +210,25 @@ tasks:
           echo "PHP isn't the release the preset pins:$problems" >&2
           exit 1
         fi
+      # Composer loads code through psr-4 alone, which finds only .php files. A classmap, files or
+      # psr-0 entry loads code from a file of any name, or outside the directories the tasks read,
+      # and the checks take only .php files and scripts, so none of them would read it.
+      - |
+        php -r '
+          $composer = json_decode((string) file_get_contents("composer.json"), true);
+          $found = [];
+          foreach (["autoload", "autoload-dev"] as $key) {
+            foreach (array_keys((array) ($composer[$key] ?? [])) as $kind) {
+              if ($kind !== "psr-4") {
+                $found[] = "$key.$kind";
+              }
+            }
+          }
+          if ($found !== []) {
+            fwrite(STDERR, "composer.json autoloads by more than psr-4, so it can load code the checks do not read: delete ".implode(", ", $found).", and map the code in psr-4, as classes in .php files\n");
+            exit(1);
+          }
+        '
       # The tools keep their caches in the project's cache/, which git must ignore.
       - |
         if ! grep -q '^/cache/ *$' .gitignore 2>/dev/null; then

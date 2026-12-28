@@ -18,7 +18,7 @@ Run each as `devbox run -- task <name>`:
 |---|---|
 | `fix` | Every fixer, fixes applied: `composer install`, Rector and Pint. Fails only when a tool errors, never on a finding it can't fix |
 | `fix:check` | The same without fixing: Rector `--dry-run` and Pint `--test`; fails if either would change a file |
-| `lint` | The project's own guardrails: `composer validate`, the pinned PHP, `/cache/` in `.gitignore`, no comment that turns a check off, no tool settings of the project's own, and `coupled` |
+| `lint` | The project's own guardrails: `composer validate`, the pinned PHP, no autoloading but `psr-4`, `/cache/` in `.gitignore`, no comment that turns a check off, no tool settings of the project's own, and `coupled` |
 | `analyze` | PHPStan (level 10) and `composer audit`, then `analyze:own-config` |
 | `analyze:own-config` | PHPStan over this preset's own `config/`, with `phpstan-own-config.neon`; `pre-commit` and `check` run it too |
 | `test:unit` | PHPUnit, every test not in the `integration` group |

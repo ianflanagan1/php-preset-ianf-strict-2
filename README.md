@@ -99,7 +99,7 @@ until they are tagged; `prefer-stable` keeps every other package at a release.
 |---|---|
 | `fix` | Every fixer, fixes applied: `composer install` (`vendor/` follows `composer.lock`), Rector, then Pint. It fails only when a tool errors, never on a finding it can't fix |
 | `fix:check` | The same without fixing: Rector with `--dry-run` and Pint with `--test`. It fails if either would change a file |
-| `lint` | `composer validate` (which fails on a stale `composer.lock`), the pinned PHP (devbox's, the release `plugin.json` pins, with `require.php` at its minor release and no `config.platform.php`), `/cache/` in `.gitignore`, the ban on comments and attributes that turn a check off, the ban on a project's own tool settings, and `coupled` |
+| `lint` | `composer validate` (which fails on a stale `composer.lock`), the pinned PHP (devbox's, the release `plugin.json` pins, with `require.php` at its minor release and no `config.platform.php`), no autoloading but `psr-4` in `composer.json`, `/cache/` in `.gitignore`, the ban on comments and attributes that turn a check off, the ban on a project's own tool settings, and `coupled` |
 | `analyze` | PHPStan and `composer audit` |
 | `test:unit` | PHPUnit, every test not in the `integration` group |
 | `test:all` (alias `test`) | PHPUnit, every test, including those in the `integration` group, which need real outside services |
@@ -122,6 +122,12 @@ top-level directory changes them, and that run reanalyses every file once.
 preset's own `Taskfile.yml` analyses it with `phpstan-own-config.neon`:
 `config/phpstan.neon`, and a setting that stops `config/rector.php` crashing
 PHPStan.
+
+`lint` refuses `classmap`, `files` and `psr-0` in `autoload` and
+`autoload-dev`, because they load code from a file of any name or place, and
+the checks read only `.php` files and scripts: a class in an `.inc` file that a
+`classmap` names would run with nothing reported. Composer's `psr-4` finds only
+`.php` files. An `include` or `require` can still load a file of any name.
 
 A stale `composer.lock` fails `lint`, not `fix:check`, because no fixer can
 bring it up to date: that takes `composer update`, which chooses versions.
