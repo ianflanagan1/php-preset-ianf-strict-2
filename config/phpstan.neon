@@ -142,10 +142,11 @@ parameters:
             - LogicException
             - RuntimeException
             - Random\RandomException
-    # The base class that PHPUnit has every test extend.
+    # The base classes that PHPUnit has every test extend, and PHPStan every test of a rule.
     noExtendsExceptPhpExceptionsAndListedParents:
         allowedParents:
             - PHPUnit\Framework\TestCase
+            - PHPStan\Testing\RuleTestCase
     # The interface that marks a class as a value, from php-result-type. In a project that doesn't
     # require the package no class has it, so the rules report nothing.
     noMalformedValueClasses:

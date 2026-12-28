@@ -205,7 +205,7 @@ Each is a package of its own, under `~/projects/php/phpstan-rules/`, whose READM
 | phpstan-no-misnamed-foreach-values-over-plural-variables-and-properties | A `foreach` value the Rector rule above couldn't safely rename | |
 | phpstan-no-match-defaults-or-switches-on-closed-families | A default arm in a `match` on an enum, a sealed type or a union of final classes, and a `switch` on one | |
 | phpstan-no-parameter-defaults-except-inherited | A parameter with a default value, in an interface too, unless the method it overrides or implements has it | |
-| phpstan-no-extends-except-php-exceptions-and-listed-parents | A class that extends another, unless the parent is one of PHP's own exceptions or is listed | `allowedParents`: `PHPUnit\Framework\TestCase` |
+| phpstan-no-extends-except-php-exceptions-and-listed-parents | A class that extends another, unless the parent is one of PHP's own exceptions or is listed | `allowedParents`: `PHPUnit\Framework\TestCase` and `PHPStan\Testing\RuleTestCase`, which the tests of a library's own PHPStan rules extend |
 | phpstan-no-dependency-cycles-between-classes | Classes that depend on each other in a cycle, a sealed type and its variants counted as one | |
 | phpstan-no-static-state-outside-listed-paths | A static property or static variable | `paths`: `tests/*` |
 | phpstan-no-static-methods-taking-their-own-class | A static method that takes a value of its own class, which should be an instance method: `$bag->count($member)`, not `ImmutableBag::count($bag, $member)` | |
