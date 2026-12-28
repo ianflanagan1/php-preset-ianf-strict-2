@@ -19,6 +19,8 @@
         "ianflanagan1/phpstan-no-callable-type": "^0.1",
         "ianflanagan1/phpstan-no-calls-through-a-name-held-in-a-variable": "^0.1",
         "ianflanagan1/phpstan-no-clock-reads": "dev-main",
+        "ianflanagan1/phpstan-no-closure-captures-by-reference": "dev-main",
+        "ianflanagan1/phpstan-no-comparing-objects-by-identity": "dev-main",
         "ianflanagan1/phpstan-no-concrete-type-tests-on-open-interfaces": "^0.1",
         "ianflanagan1/phpstan-no-configuration-reads": "^0.1",
         "ianflanagan1/phpstan-no-console-or-log-writes": "^0.1",

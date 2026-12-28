@@ -63,10 +63,10 @@ parameters:
                 hash: '603d22e69c9662f822e3ed1cdb844b758cd866139d7c80e89d0b16bcc035db21'
             'IanFlanagan\PhpConsole\Console::write()':
                 reason: "standard output and standard error can only be opened as files where STDOUT and STDERR don't exist, as under PHP-FPM"
-                hash: '4a656d37514e3fc544684db6b221f2296ad91c2e7bcccc0d41421440d803c72b'
+                hash: '57c45b5a7d98e5b338ce4a7bdff45479a41e17bfee7c482e912e9e24bcfd0c53'
             'IanFlanagan\PhpConsole\StandardInput::parts()':
                 reason: "the one place that reads standard input, which is opened as the file php://stdin"
-                hash: 'b5c8e15fae9c74900cae3dee697141649ef470f98219da3260a708a8df9896a8'
+                hash: '8580c1e6c27f853fbd87e205842b58b7b17c5f9cfd1b1fbf59b5072f803a1512'
             'IanFlanagan\PhpHttpServer\WebExchange::receive()':
                 reason: "the web request's body can only be read as the file php://input"
                 hash: '2f543b7b8e6b1dc3a7f292017c02ab88d2361ce5c03040d0093c27d8c084055f'
@@ -126,6 +126,19 @@ parameters:
             'IanFlanagan\PhpHttpServer\WebExchange::send()':
                 reason: "the one place that sends a response's status and headers, which public/index.php calls"
                 hash: '2f543b7b8e6b1dc3a7f292017c02ab88d2361ce5c03040d0093c27d8c084055f'
+    noComparingObjectsByIdentity:
+        approvedCode:
+            'IanFlanagan\PhpFactsProvenPurity\Adapters\Driving\PhpStan\SyntaxMarks::markWrittenAgain()':
+                reason: "it asks whether a list holds this very syntax node, and another node can hold the same code"
+                hash: 'd2095892932591b056d43af249b102f7ba48376d8ce0c1728900cd709d946a14'
+    noClosureCapturesByReference:
+        approvedCode:
+            'IanFlanagan\PhpHttpClient\HttpClient::send()':
+                reason: "curl gives a response's headers apart from its body only to a callback"
+                hash: 'f962d07f4220f906d1feff6035fe84ca3f363ac7ed752b9257df4d3712299f97'
+            'IanFlanagan\PhpRedis\RedisDatabase::run()':
+                reason: "phpredis tells why a connection or a write failed only by warnings, sometimes several, which an error handler collects"
+                hash: '76c883946ec3b431b2c01cae57f23aae924746b742e9fc57bd63b48b72f05f93'
     noWritableProperties:
         approvedDeclarations:
             'IanFlanagan\PhpClock\FakeClock': "a fake holds the time a test gives it"

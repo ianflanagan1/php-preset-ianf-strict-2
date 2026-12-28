@@ -99,6 +99,11 @@ includes:
     - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-writable-properties/rules.neon
     # No regex given to a preg_ function ends with $ or \Z, which match before a final newline too.
     - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-regex-end-anchors-that-allow-a-newline/rules.neon
+    # No code compares two objects by identity, or by == which converts what they hold, but the
+    # methods approved in exemptions.neon; php-value-equality's Equality::equal() compares values.
+    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-comparing-objects-by-identity/rules.neon
+    # No closure captures a variable by reference, but in the methods approved in exemptions.neon.
+    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-closure-captures-by-reference/rules.neon
     # The eight below each ban an impure operation in all code, whatever its role, but for the methods
     # approved in exemptions.neon and a project's tests. A package of ours holds each approved method.
     # No code reads, writes or looks at a file.

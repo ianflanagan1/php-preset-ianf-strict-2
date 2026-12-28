@@ -172,11 +172,12 @@ holds every list, of three kinds:
 
 Each entry gives the reason. A project has no way to add one of its own: an
 entry is a commit here. phpstan-no-clock-reads, phpstan-no-sleeping, the bans on
-the other impure operations and phpstan-no-writable-properties are the only rules
-the preset runs that take a list.
+the other impure operations, phpstan-no-writable-properties,
+phpstan-no-comparing-objects-by-identity and phpstan-no-closure-captures-by-reference
+are the only rules the preset runs that take a list.
 PHPStan's own rules and other packages' take none.
 
-Every `approvedCode` entry is for a method of one of the packages below, which the preset
+Every `approvedCode` entry but proven-purity's is for a method of one of the packages below, which the preset
 doesn't require, since an entry only names it. A project that needs an operation
 requires the package itself:
 
@@ -274,6 +275,8 @@ Each is a package of its own, under `~/projects/php/phpstan-rules/`, whose READM
 | phpstan-no-globals-outside-listed-paths | `global` and `$GLOBALS` | `paths`: `tests/*` |
 | phpstan-no-writable-properties | An instance property that isn't `readonly`, unless it has hooks or an ancestor declares it | `approvedDeclarations`, in `config/exemptions.neon`: four fakes (`FakeClock`, `FakeLog`, `FakeRandomness`, `FakeSessions`), php-processes' `ProcessPipes`, php-redis' `RedisDatabase` and proven-purity's `CensusVisitor`; `excludePaths`: `tests/*` |
 | phpstan-no-regex-end-anchors-that-allow-a-newline | `$` or `\Z` in a regex given to a `preg_` function, which match before a final newline too; `\z` doesn't | |
+| phpstan-no-comparing-objects-by-identity | Two objects compared by `===` or `==`, a `match`, a `switch` or an array search, and an object used as a key of an `SplObjectStorage` or `WeakMap` or given to `spl_object_id()`. Enum cases are allowed, and so is `===` between two functions | `approvedCode`: proven-purity's `SyntaxMarks::markWrittenAgain()`, in `config/exemptions.neon` |
+| phpstan-no-closure-captures-by-reference | A closure's `use (&$x)` | `approvedCode`: php-http-client's `HttpClient::send()` and php-redis' `RedisDatabase::run()`, in `config/exemptions.neon` |
 | phpstan-no-array-walks | `array_walk()`, `array_walk_recursive()` and `iterator_apply()` | |
 | phpstan-no-array-functions | A PHP function that computes from an array, only in a project with php-value-collections: see [Array functions](#array-functions) | |
 | phpstan-no-loops-that-php-value-collections-replaces | A `foreach` over an array that only does what a method of php-value-collections does, such as `map()`, `some()` or `fold()`, only in a project with that package | |
