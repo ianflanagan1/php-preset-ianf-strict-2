@@ -2359,7 +2359,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-reaching-past-visibility",
-                "reference": "d74f5bf031c197f60f7f2c6952747a9d98f2a10e"
+                "reference": "eee1201a5a395bc1763c890c9dbb18cd303ae898"
             },
             "require": {
                 "ianflanagan1/phpstan-name-bans": "^0.1@dev",
@@ -7343,5 +7343,5 @@
         "php": "^8.5"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.11.0"
+    "plugin-api-version": "2.9.0"
 }
