@@ -69,6 +69,12 @@ includes:
     - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-computed-includes/rules.neon
     # No class uses a trait, which is inheritance by another name.
     - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-traits/rules.neon
+    # No parameter or property is a boolean; an enum's cases say what each choice is.
+    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-boolean-parameters-or-properties/rules.neon
+    # No type is a tuple, whose values only their position tells apart.
+    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-tuples/rules.neon
+    # No function has a cognitive complexity over the limit below; a project's tests may.
+    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-functions-over-a-complexity-limit/rules.neon
     - exemptions.neon
 
 parameters:
@@ -117,6 +123,11 @@ parameters:
         resultTypes:
             - IanFlanagan\PhpResultType\Success
             - IanFlanagan\PhpResultType\Failure
+    # The highest cognitive complexity a function may have, the same as in go-preset-ianf-strict-2.
+    noFunctionsOverAComplexityLimit:
+        limit: 10
+        excludePaths:
+            - tests/*
     # Global state, as $GLOBALS and global are below.
     noStaticStateOutsideListedPaths:
         paths:

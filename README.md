@@ -167,6 +167,9 @@ Each is a package of its own, under `~/projects/php/phpstan-rules/`, whose READM
 | phpstan-no-sealed-variants-in-other-namespaces | A variant that a `@phpstan-sealed` tag lists and that is in another namespace | |
 | phpstan-no-computed-includes | An `include` or `require` whose path the source doesn't fix | |
 | phpstan-no-traits | A trait, and each use of one | |
+| phpstan-no-boolean-parameters-or-properties | A boolean parameter or property, for which an enum names each choice. A set, `array<K, true>`, is allowed | |
+| phpstan-no-tuples | A parameter, return type or property that is a tuple, such as `array{int, int}`, whose values only their position tells apart | |
+| phpstan-no-functions-over-a-complexity-limit | A function with a cognitive complexity over the limit, which counts branches and loops, and nested ones more | `limit`: 10; `excludePaths`: `tests/*` |
 
 ### Array functions
 
@@ -183,7 +186,6 @@ A project that doesn't require the package has nothing to call instead, so the b
 
 | Gap | Why |
 |---|---|
-| Nothing stops a boolean parameter or property, a tuple (`array{int, int}`) or a function too complex to follow | phpstan-no-boolean-parameters-or-properties, phpstan-no-tuples and phpstan-no-functions-over-a-complexity-limit report them, but facts/proven-purity has many of each, so none is on until it has none |
 | Nothing checks which role's code references which | deptrac did, with layers that told each role from a directory named for it, such as `src/Core/`. Code is named for its subject now, so the preset stopped running deptrac on 2026-12-27. A check that tells roles from the code is to replace it |
 | Nothing stops core code from reading a file, the clock, randomness, the network, a database, a process, the console, a global log or configuration, or from calling code that does | php-ianf-strict-baseline banned each outside the directories of the roles that may perform it, and followed the core's calls. Those directories were named for roles too, so the checks went when the preset stopped requiring the baseline, on 2026-12-27. `config/phpstan.neon` keeps the bans that hold for every role |
 | Nothing stops code in a project with php-value-collections from holding an array, or from computing a value from one in a `foreach` | Adapters and entrypoints may hold arrays, so a rule on array types waits on a check that tells roles from the code. A `foreach` that only computes needs a custom rule, which isn't written |
