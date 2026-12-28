@@ -8,6 +8,6 @@
     "php85Extensions.pcov@1.0.12",
     "go-task@3.53.1",
     "github:ianflanagan1/coupled/v0.3.0#coupled",
-    "github:ianflanagan1/guardrail-integrity/v0.1.0#guardrail-integrity"
+    "github:ianflanagan1/guardrail-integrity/v0.2.0#guardrail-integrity"
   ]
 }

@@ -220,7 +220,7 @@ tasks:
         fi
 
   lint:
-    desc: Check the project's own guardrails (composer.json and its lock, pinned PHP, psr-4 autoloading alone, cache/ ignored, no suppression comments, no settings of its own, coupled markers); reports, fixes nothing
+    desc: Check the project's own guardrails (composer.json and its lock, pinned PHP, psr-4 autoloading alone, cache/ ignored, no suppression comments, no settings of its own, git hook, coupled markers); reports, fixes nothing
     dir: "{{.USER_WORKING_DIR}}"
     cmds:
       # composer.lock matches composer.json. Here rather than in fix:check, because no fixer can
@@ -231,8 +231,8 @@ tasks:
           exit 1
         fi
       # Nothing in the project weakens the preset's guardrails: the pinned PHP, psr-4 autoloading
-      # alone, /cache/ ignored, no comment or attribute that turns a check off, and no settings of
-      # the project's own. The policy holds each check, its message and its reason.
+      # alone, /cache/ ignored, no comment or attribute that turns a check off, no settings of
+      # the project's own, and git running the committed hook. The policy holds each check, its message and its reason.
       - guardrail-integrity check {{.INTEGRITY_POLICY}}
       # The coupled-markers step.
       - coupled
