@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use IanFlanagan\PhpCsFixerRules\MakeCallsSingleOrMultiLine\MakeCallsSingleOrMultiLineFixer;
 use PhpCsFixer\Config;
 use PhpCsFixer\Runner\Parallel\ParallelConfigFactory;
 
@@ -12,16 +13,24 @@ use PhpCsFixer\Runner\Parallel\ParallelConfigFactory;
  * setRiskyAllowed(true) lets it run declare_strict_types, which PHP-CS-Fixer calls risky because
  * adding the declaration to a file can change what its code does.
  *
+ * IanFlanagan/make_calls_single_or_multi_line decides whether each call's arguments go on one line or on a line
+ * each, from the arguments and a width of 120 columns, so the author's own line breaks between them
+ * don't count (decided 2026-12-28). It writes the trailing comma itself, so trailing_comma_in_multiline
+ * isn't needed for calls. The line breaks in arrays, method chains, ternaries and match stay the
+ * author's.
+ *
  * The cache's path is relative, so it is in the cache/ of the project the task runs in.
  *
  * Each further set or rule is a decision of its own: it rewrites code in every project at once.
  */
 return new Config()
+    ->registerCustomFixers([new MakeCallsSingleOrMultiLineFixer()])
     ->setParallelConfig(ParallelConfigFactory::detect())
     ->setCacheFile('cache/php-cs-fixer.json')
     ->setRiskyAllowed(true)
     ->setRules([
         '@PSR12' => true,
+        'IanFlanagan/make_calls_single_or_multi_line' => true,
         'declare_strict_types' => true,
         'fully_qualified_strict_types' => ['import_symbols' => true],
         'global_namespace_import' => [

@@ -8,14 +8,15 @@ python-preset-ianf-strict-2.
 
 A preset: it names and pins the tools a project's checks run, holds their
 settings, and gives every project the same tasks, with Go's names and meanings.
-It holds no check of its own and no code a project calls: its custom PHPStan and
-Rector rules are packages of their own, which the preset requires:
+It holds no check of its own and no code a project calls: its custom PHPStan,
+Rector and PHP-CS-Fixer rules are packages of their own, which the preset requires:
 the PHPStan ones that [Custom PHPStan rules](#custom-phpstan-rules) lists,
 rector-add-override-attributes,
 rector-name-all-arguments,
 rector-name-foreach-values-after-plural-variables-and-properties,
 rector-remove-no-discard-attributes and
-rector-replace-scalar-conversion-functions-with-casts.
+rector-replace-scalar-conversion-functions-with-casts. So is its custom
+PHP-CS-Fixer rule, php-cs-fixer-make-calls-single-or-multi-line.
 What checks that a project leaves those guardrails whole is a package of its own too,
 [guardrail-integrity](https://github.com/ianflanagan1/guardrail-integrity): the
 preset holds only its policy, `config/guardrail-integrity.toml`.
@@ -88,6 +89,7 @@ them itself:
     {"type": "path", "url": "$HOME/projects/php/presets/php-preset-ianf-strict-2"},
     {"type": "vcs", "url": "https://github.com/ianflanagan1/name-all-arguments"},
     {"type": "path", "url": "$HOME/projects/php/facts/interface-kinds"},
+    {"type": "path", "url": "$HOME/projects/php/php-cs-fixer-rules/*"},
     {"type": "path", "url": "$HOME/projects/php/php-rule-exemptions"},
     {"type": "path", "url": "$HOME/projects/php/phpstan-name-bans"},
     {"type": "path", "url": "$HOME/projects/php/phpstan-rules/*"},
@@ -97,7 +99,7 @@ them itself:
 "prefer-stable": true
 ```
 
-Each `*` offers Composer every PHPStan or Rector rule's checkout, so a rule the
+Each `*` offers Composer every PHPStan, Rector or PHP-CS-Fixer rule's checkout, so a rule the
 preset adds needs only `composer update` in a project. Composer installs just
 those the preset requires. Keep the `vcs` entry above the Rector `*`, which
 matches a checkout of the same package: Composer takes a package from the first
@@ -110,7 +112,7 @@ not the release on Packagist. When a rule releases `0.2.0`, change its alias to
 `0.2.x-dev` and its constraint here together.
 
 `minimum-stability` is `dev` because the rules' checkouts are development
-versions, and because the preset and the Rector rules are required at `dev-main`
+versions, and because the preset, the Rector rules and the PHP-CS-Fixer rule are required at `dev-main`
 until they are tagged; `prefer-stable` keeps every other package at a release.
 
 | Task | Runs |
@@ -216,7 +218,7 @@ Each is in `~/projects/php/`. The entries that aren't plain from that table:
 | Tool | How |
 |---|---|
 | PHPStan | `analyze`, at level 10, with checked exceptions, the [custom rules](#custom-phpstan-rules), `checkMissingOverrideMethodAttribute`, and `reportMaybesInMethodSignatures` (an override whose PHPDoc `@param` takes less, or whose `@return` gives more, than the method it overrides) |
-| PHP-CS-Fixer | `fix`, and as `check` in `fix:check`, with `config/php-cs-fixer.php`: PSR-12 and the rules it adds, among them the order of a class's members: by kind, then public, protected, private, and in each of those static first. Members of one group stay in the order they were written, so related ones can sit together |
+| PHP-CS-Fixer | `fix`, and as `check` in `fix:check`, with `config/php-cs-fixer.php`: PSR-12 and the rules it adds, among them the order of a class's members: by kind, then public, protected, private, and in each of those static first. Members of one group stay in the order they were written, so related ones can sit together. php-cs-fixer-make-calls-single-or-multi-line puts each call's arguments on one line or on a line each, whatever line breaks the author wrote: its README gives the rules |
 | Rector | `fix`, and with `--dry-run` in `fix:check`: the PHP-version set for the minor release `composer.json` asks for, name-all-arguments, name-foreach-values-after-plural-variables-and-properties (`$classes as $c` becomes `$classes as $class`; phpstan-no-misnamed-foreach-values-over-plural-variables-and-properties reports each loop it leaves, so neither is enabled without the other), replace-scalar-conversion-functions-with-casts (`intval($x)` becomes `(int) $x`, and likewise `floatval`, `doubleval`, `strval` and `boolval`; PHP-CS-Fixer's `modernize_types_casting` is off, since it breaks a call whose argument is named), make-classes-final (`final` on every named class that isn't abstract), add-override-attributes (`#[\Override]` on each method that overrides or implements another; PHPStan's `checkMissingOverrideMethodAttribute` stays on to catch what it misses), remove-no-discard-attributes (removes `#[\NoDiscard]`, since phpstan-no-dropped-return-values reports each dropped value without it, so it is never enabled without that rule), and, so PHPStan can follow each call, `ArrayToFirstClassCallableRector` (`[$this, 'method']` becomes `$this->method(...)`; the set already brings it) and `CallUserFuncToMethodCallRector` (`call_user_func([$object, 'method'], $x)` becomes `$object->method($x)`), without the set's `FunctionFirstClassCallableRector`; and `PrivatizeFinalClassConstantRector`, `PrivatizeFinalClassMethodRector` and `PrivatizeFinalClassPropertyRector`, which make a final class's protected members private unless a parent or trait declares them. Each further set or rule is a decision of its own, since it rewrites every project at once |
 | PHPUnit | `test:unit` and `test:all`, failing on every issue it reports (`failOnAllIssues`), and strict about output and global state. A test that runs for 30 seconds is aborted and fails the run, and the task says how to fix it; `config/phpunit.xml` names the hangs the limit can't stop |
 | Infection | `test:mutation`, with pcov, at 100% MSI and 100% covered MSI |

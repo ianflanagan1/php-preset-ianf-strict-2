@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "19b29ecf8a2126af9c7bde0892c0d7c0",
+    "content-hash": "589b2459efd4e499851856b321b66cf7",
     "packages": [
         {
             "name": "clue/ndjson-react",
@@ -752,6 +752,54 @@
             ],
             "time": "2026-12-03T17:54:29+00:00",
             "published-time": "2026-12-03T17:54:39+00:00"
+        },
+        {
+            "name": "ianflanagan1/php-cs-fixer-make-calls-single-or-multi-line",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "/Users/ian/projects/php/php-cs-fixer-rules/make-calls-single-or-multi-line",
+                "reference": "cec64eeaa2567faef12273568441be33fc70cac4"
+            },
+            "require": {
+                "friendsofphp/php-cs-fixer": "^3.95",
+                "php": "^8.3"
+            },
+            "require-dev": {
+                "infection/infection": "^0.35",
+                "laravel/pint": "^1.32",
+                "phpstan/phpstan": "^2.1",
+                "phpunit/phpunit": "^12.5"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "IanFlanagan\\PhpCsFixerRules\\MakeCallsSingleOrMultiLine\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "IanFlanagan\\PhpCsFixerRules\\MakeCallsSingleOrMultiLine\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Ian Flanagan"
+                }
+            ],
+            "description": "A PHP-CS-Fixer rule that decides whether each call's arguments go on one line or on a line each, ignoring the line breaks the author wrote.",
+            "keywords": [
+                "coding-standard",
+                "fixer",
+                "php-cs-fixer",
+                "php-cs-fixer-custom-fixer"
+            ],
+            "transport-options": {
+                "relative": false
+            }
         },
         {
             "name": "ianflanagan1/php-facts-interface-kinds",
@@ -9540,6 +9588,7 @@
     "aliases": [],
     "minimum-stability": "dev",
     "stability-flags": {
+        "ianflanagan1/php-cs-fixer-make-calls-single-or-multi-line": 20,
         "ianflanagan1/phpstan-no-array-functions": 20,
         "ianflanagan1/phpstan-no-array-walks": 20,
         "ianflanagan1/phpstan-no-clock-reads": 20,

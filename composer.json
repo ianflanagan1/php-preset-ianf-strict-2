@@ -11,6 +11,7 @@
     "require": {
         "php": "^8.5",
         "friendsofphp/php-cs-fixer": "3.95.33",
+        "ianflanagan1/php-cs-fixer-make-calls-single-or-multi-line": "dev-main",
         "ianflanagan1/phpstan-no-array-casts-of-objects": "^0.1",
         "ianflanagan1/phpstan-no-array-functions": "dev-main",
         "ianflanagan1/phpstan-no-array-walks": "dev-main",
@@ -80,6 +81,10 @@
         {
             "type": "path",
             "url": "$HOME/projects/php/facts/interface-kinds"
+        },
+        {
+            "type": "path",
+            "url": "$HOME/projects/php/php-cs-fixer-rules/*"
         },
         {
             "type": "path",

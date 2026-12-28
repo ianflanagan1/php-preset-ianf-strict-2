@@ -35,7 +35,7 @@ project.
 
 ## Tools and layout
 
-- This repository is a preset: it pins tools and holds their settings and the shared tasks. It holds no check of its own and no code a project calls. A PHPStan or Rector rule belongs in a repository of its own, which the preset then pins.
+- This repository is a preset: it pins tools and holds their settings and the shared tasks. It holds no check of its own and no code a project calls. A PHPStan, Rector or PHP-CS-Fixer rule belongs in a repository of its own, which the preset then pins.
 - What `lint` requires of a project's setup is data in `config/guardrail-integrity.toml`, not shell in the task. A kind of check its format lacks is added, with tests, to guardrail-integrity (`~/projects/go/guardrail-integrity`), then released and pinned here.
 - The files projects use are `Taskfile.project.yml`, `plugin.json` and `config/`. `Taskfile.yml` and `devbox.json` are this repository's. A tool's pin is in `composer.json`'s `require`; PHP, Composer, pcov, go-task, coupled and guardrail-integrity are in `plugin.json`.
 - `config/exemptions.neon` holds every exemption the preset gives a PHPStan rule. Never add or widen one without the user's agreement, and never to get a project's check to pass.
