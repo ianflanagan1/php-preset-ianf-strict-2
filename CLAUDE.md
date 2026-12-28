@@ -26,9 +26,11 @@ Run each as `devbox run -- task <name>`:
 | `test:mutation` | Infection at 100% MSI and 100% covered MSI |
 | `pre-commit` | Refuses unless everything is staged, then `fix`, `lint`, `analyze`, `test:unit`, in that order, then `git add -A`; the hook and `task agent:land` run it |
 | `check` | `fix:check`, `lint`, `analyze`, `test:all`, `test:mutation`; for CI, and changes nothing |
+| `projects:check` | `check` in every project under `~/projects/php/` whose `composer.json` requires the preset, three at a time; fails if any fails |
+| `projects:update` | `composer update` of the preset in each of the same projects. It skips and names one with uncommitted changes, commits nothing, and fails if any was skipped or failed |
 
-Each task in `Taskfile.yml` runs the one of the same name in
-`Taskfile.project.yml`, so this repository gets the checks it gives every
+Each task in `Taskfile.yml` but `analyze:own-config` and the `projects:` ones runs the
+one of the same name in `Taskfile.project.yml`, so this repository gets the checks it gives every
 project.
 
 ## Tools and layout
@@ -36,7 +38,7 @@ project.
 - This repository is a preset: it pins tools and holds their settings and the shared tasks. It holds no check of its own and no code a project calls. A PHPStan or Rector rule belongs in a repository of its own, which the preset then pins.
 - The files projects use are `Taskfile.project.yml`, `plugin.json` and `config/`. `Taskfile.yml` and `devbox.json` are this repository's. A tool's pin is in `composer.json`'s `require`; PHP, Composer, pcov, go-task and coupled are in `plugin.json`.
 - `config/exemptions.neon` holds every exemption the preset gives a PHPStan rule. Never add or widen one without the user's agreement, and never to get a project's check to pass.
-- Projects name this checkout through `$HOME` in a Composer path repository until it is published, so a change to a project-facing file takes effect in every project at once: run `devbox run -- task check` after one in each project under `~/projects/php/` on the preset: php-result-type, php-test-only, php-value-equality, php-value-collections, php-email-address, php-clock and facts/proven-purity.
+- Projects name this checkout through `$HOME` in a Composer path repository until it is published, so a change to a project-facing file takes effect in every project at once: after one, run `devbox run -- task projects:check`, and first `devbox run -- task projects:update` if it changed what the preset requires. Both find the projects by their `composer.json`, and use the main checkout, so land a slot's change before running them.
 - When a tool or rule is left out, or a check can't reach something, record why in the file that leaves it out and in README.md.
 
 Parallel agent sessions each work in a slot of the agent worktree pool

@@ -5,6 +5,39 @@ version: "3"
 # are the tools, so composer install puts them in vendor/.
 vars:
   PROJECT_TASKS: Taskfile.project.yml
+  # Where the projects:* tasks look for projects: PROJECTS_DIR=<dir> on the command line changes it.
+  PROJECTS_DIR: '{{.PROJECTS_DIR | default (joinPath (env "HOME") "projects/php")}}'
+  # Defines each_project SCRIPT, which runs the sh script SCRIPT in the directory of each project
+  # that requires the preset, three at a time, with $name, its path from PROJECTS_DIR, and $log, a
+  # file for its output. It fails when SCRIPT fails for any project, or when there are none.
+  # A project says in its own composer.json that it is on the preset, so no list needs keeping.
+  EACH_PROJECT: |
+    each_project() {
+      root={{shellQuote .PROJECTS_DIR}}
+      projects=$(find "$root" \( -name vendor -o -name node_modules -o -name .git -o -name cache \) -prune \
+        -o -name composer.json -type f -print | sort | php -r '
+          foreach (file("php://stdin", FILE_IGNORE_NEW_LINES) as $file) {
+            $composer = json_decode((string) file_get_contents($file), true);
+            foreach (["require", "require-dev"] as $key) {
+              if (isset($composer[$key]["ianflanagan1/php-preset-ianf-strict-2"])) {
+                echo dirname($file), "\n";
+                break;
+              }
+            }
+          }
+        ') || return 1
+      if [ -z "$projects" ]; then
+        echo "No project under $root requires the preset" >&2
+        return 1
+      fi
+      logs="$PWD/cache/projects"
+      mkdir -p "$logs"
+      printf '%s\n' "$projects" | tr '\n' '\0' | root="$root" logs="$logs" script="$1" xargs -0 -n 1 -P 3 sh -c '
+        name=${1#"$root"/}
+        log="$logs/$(printf %s "$name" | tr / _).log"
+        cd "$1" && eval "$script"
+      ' sh
+    }
 
 includes:
   # The agent worktree pool: task agent:start, agent:land, agent:status.
@@ -87,3 +120,41 @@ tasks:
     desc: Infection over the code composer.json autoloads, every test run against each mutant; fails unless every mutant is killed and every line covered
     cmds:
       - task -t {{.PROJECT_TASKS}} test:mutation
+
+  # The two tasks below are for this machine alone: every project runs the main checkout's copy of
+  # the preset, so they test what is in it, even when run from a slot. check leaves them out, since
+  # CI has no other project.
+  projects:check:
+    desc: Run check in every project on the preset under ~/projects/php, three at a time; fails if any fails
+    silent: true
+    cmds:
+      - |
+        {{.EACH_PROJECT}}
+        each_project '
+          if devbox run -- task check >"$log" 2>&1; then
+            echo "✅ $name"
+          else
+            echo "❌ $name: $log"
+            exit 1
+          fi
+        '
+
+  projects:update:
+    desc: Update the preset in the composer.lock and vendor/ of every project on it, after a change to its require; skips a project with uncommitted changes, commits nothing, and fails if any is skipped or fails
+    silent: true
+    cmds:
+      # The preset's dependencies move only where its require makes them.
+      - |
+        {{.EACH_PROJECT}}
+        each_project '
+          if ! changes=$(git status --porcelain 2>&1) || [ -n "$changes" ]; then
+            echo "⚠️ $name: skipped, since it has uncommitted changes"
+            exit 1
+          fi
+          if devbox run -- composer update ianflanagan1/php-preset-ianf-strict-2 --with-all-dependencies --minimal-changes --no-interaction --no-progress >"$log" 2>&1; then
+            if [ -n "$(git status --porcelain)" ]; then echo "✅ $name: updated, not committed"; else echo "➖ $name: nothing to update"; fi
+          else
+            echo "❌ $name: $log"
+            exit 1
+          fi
+        '

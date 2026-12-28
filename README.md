@@ -260,6 +260,12 @@ Stage everything first (`git add -A`): the hook refuses a commit that leaves
 changes unstaged or files untracked. `devbox run -- task check` is CI's
 version. `devbox run -- task --list` lists the rest.
 
+After a change that projects see, `devbox run -- task projects:check` runs
+`check` in every project under `~/projects/php/` whose `composer.json` requires
+the preset. When the change is to what the preset requires, run
+`devbox run -- task projects:update` first, which updates each project's
+`composer.lock` and `vendor/` and leaves the commits to you.
+
 To run parallel Claude Code sessions, each in its own worktree, start each with
 `task agent:start` from the repository root. That needs the agent-worktrees
 repository checked out at `~/projects/go/agent-worktrees`; the other tasks work
