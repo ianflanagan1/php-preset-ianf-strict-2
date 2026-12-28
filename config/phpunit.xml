@@ -9,6 +9,14 @@
 
   A test that needs real outside services carries #[Group('integration')]: test:unit leaves it
   out, and test:all and test:mutation run it. Every issue PHPUnit reports fails the run.
+
+  A test that runs for 30 seconds is aborted and reported as risky, which fails the run, and the
+  tests after it still run. Without the limit a hang never ends, and a test in a separate process
+  outlives a PHPUnit that is killed, as Infection kills one whose mutant loops forever: the limit
+  is what ends that process. It works by throwing from a SIGALRM handler, so it can't stop code that
+  catches every Throwable in a loop, or a test that sets a SIGALRM handler of its own, and a
+  blocked read ends before it takes effect. max_execution_time has none of these gaps, but it
+  counts the whole run rather than one test, and ends the run without its other tests.
 -->
 <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:noNamespaceSchemaLocation="@PROJECT_DIR@/vendor/phpunit/phpunit/phpunit.xsd"
@@ -16,6 +24,8 @@
          cacheDirectory="@PROJECT_DIR@/cache/phpunit"
          colors="false"
          failOnAllIssues="true"
+         enforceTimeLimit="true"
+         defaultTimeLimit="30"
          displayDetailsOnAllIssues="true"
          beStrictAboutOutputDuringTests="true"
          beStrictAboutChangesToGlobalState="true">

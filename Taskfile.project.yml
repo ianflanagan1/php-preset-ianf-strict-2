@@ -151,7 +151,24 @@ vars:
     tests=$(composer_dirs autoload-dev xml) || exit 1
     sources=$(composer_dirs autoload xml) || exit 1
     render {{shellQuote (joinPath .TASKFILE_DIR "config" "phpunit.xml")}} cache/phpunit/phpunit.xml TEST_DIRECTORIES "$tests" SOURCE_DIRECTORIES "$sources"
-  PHPUNIT: vendor/bin/phpunit --configuration cache/phpunit/phpunit.xml
+  # Defines run_phpunit [OPTION]..., which runs PHPUnit with those settings and exits as it does.
+  # PHPUnit says only that a test was aborted at the time limit, so where its log of events has
+  # one, this adds what to do about it.
+  RUN_PHPUNIT: |
+    run_phpunit() {
+      phpunit_events=cache/phpunit/events.txt
+      phpunit_status=0
+      rm -f cache/phpunit/events.txt
+      vendor/bin/phpunit --configuration cache/phpunit/phpunit.xml --log-events-text "$phpunit_events" "$@" || phpunit_status=$?
+      if grep -qs 'This test was aborted after' "$phpunit_events"; then
+        printf '%s\n' \
+          'A test above was aborted at the time limit. Find what never ends or is slow (a loop whose' \
+          'condition stays true, a wait for something that never comes) and fix that, in the code or in' \
+          'the test: never skip the test or raise the limit. Then run the same task or commit again,' \
+          'which runs every test.' >&2
+      fi
+      exit "$phpunit_status"
+    }
 
 tasks:
   setup:
@@ -308,7 +325,8 @@ tasks:
         {{.RENDER}}
         has_php autoload-dev || exit 0
         {{.RENDER_PHPUNIT}}
-        {{.PHPUNIT}} --exclude-group integration
+        {{.RUN_PHPUNIT}}
+        run_phpunit --exclude-group integration
 
   test:all:
     desc: Every test, including those in the integration group, which need real outside services
@@ -321,7 +339,8 @@ tasks:
         {{.RENDER}}
         has_php autoload-dev || exit 0
         {{.RENDER_PHPUNIT}}
-        {{.PHPUNIT}}
+        {{.RUN_PHPUNIT}}
+        run_phpunit
 
   test:mutation:
     desc: Infection over the code composer.json autoloads, every test run against each mutant; fails unless every mutant is killed and every line covered
