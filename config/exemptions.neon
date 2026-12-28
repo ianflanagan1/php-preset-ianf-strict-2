@@ -1,9 +1,10 @@
 # Every exemption the preset gives a PHPStan rule, and why. An entry needs Ian's agreement, like any
-# other loosening of a check. The two forms are ianflanagan1/php-rule-exemptions', whose README gives
+# other loosening of a check. The three forms are ianflanagan1/php-rule-exemptions', whose README gives
 # them:
 #
 # - ownTests: a class or method the rule doesn't report on in the tests of the project that declares it
 # - approvedCode: a method whose own code may do what the rule reports, while its file has the hash
+# - approvedDeclarations: a class or method that may be declared as the rule reports
 #
 # The first ownTests entry goes under parameters as
 #
@@ -125,3 +126,12 @@ parameters:
             'IanFlanagan\PhpHttpServer\WebExchange::send()':
                 reason: "the one place that sends a response's status and headers, which public/index.php calls"
                 hash: '2f543b7b8e6b1dc3a7f292017c02ab88d2361ce5c03040d0093c27d8c084055f'
+    noWritableProperties:
+        approvedDeclarations:
+            'IanFlanagan\PhpClock\FakeClock': "a fake holds the time a test gives it"
+            'IanFlanagan\PhpLog\FakeLog': "a fake holds the entries written to it, for a test to read"
+            'IanFlanagan\PhpRandomness\FakeRandomness': "a fake holds the bytes it has yet to give"
+            'IanFlanagan\PhpSessions\FakeSessions': "a fake holds the sessions a test starts"
+            'IanFlanagan\PhpProcesses\ProcessPipes': "it collects a program's output while the program runs"
+            'IanFlanagan\PhpRedis\RedisDatabase': "it holds its connection, which it opens again after a failure"
+            'IanFlanagan\PhpFactsProvenPurity\Adapters\Driving\PhpStan\CensusVisitor': "PHP-Parser's traverser calls it node by node, so it must hold where it is"

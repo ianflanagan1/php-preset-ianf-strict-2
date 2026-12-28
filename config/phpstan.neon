@@ -94,6 +94,11 @@ includes:
     - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-globals-outside-listed-paths/rules.neon
     # No code runs a function for each element only for its effect, as array_walk() does.
     - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-array-walks/rules.neon
+    # No property can be written to once its object is built, but those of the classes approved in
+    # exemptions.neon and of a project's tests.
+    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-writable-properties/rules.neon
+    # No regex given to a preg_ function ends with $ or \Z, which match before a final newline too.
+    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-regex-end-anchors-that-allow-a-newline/rules.neon
     # The eight below each ban an impure operation in all code, whatever its role, but for the methods
     # approved in exemptions.neon and a project's tests. A package of ours holds each approved method.
     # No code reads, writes or looks at a file.
@@ -172,6 +177,10 @@ parameters:
             - tests/*
     noGlobalsOutsideListedPaths:
         paths:
+            - tests/*
+    # A test's own properties are set before each test, and a fixture's may be.
+    noWritableProperties:
+        excludePaths:
             - tests/*
     # A test may do what an adapter does, to check it. exemptions.neon lists the methods approved.
     noClockReads:

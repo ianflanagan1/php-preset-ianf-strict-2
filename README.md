@@ -160,20 +160,23 @@ warnings about version constraints, since the preset's are exact on purpose.
 A custom PHPStan rule that needs exemptions takes a list of them from a
 parameter, in the one form php-rule-exemptions
 (`~/projects/php/php-rule-exemptions`) gives every rule. `config/exemptions.neon`
-holds every list, of two kinds:
+holds every list, of three kinds:
 
 - `ownTests` names a class or method, and holds only in the tests of the project
   that declares it.
 - `approvedCode` names a method whose own code may do what the rule reports, such
   as the adapter that reads the clock. It holds only while the method's file has
   the hash that was approved.
+- `approvedDeclarations` names a class or method that may be declared as the rule
+  reports, such as a class that holds the connection it opens.
 
 Each entry gives the reason. A project has no way to add one of its own: an
-entry is a commit here. phpstan-no-clock-reads, phpstan-no-sleeping and the bans on
-the other impure operations are the only rules the preset runs that take a list.
+entry is a commit here. phpstan-no-clock-reads, phpstan-no-sleeping, the bans on
+the other impure operations and phpstan-no-writable-properties are the only rules
+the preset runs that take a list.
 PHPStan's own rules and other packages' take none.
 
-Every entry is for a method of one of the packages below, which the preset
+Every `approvedCode` entry is for a method of one of the packages below, which the preset
 doesn't require, since an entry only names it. A project that needs an operation
 requires the package itself:
 
@@ -269,6 +272,8 @@ Each is a package of its own, under `~/projects/php/phpstan-rules/`, whose READM
 | phpstan-no-mocking-libraries | A double built by PHPUnit, and any use of Mockery or Prophecy | |
 | phpstan-no-dependency-injection-containers | Any use of a container's package | |
 | phpstan-no-globals-outside-listed-paths | `global` and `$GLOBALS` | `paths`: `tests/*` |
+| phpstan-no-writable-properties | An instance property that isn't `readonly`, unless it has hooks or an ancestor declares it | `approvedDeclarations`, in `config/exemptions.neon`: four fakes (`FakeClock`, `FakeLog`, `FakeRandomness`, `FakeSessions`), php-processes' `ProcessPipes`, php-redis' `RedisDatabase` and proven-purity's `CensusVisitor`; `excludePaths`: `tests/*` |
+| phpstan-no-regex-end-anchors-that-allow-a-newline | `$` or `\Z` in a regex given to a `preg_` function, which match before a final newline too; `\z` doesn't | |
 | phpstan-no-array-walks | `array_walk()`, `array_walk_recursive()` and `iterator_apply()` | |
 | phpstan-no-array-functions | A PHP function that computes from an array, only in a project with php-value-collections: see [Array functions](#array-functions) | |
 
