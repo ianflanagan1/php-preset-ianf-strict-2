@@ -16,6 +16,9 @@ rector-name-all-arguments,
 rector-name-foreach-values-after-plural-variables-and-properties,
 rector-remove-no-discard-attributes and
 rector-replace-scalar-conversion-functions-with-casts.
+What checks that a project leaves those guardrails whole is a package of its own too,
+[guardrail-integrity](https://github.com/ianflanagan1/guardrail-integrity): the
+preset holds only its policy, `config/guardrail-integrity.toml`.
 
 Its purpose is compulsory guardrails: everything in it applies to every project
 that uses it, and a project can't turn any of it off. A check on how one
@@ -35,7 +38,7 @@ so a project that requires it in `require-dev` gets those versions in its
 | File | What it holds | How a project uses it |
 |---|---|---|
 | `composer.json` | The tools, pinned: PHPStan, Pint, PHPUnit, Rector, Infection, and the custom rules' packages, which [What it is](#what-it-is) names | `"ianflanagan1/php-preset-ianf-strict-2": "dev-main"` in its `require-dev`, with the repositories below |
-| `plugin.json` | The devbox packages: PHP, Composer, pcov (Infection's coverage driver), go-task and coupled | `"include": ["path:$HOME/projects/php/presets/php-preset-ianf-strict-2/plugin.json"]` in its `devbox.json` |
+| `plugin.json` | The devbox packages: PHP, Composer, pcov (Infection's coverage driver), go-task, coupled and guardrail-integrity | `"include": ["path:$HOME/projects/php/presets/php-preset-ianf-strict-2/plugin.json"]` in its `devbox.json` |
 | `Taskfile.project.yml` | `setup`, `pre-commit`, `check`, `fix`, `fix:check`, `lint`, `analyze`, `test:unit`, `test:all` (alias `test`) and `test:mutation`, each run in the project's directory | Each task in its `Taskfile.yml` runs `task -t vendor/ianflanagan1/php-preset-ianf-strict-2/Taskfile.project.yml <task>` |
 | `config/phpstan.neon` | PHPStan at level 10, with the [custom rules](#custom-phpstan-rules) and their settings, and checked exceptions | The tasks pass it with `--configuration` |
 | `config/phpstan-with-collections.neon` | `config/phpstan.neon`, and the [ban on PHP's array functions](#array-functions) | `analyze` passes it instead for a project whose `composer.json` requires `ianflanagan1/php-value-collections` |
@@ -43,6 +46,7 @@ so a project that requires it in `require-dev` gets those versions in its
 | `config/pint.json` | Pint's rules | The tasks pass it with `--config` |
 | `config/rector.php` | Rector's PHP-version set, for the release `composer.json` asks for, name-all-arguments, name-foreach-values-after-plural-variables-and-properties, replace-scalar-conversion-functions-with-casts, add-override-attributes, remove-no-discard-attributes, the rules that rewrite array callables and `call_user_func`, and those that make a final class's protected members private | The tasks pass it with `--config` |
 | `config/phpunit.xml`, `config/infection.json5` | PHPUnit's and Infection's settings, as templates | The tasks write each to the project's `cache/` with the project's absolute path in it, and pass that copy |
+| `config/guardrail-integrity.toml` | What must hold in a project for the preset's checks to apply to it, with the message for each failure, and which files are the project's PHP files | `lint` passes it to `guardrail-integrity check`, and the tasks that take the project's PHP files to `guardrail-integrity files` |
 | `.github/workflows/check.yml` | CI: `task setup`, then `task check`, on each push and pull request, each action pinned by commit SHA | A reusable workflow: `uses: ianflanagan1/php-preset-ianf-strict-2/.github/workflows/check.yml@<commit SHA>`. It can't pass until the preset is published, since CI can't reach a path on this machine |
 
 PHPUnit and Infection read each path from the directory of
@@ -113,7 +117,7 @@ until they are tagged; `prefer-stable` keeps every other package at a release.
 |---|---|
 | `fix` | Every fixer, fixes applied: `composer install` (`vendor/` follows `composer.lock`), Rector, then Pint. It fails only when a tool errors, never on a finding it can't fix |
 | `fix:check` | The same without fixing: Rector with `--dry-run` and Pint with `--test`. It fails if either would change a file |
-| `lint` | `composer validate` (which fails on a stale `composer.lock`), the pinned PHP (devbox's, the release `plugin.json` pins, with `require.php` at its minor release and no `config.platform.php`), no autoloading but `psr-4` in `composer.json`, `/cache/` in `.gitignore`, the ban on comments and attributes that turn a check off, the ban on a project's own tool settings, and `coupled` |
+| `lint` | `composer validate` (which fails on a stale `composer.lock`); `guardrail-integrity`, which checks the pinned PHP (devbox's, the release `plugin.json` pins, with `require.php` at its minor release and no `config.platform.php`), no autoloading but `psr-4` in `composer.json`, `/cache/` in `.gitignore`, the ban on comments and attributes that turn a check off, and the ban on a project's own tool settings; and `coupled` |
 | `analyze` | PHPStan and `composer audit` |
 | `test:unit` | PHPUnit, every test not in the `integration` group |
 | `test:all` (alias `test`) | PHPUnit, every test, including those in the `integration` group, which need real outside services |
@@ -123,9 +127,10 @@ until they are tagged; `prefer-stable` keeps every other package at a release.
 
 Rector, Pint and the ban on comments that turn a check off take the project's
 PHP files on the command line: each tracked or untracked file that isn't
-ignored and ends in `.php`, and each script.
+ignored and ends in `.php`, and each script. `guardrail-integrity files` lists
+them, and a task fails when it can't, such as when git fails.
 
-PHPStan instead takes each top-level directory that holds such a `.php` file,
+PHPStan instead takes, from the same list, each top-level directory that holds such a `.php` file,
 and the `.php` files at the root and each script without an extension whose
 first line is a shebang naming php, file by file. PHPStan keeps its result
 cache only when at least one path it analyses is a directory, so a second run
@@ -208,6 +213,7 @@ Each is in `~/projects/php/`. The entries that aren't plain from that table:
 | Infection | `test:mutation`, with pcov, at 100% MSI and 100% covered MSI |
 | `composer validate`, `composer audit` | `lint` and `analyze` |
 | coupled | `lint`; pinned in `plugin.json` |
+| guardrail-integrity | `lint`, with `config/guardrail-integrity.toml`, and to list the project's PHP files; pinned in `plugin.json` |
 
 ### Custom PHPStan rules
 

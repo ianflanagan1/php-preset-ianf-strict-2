@@ -16,7 +16,7 @@ vars:
   # The same, and the ban on PHP's array functions, for a project that requires php-value-collections.
   PHPSTAN_COLLECTIONS_CONFIG: '{{shellQuote (joinPath .TASKFILE_DIR "config" "phpstan-with-collections.neon")}}'
   RECTOR_CONFIG: '{{shellQuote (joinPath .TASKFILE_DIR "config" "rector.php")}}'
-  PLUGIN_JSON: '{{shellQuote (joinPath .TASKFILE_DIR "plugin.json")}}'
+  INTEGRITY_POLICY: '{{shellQuote (joinPath .TASKFILE_DIR "config" "guardrail-integrity.toml")}}'
   PINT_CONFIG: '{{shellQuote (joinPath .TASKFILE_DIR "config" "pint.json")}}'
   # Defines with_library_rules CONFIG, which prints the PHPStan settings to run with: CONFIG, or, where
   # a library the project requires has PHPStan rules for the code that calls it, a file it writes to
@@ -66,24 +66,17 @@ vars:
     }
   # Sets "$@" to the project's PHP files: tracked, or untracked and not ignored, ending in .php,
   # and each script without an extension, wherever it is, whose first line is a shebang naming
-  # php. The tools take them on the command line, since paths in the preset's settings would
+  # php. guardrail-integrity lists them, by the policy's [sources], and the task fails if it can't.
+  # The tools take them on the command line, since paths in the preset's settings would
   # resolve against the preset's directory. git gives each path from the top of the working tree,
   # so none starts with -.
   SET_PHP_FILES: |
+    php_files=$(guardrail-integrity files {{.INTEGRITY_POLICY}}) || exit 1
     set --
     while IFS= read -r file; do
-      [ -f "$file" ] || continue
-      case "$file" in
-        *.php) set -- "$@" "$file" ;;
-        *)
-          case "${file##*/}" in
-            *.*) ;;
-            *) if head -n 1 "$file" | grep -q '^#!.*php'; then set -- "$@" "$file"; fi ;;
-          esac
-          ;;
-      esac
+      [ -z "$file" ] || set -- "$@" "$file"
     done <<EOF
-    $(git ls-files --cached --others --exclude-standard)
+    $php_files
     EOF
   # Defines composer_dirs KEY FORMAT and has_php KEY. A project's layout is its own: its code is
   # in the directories composer.json's autoload.psr-4 maps namespaces to, and its tests in those
@@ -237,78 +230,10 @@ tasks:
           echo "Fix composer.json, or bring composer.lock up to date with composer update <package>" >&2
           exit 1
         fi
-      # The pinned-toolchain step: the project runs on the one PHP release plugin.json pins, from
-      # devbox, and composer.json asks for its minor release.
-      - |
-        pinned=$(sed -n 's/.*"php@\([0-9.]*\)".*/\1/p' {{.PLUGIN_JSON}})
-        minor=${pinned%.*}
-        problems=""
-        running=$(php -r 'echo PHP_VERSION;')
-        [ "$running" = "$pinned" ] || problems="$problems
-        php is $running, not $pinned: include the preset's plugin.json from devbox.json, and run through devbox"
-        required=$(php -r '$c = json_decode((string) file_get_contents("composer.json"), true); echo is_array($c) ? ($c["require"]["php"] ?? "") : "";')
-        [ "$required" = "^$minor" ] || problems="$problems
-        composer.json's require.php is \"$required\", not \"^$minor\", the minor release of $pinned: write \"php\": \"^$minor\""
-        platform=$(php -r '$c = json_decode((string) file_get_contents("composer.json"), true); echo is_array($c) ? ($c["config"]["platform"]["php"] ?? "") : "";')
-        [ -z "$platform" ] || problems="$problems
-        composer.json sets config.platform.php, which makes Composer resolve for a PHP the project doesn't run: delete it"
-        if [ -n "$problems" ]; then
-          echo "PHP isn't the release the preset pins:$problems" >&2
-          exit 1
-        fi
-      # Composer loads code through psr-4 alone, which finds only .php files. A classmap, files or
-      # psr-0 entry loads code from a file of any name, or outside the directories the tasks read,
-      # and the checks take only .php files and scripts, so none of them would read it.
-      - |
-        php -r '
-          $composer = json_decode((string) file_get_contents("composer.json"), true);
-          $found = [];
-          foreach (["autoload", "autoload-dev"] as $key) {
-            foreach (array_keys((array) ($composer[$key] ?? [])) as $kind) {
-              if ($kind !== "psr-4") {
-                $found[] = "$key.$kind";
-              }
-            }
-          }
-          if ($found !== []) {
-            fwrite(STDERR, "composer.json autoloads by more than psr-4, so it can load code the checks do not read: delete ".implode(", ", $found).", and map the code in psr-4, as classes in .php files\n");
-            exit(1);
-          }
-        '
-      # The tools keep their caches in the project's cache/, which git must ignore.
-      - |
-        if ! grep -q '^/cache/ *$' .gitignore 2>/dev/null; then
-          echo ".gitignore: add the line /cache/, for the directory the tools keep their caches in" >&2
-          exit 1
-        fi
-      # The no-escape-hatches step: no comment or attribute turns a check off for some code. Fix
-      # the code, or ask for the guardrail to change in the preset.
-      - |
-        {{.SET_PHP_FILES}}
-        [ "$#" -gt 0 ] || exit 0
-        pattern='@phpstan-ignore|@psalm-suppress|phpcs:(ignore|disable)|@codingStandardsIgnore|@?codeCoverageIgnore|CodeCoverageIgnore|@infection-ignore|@php-cs-fixer-ignore'
-        if found=$(grep -inE -- "$pattern" "$@"); then
-          echo "These comments or attributes turn a check off: delete each, and fix what the check reports:" >&2
-          echo "$found" >&2
-          exit 1
-        fi
-      # The preset's settings are the only ones: its tasks pass them on the command line, so a
-      # project's own would be ignored, or would change what the checks mean.
-      - |
-        found=""
-        for file in phpstan.neon phpstan.neon.dist phpstan.dist.neon phpstan-baseline.neon phpstan-baseline.php \
-          pint.json phpunit.xml phpunit.xml.dist phpunit.dist.xml \
-          rector.php infection.json5 infection.json infection.json5.dist infection.json.dist \
-          .php-cs-fixer.php .php-cs-fixer.dist.php; do
-          [ ! -e "$file" ] || found="$found
-        $file"
-        done
-        if grep -q '"name": "phpstan/extension-installer"' composer.lock; then found="$found
-        phpstan/extension-installer in composer.lock, which makes PHPStan include the rules' settings a second time: composer remove it"; fi
-        if [ -n "$found" ]; then
-          echo "The project has settings of its own for a tool the preset sets up: delete them; the preset's apply:$found" >&2
-          exit 1
-        fi
+      # Nothing in the project weakens the preset's guardrails: the pinned PHP, psr-4 autoloading
+      # alone, /cache/ ignored, no comment or attribute that turns a check off, and no settings of
+      # the project's own. The policy holds each check, its message and its reason.
+      - guardrail-integrity check {{.INTEGRITY_POLICY}}
       # The coupled-markers step.
       - coupled
 
@@ -332,11 +257,11 @@ tasks:
       #
       # PHP's default limit of 128M can be too little for a worker on a larger project.
       - |
-        set --
+        {{.SET_PHP_FILES}}
         dirs="
         "
-        while IFS= read -r file; do
-          [ -f "$file" ] || continue
+        for file in "$@"; do
+          shift
           case "$PWD/$file" in
             {{shellQuote .CONFIG_DIR}}/*) continue ;;
           esac
@@ -354,17 +279,9 @@ tasks:
                   ;;
               esac
               ;;
-            *.php) set -- "$@" "$file" ;;
-            *)
-              case "${file##*/}" in
-                *.*) ;;
-                *) if head -n 1 "$file" | grep -q '^#!.*php'; then set -- "$@" "$file"; fi ;;
-              esac
-              ;;
+            *) set -- "$@" "$file" ;;
           esac
-        done <<EOF
-        $(git ls-files --cached --others --exclude-standard)
-        EOF
+        done
         [ "$#" -gt 0 ] || exit 0
         config={{.PHPSTAN_CONFIG}}
         collections=$(php -r '$c = json_decode((string) file_get_contents("composer.json"), true); echo isset($c["require"]["ianflanagan1/php-value-collections"]) ? "yes" : "no";') || exit 1

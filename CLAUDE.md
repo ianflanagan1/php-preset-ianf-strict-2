@@ -18,7 +18,7 @@ Run each as `devbox run -- task <name>`:
 |---|---|
 | `fix` | Every fixer, fixes applied: `composer install`, Rector and Pint. Fails only when a tool errors, never on a finding it can't fix |
 | `fix:check` | The same without fixing: Rector `--dry-run` and Pint `--test`; fails if either would change a file |
-| `lint` | The project's own guardrails: `composer validate`, the pinned PHP, no autoloading but `psr-4`, `/cache/` in `.gitignore`, no comment that turns a check off, no tool settings of the project's own, and `coupled` |
+| `lint` | The project's own guardrails: `composer validate`; `guardrail-integrity` (the pinned PHP, no autoloading but `psr-4`, `/cache/` in `.gitignore`, no comment that turns a check off, no tool settings of the project's own); and `coupled` |
 | `analyze` | PHPStan (level 10) and `composer audit`, then `analyze:own-config` |
 | `analyze:own-config` | PHPStan over this preset's own `config/`, with `phpstan-own-config.neon`; `pre-commit` and `check` run it too |
 | `test:unit` | PHPUnit, every test not in the `integration` group |
@@ -36,7 +36,8 @@ project.
 ## Tools and layout
 
 - This repository is a preset: it pins tools and holds their settings and the shared tasks. It holds no check of its own and no code a project calls. A PHPStan or Rector rule belongs in a repository of its own, which the preset then pins.
-- The files projects use are `Taskfile.project.yml`, `plugin.json` and `config/`. `Taskfile.yml` and `devbox.json` are this repository's. A tool's pin is in `composer.json`'s `require`; PHP, Composer, pcov, go-task and coupled are in `plugin.json`.
+- What `lint` requires of a project's setup is data in `config/guardrail-integrity.toml`, not shell in the task. A kind of check its format lacks is added, with tests, to guardrail-integrity (`~/projects/go/guardrail-integrity`), then released and pinned here.
+- The files projects use are `Taskfile.project.yml`, `plugin.json` and `config/`. `Taskfile.yml` and `devbox.json` are this repository's. A tool's pin is in `composer.json`'s `require`; PHP, Composer, pcov, go-task, coupled and guardrail-integrity are in `plugin.json`.
 - `config/exemptions.neon` holds every exemption the preset gives a PHPStan rule. Never add or widen one without the user's agreement, and never to get a project's check to pass.
 - Projects name this checkout through `$HOME` in a Composer path repository until it is published, so a change to a project-facing file takes effect in every project at once: after one, run `devbox run -- task projects:check`, and first `devbox run -- task projects:update` if it changed what the preset requires. Both find the projects by their `composer.json`, and use the main checkout, so land a slot's change before running them.
 - When a tool or rule is left out, or a check can't reach something, record why in the file that leaves it out and in README.md.
