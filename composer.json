@@ -11,6 +11,7 @@
     "require": {
         "php": "^8.5",
         "ianflanagan1/phpstan-no-array-casts-of-objects": "dev-main",
+        "ianflanagan1/phpstan-no-assert-calls": "dev-main",
         "ianflanagan1/phpstan-no-callable-type": "dev-main",
         "ianflanagan1/phpstan-no-calls-through-a-name-held-in-a-variable": "dev-main",
         "ianflanagan1/phpstan-no-computed-includes": "dev-main",

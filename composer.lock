@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "1d4b184c40b38d5c32c07b8a1d7600c4",
+    "content-hash": "d1c40250ad46ba3d3a3640153dc80c1c",
     "packages": [
         {
             "name": "colinodell/json5",
@@ -562,6 +562,63 @@
             }
         },
         {
+            "name": "ianflanagan1/phpstan-no-assert-calls",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "/Users/ian/projects/php/phpstan-rules/no-assert-calls",
+                "reference": "4e91fa79b1d608c2b3bf47fdb293ce0d5eb1fbfd"
+            },
+            "require": {
+                "php": "^8.3",
+                "phpstan/phpstan": "^2.1"
+            },
+            "require-dev": {
+                "laravel/pint": "^1.32",
+                "phpunit/phpunit": "^12.5"
+            },
+            "type": "phpstan-extension",
+            "extra": {
+                "phpstan": {
+                    "includes": [
+                        "rules.neon"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "IanFlanagan\\PhpstanRules\\NoAssertCalls\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "IanFlanagan\\PhpstanRules\\NoAssertCalls\\Tests\\": "tests/"
+                },
+                "classmap": [
+                    "tests/data/"
+                ]
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Ian Flanagan"
+                }
+            ],
+            "description": "PHPStan rule reporting every assert() call, which claims a condition PHPStan has not proved",
+            "keywords": [
+                "assert",
+                "phpstan",
+                "phpstan-extension",
+                "phpstan-rule",
+                "static analysis"
+            ],
+            "transport-options": {
+                "relative": false
+            }
+        },
+        {
             "name": "ianflanagan1/phpstan-no-callable-type",
             "version": "dev-main",
             "dist": {
@@ -799,7 +856,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-dependency-cycles-between-classes",
-                "reference": "c6a9f0e34d30fcabfeab974bf0488cbc021db3ed"
+                "reference": "c095c72481cf7783489de88931256199172cc1c3"
             },
             "require": {
                 "php": "^8.3",
@@ -858,7 +915,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-dropped-return-values",
-                "reference": "3028caca115bd766684bc1a1e68981fe4ba66214"
+                "reference": "2abdacdb27a50912c6311f763d0945e3f9f442b2"
             },
             "require": {
                 "php": "^8.3",
@@ -6336,6 +6393,7 @@
     "minimum-stability": "dev",
     "stability-flags": {
         "ianflanagan1/phpstan-no-array-casts-of-objects": 20,
+        "ianflanagan1/phpstan-no-assert-calls": 20,
         "ianflanagan1/phpstan-no-callable-type": 20,
         "ianflanagan1/phpstan-no-calls-through-a-name-held-in-a-variable": 20,
         "ianflanagan1/phpstan-no-computed-includes": 20,

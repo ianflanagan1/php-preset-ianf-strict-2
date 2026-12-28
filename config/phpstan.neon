@@ -22,6 +22,8 @@ includes:
     # No parameter has a default value, unless PHP refuses the method without one because the
     # method it overrides or implements has it.
     - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-parameter-defaults-except-inherited/rules.neon
+    # No code calls assert(), whose condition PHPStan takes as true and a production build can skip.
+    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-assert-calls/rules.neon
     # A class extends nothing but PHP's own exceptions and the parents listed below.
     - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-extends-except-php-exceptions-and-listed-parents/rules.neon
     # No classes depend on each other in a cycle, a sealed type and its variants counted as one.
@@ -138,9 +140,6 @@ parameters:
                 - 'call_user_func()'
                 - 'call_user_func_array()'
             message: 'calls by a name held in a value; call the function by name, or pass a first-class callable such as trim(...) and call that'
-        -
-            function: 'assert()'
-            message: 'narrows a type with a test production builds skip; test the value with instanceof or an is_*() function and handle its not having the type'
         -
             function: 'get_mangled_object_vars()'
             message: 'reads properties their visibility hides; read them through the methods their class declares'
