@@ -23,12 +23,12 @@ parameters:
                 hash: 'e9c81e65e656280d468dc4d6115224acde0b2d672c76ba65678b3ba168bfaff8'
             'IanFlanagan\PhpProcesses\ProcessRunner::finish()':
                 reason: "a timeout needs hrtime(), which never goes back, as the time php-clock's Clock port gives can"
-                hash: '997b5f88dcca2e37eda58a473884da697ce6b01b5c58f88a1dba4c4fadf9e180'
+                hash: '6c7fbfdd7c2744c10d7cfd6b6e04f6da3cfae361467a7ab63f816b725f63cdff'
     noSleeping:
         approvedCode:
             'IanFlanagan\PhpProcesses\ProcessPipes::exchange()':
                 reason: "PHP has no wait for a process with a timeout, once the program has closed its pipes"
-                hash: 'e3af14835625b11603ba85b44421b5f10820bf6d8bbf9dc785721f88505a4221'
+                hash: '9467165f28ae30a9d09aad5530f31b092728be025fca7465c9c3746025abf8f8'
     noFileAccess:
         approvedCode:
             'IanFlanagan\PhpFiles\LocalFiles::read()':
@@ -36,25 +36,25 @@ parameters:
                 hash: '9a720fc09cc942221d426c1fef5fe6463e15d987dcca8bb886575cec2af4b1f4'
             'IanFlanagan\PhpFiles\FileWriter::create()':
                 reason: "gives a written file its path, where nothing has it"
-                hash: 'e263fd3fd918688b08a28f2c6de08d524dad28f090397f1bdbdaa50e15584549'
+                hash: 'd16b19aa38c1e96c93f45ffa8e584748059adbbf72397bc18282ffd25ab20cbe'
             'IanFlanagan\PhpFiles\FileWriter::replace()':
                 reason: "gives a written file its path, in place of what has it"
-                hash: 'e263fd3fd918688b08a28f2c6de08d524dad28f090397f1bdbdaa50e15584549'
+                hash: 'd16b19aa38c1e96c93f45ffa8e584748059adbbf72397bc18282ffd25ab20cbe'
             'IanFlanagan\PhpFiles\FileWriter::writeTemporary()':
                 reason: "makes the temporary file that a write goes to first, so that no path holds part of a file"
-                hash: 'e263fd3fd918688b08a28f2c6de08d524dad28f090397f1bdbdaa50e15584549'
+                hash: 'd16b19aa38c1e96c93f45ffa8e584748059adbbf72397bc18282ffd25ab20cbe'
             'IanFlanagan\PhpFiles\FileWriter::fill()':
                 reason: "the one place that writes a file's contents"
-                hash: 'e263fd3fd918688b08a28f2c6de08d524dad28f090397f1bdbdaa50e15584549'
+                hash: 'd16b19aa38c1e96c93f45ffa8e584748059adbbf72397bc18282ffd25ab20cbe'
             'IanFlanagan\PhpFiles\FileDeleter::delete()':
                 reason: "the one place that deletes a file, which a project's own adapter holds"
                 hash: '500ab66aae4f2b893230f3774edd34b87b548acb8f1a008b537f63b6173165ba'
             'IanFlanagan\PhpFiles\DirectoryLister::entries()':
                 reason: "tells why there is no directory to list"
-                hash: 'd37f3968ffd837674e0746a6a742c5baf1bedb4adff7ce22adb3e338eafcf9b6'
+                hash: '6ba5133e1c629aacc6c5a34ef015ad7081b10ed2aada7afcbe5e2cd95e5214cb'
             'IanFlanagan\PhpFiles\DirectoryLister::read()':
                 reason: "the one place that lists a directory"
-                hash: 'd37f3968ffd837674e0746a6a742c5baf1bedb4adff7ce22adb3e338eafcf9b6'
+                hash: '6ba5133e1c629aacc6c5a34ef015ad7081b10ed2aada7afcbe5e2cd95e5214cb'
             'IanFlanagan\PhpFiles\DirectoryCreator::create()':
                 reason: "tells why a directory couldn't be created"
                 hash: '603d22e69c9662f822e3ed1cdb844b758cd866139d7c80e89d0b16bcc035db21'
@@ -63,10 +63,10 @@ parameters:
                 hash: '603d22e69c9662f822e3ed1cdb844b758cd866139d7c80e89d0b16bcc035db21'
             'IanFlanagan\PhpConsole\Console::write()':
                 reason: "standard output and standard error can only be opened as files where STDOUT and STDERR don't exist, as under PHP-FPM"
-                hash: '57c45b5a7d98e5b338ce4a7bdff45479a41e17bfee7c482e912e9e24bcfd0c53'
+                hash: 'd62727b505845382326bf4b1ded40f9d955f5eee11a1394671bdf016e527ce46'
             'IanFlanagan\PhpConsole\StandardInput::parts()':
                 reason: "the one place that reads standard input, which is opened as the file php://stdin"
-                hash: 'e8d743325195e2182da5ad1578f3b341b8bc49df909b97c9e6e56ac5599a663c'
+                hash: '93e75bcfd504dc4bca0de38cf6bf53784eeff526fdb95a3664974c30ca48660d'
             'IanFlanagan\PhpHttpServer\WebExchange::receive()':
                 reason: "the web request's body can only be read as the file php://input"
                 hash: '2f543b7b8e6b1dc3a7f292017c02ab88d2361ce5c03040d0093c27d8c084055f'
@@ -74,35 +74,35 @@ parameters:
         approvedCode:
             'IanFlanagan\PhpDatabase\PostgresDatabase::open()':
                 reason: "the one place that connects to a database"
-                hash: '7a4e407f398cca6d4c5a382393fc8f10cc6218f9feaf301226bdb4f3355f4c72'
+                hash: '4a42d7983404207c1484b20a76a0fcd35abc87f9015ee1a61d2fdeb6a068110d'
             'IanFlanagan\PhpDatabase\PostgresDatabase::query()':
                 reason: "reads a statement's rows"
-                hash: '7a4e407f398cca6d4c5a382393fc8f10cc6218f9feaf301226bdb4f3355f4c72'
+                hash: '4a42d7983404207c1484b20a76a0fcd35abc87f9015ee1a61d2fdeb6a068110d'
             'IanFlanagan\PhpDatabase\PostgresDatabase::execute()':
                 reason: "counts the rows a statement changed"
-                hash: '7a4e407f398cca6d4c5a382393fc8f10cc6218f9feaf301226bdb4f3355f4c72'
+                hash: '4a42d7983404207c1484b20a76a0fcd35abc87f9015ee1a61d2fdeb6a068110d'
             'IanFlanagan\PhpDatabase\PostgresDatabase::inTransaction()':
                 reason: "opens, commits and rolls back a transaction"
-                hash: '7a4e407f398cca6d4c5a382393fc8f10cc6218f9feaf301226bdb4f3355f4c72'
+                hash: '4a42d7983404207c1484b20a76a0fcd35abc87f9015ee1a61d2fdeb6a068110d'
             'IanFlanagan\PhpDatabase\PostgresDatabase::run()':
                 reason: "prepares and runs each statement"
-                hash: '7a4e407f398cca6d4c5a382393fc8f10cc6218f9feaf301226bdb4f3355f4c72'
+                hash: '4a42d7983404207c1484b20a76a0fcd35abc87f9015ee1a61d2fdeb6a068110d'
             'IanFlanagan\PhpRedis\RedisDatabase::run()':
                 reason: "the one place that sends a command to Redis, which a project's own adapter holds"
-                hash: '76c883946ec3b431b2c01cae57f23aae924746b742e9fc57bd63b48b72f05f93'
+                hash: '9a9e13e80f35e64b72ce5ecd1801e7af4f66cbb6ea04ab699123bac2f18047a9'
     noNetworkAccess:
         approvedCode:
             'IanFlanagan\PhpHttpClient\HttpClient::send()':
                 reason: "the one place that sends a request, which a project's own adapter holds"
-                hash: 'f962d07f4220f906d1feff6035fe84ca3f363ac7ed752b9257df4d3712299f97'
+                hash: 'e4c59ce7948b4cb4891131a14f1d86224100e184633411102cd0c0c86aacf79b'
     noProcessControl:
         approvedCode:
             'IanFlanagan\PhpProcesses\ProcessRunner::run()':
                 reason: "the one place that starts a program, which a project's own adapter holds"
-                hash: '997b5f88dcca2e37eda58a473884da697ce6b01b5c58f88a1dba4c4fadf9e180'
+                hash: '6c7fbfdd7c2744c10d7cfd6b6e04f6da3cfae361467a7ab63f816b725f63cdff'
             'IanFlanagan\PhpProcesses\ProcessRunner::finish()':
                 reason: "waits for the program, and ends one that runs past its timeout"
-                hash: '997b5f88dcca2e37eda58a473884da697ce6b01b5c58f88a1dba4c4fadf9e180'
+                hash: '6c7fbfdd7c2744c10d7cfd6b6e04f6da3cfae361467a7ab63f816b725f63cdff'
     noConfigurationReads:
         approvedCode:
             'IanFlanagan\PhpEnvironment\Environment::variable()':
@@ -130,15 +130,15 @@ parameters:
         approvedCode:
             'IanFlanagan\PhpFactsProvenPurity\Adapters\Driving\PhpStan\SyntaxMarks::markWrittenAgain()':
                 reason: "it asks whether a list holds this very syntax node, and another node can hold the same code"
-                hash: 'd2095892932591b056d43af249b102f7ba48376d8ce0c1728900cd709d946a14'
+                hash: '98aa39fe20d2e21477b5e69b5027185a94056249547fac5ee5d36ce4205d4173'
     noClosureCapturesByReference:
         approvedCode:
             'IanFlanagan\PhpHttpClient\HttpClient::send()':
                 reason: "curl gives a response's headers apart from its body only to a callback"
-                hash: 'f962d07f4220f906d1feff6035fe84ca3f363ac7ed752b9257df4d3712299f97'
+                hash: 'e4c59ce7948b4cb4891131a14f1d86224100e184633411102cd0c0c86aacf79b'
             'IanFlanagan\PhpRedis\RedisDatabase::run()':
                 reason: "phpredis tells why a connection or a write failed only by warnings, sometimes several, which an error handler collects"
-                hash: '76c883946ec3b431b2c01cae57f23aae924746b742e9fc57bd63b48b72f05f93'
+                hash: '9a9e13e80f35e64b72ce5ecd1801e7af4f66cbb6ea04ab699123bac2f18047a9'
     noWritableProperties:
         approvedDeclarations:
             'IanFlanagan\PhpClock\FakeClock': "a fake holds the time a test gives it"
