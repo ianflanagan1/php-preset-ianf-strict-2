@@ -25,10 +25,10 @@ so a project that requires it in `require-dev` gets those versions in its
 
 | File | What it holds | How a project uses it |
 |---|---|---|
-| `composer.json` | The tools, pinned: PHPStan, spaze/phpstan-disallowed-calls, Pint, PHPUnit, Rector, Infection, and the custom rules' packages, which [What it is](#what-it-is) names | `"ianflanagan1/php-preset-ianf-strict-2": "dev-main"` in its `require-dev`, with the repositories below |
+| `composer.json` | The tools, pinned: PHPStan, Pint, PHPUnit, Rector, Infection, and the custom rules' packages, which [What it is](#what-it-is) names | `"ianflanagan1/php-preset-ianf-strict-2": "dev-main"` in its `require-dev`, with the repositories below |
 | `plugin.json` | The devbox packages: PHP, Composer, pcov (Infection's coverage driver), go-task and coupled | `"include": ["path:$HOME/projects/php/presets/php-preset-ianf-strict-2/plugin.json"]` in its `devbox.json` |
 | `Taskfile.project.yml` | `setup`, `pre-commit`, `check`, `fix`, `fix:check`, `lint`, `analyze`, `test:unit`, `test:all` (alias `test`) and `test:mutation`, each run in the project's directory | Each task in its `Taskfile.yml` runs `task -t vendor/ianflanagan1/php-preset-ianf-strict-2/Taskfile.project.yml <task>` |
-| `config/phpstan.neon` | PHPStan at level 10, with the [custom rules](#custom-phpstan-rules) and their settings, checked exceptions, and the calls, classes and constants no code may use, banned through spaze/phpstan-disallowed-calls | The tasks pass it with `--configuration` |
+| `config/phpstan.neon` | PHPStan at level 10, with the [custom rules](#custom-phpstan-rules) and their settings, and checked exceptions | The tasks pass it with `--configuration` |
 | `config/phpstan-with-collections.neon` | `config/phpstan.neon`, and the [ban on PHP's array functions](#array-functions) | `analyze` passes it instead for a project whose `composer.json` requires `ianflanagan1/php-value-collections` |
 | `config/exemptions.neon` | Every exemption the preset gives a PHPStan rule; see [Exemptions](#exemptions) | `config/phpstan.neon` includes it |
 | `config/pint.json` | Pint's rules | The tasks pass it with `--config` |
@@ -63,6 +63,8 @@ them itself:
     {"type": "path", "url": "$HOME/projects/php/presets/php-preset-ianf-strict-2"},
     {"type": "vcs", "url": "https://github.com/ianflanagan1/name-all-arguments"},
     {"type": "path", "url": "$HOME/projects/php/facts/interface-kinds"},
+    {"type": "path", "url": "$HOME/projects/php/phpstan-exemptions"},
+    {"type": "path", "url": "$HOME/projects/php/phpstan-name-bans"},
     {"type": "path", "url": "$HOME/projects/php/phpstan-rules/*"},
     {"type": "path", "url": "$HOME/projects/php/rector-rules/*"}
 ],
@@ -124,10 +126,18 @@ warnings about version constraints, since the preset's are exact on purpose.
 A custom PHPStan rule that needs exemptions takes a list of them from a
 parameter, in the one form phpstan-exemptions
 (`~/projects/php/phpstan-exemptions`) gives every rule. `config/exemptions.neon`
-holds every list. Each entry names one class or method and the reason, and holds
-only in the tests of the project that declares it. A project has no way to add
-one of its own: an entry is a commit here. There are none yet, since no rule the
-preset runs takes a list. PHPStan's own rules and other packages' take none.
+holds every list, of two kinds:
+
+- `ownTests` names a class or method, and holds only in the tests of the project
+  that declares it.
+- `approvedCode` names a method whose own code may do what the rule reports, such
+  as the adapter that reads the clock. It holds only while the method's file has
+  the hash that was approved.
+
+Each entry gives the reason. A project has no way to add one of its own: an
+entry is a commit here. There are none yet. phpstan-no-clock-reads is the only
+rule the preset runs that takes a list. PHPStan's own rules and other packages'
+take none.
 
 ## Tools
 
@@ -135,7 +145,7 @@ preset runs takes a list. PHPStan's own rules and other packages' take none.
 
 | Tool | How |
 |---|---|
-| PHPStan | `analyze`, at level 10, with bans through spaze/phpstan-disallowed-calls on what no code does whatever its role (such as `eval`, sleeping, mocks, dependency-injection containers and reaching past visibility), checked exceptions, the [custom rules](#custom-phpstan-rules), a ban on the four calls that make a lazy object (`ReflectionClass::newLazyGhost`, `newLazyProxy`, `resetAsLazyGhost` and `resetAsLazyProxy`), whose first property read runs code its class doesn't declare, `checkMissingOverrideMethodAttribute`, and `reportMaybesInMethodSignatures` (an override whose PHPDoc `@param` takes less, or whose `@return` gives more, than the method it overrides) |
+| PHPStan | `analyze`, at level 10, with checked exceptions, the [custom rules](#custom-phpstan-rules), `checkMissingOverrideMethodAttribute`, and `reportMaybesInMethodSignatures` (an override whose PHPDoc `@param` takes less, or whose `@return` gives more, than the method it overrides) |
 | Pint | `fix`, and with `--test` in `fix:check`, with `config/pint.json`: PSR-12 and the rules it adds, among them the order of a class's members: by kind, then public, protected, private, and in each of those static first. Members of one group stay in the order they were written, so related ones can sit together |
 | Rector | `fix`, and with `--dry-run` in `fix:check`: the PHP-version set for the minor release `composer.json` asks for, name-all-arguments, name-foreach-values-after-plural-variables-and-properties (`$classes as $c` becomes `$classes as $class`; phpstan-no-misnamed-foreach-values-over-plural-variables-and-properties reports each loop it leaves, so neither is enabled without the other), replace-scalar-conversion-functions-with-casts (`intval($x)` becomes `(int) $x`, and likewise `floatval`, `doubleval`, `strval` and `boolval`; Pint's `modernize_types_casting` is off, since it breaks a call whose argument is named), make-classes-final (`final` on every named class that isn't abstract), add-override-attributes (`#[\Override]` on each method that overrides or implements another; PHPStan's `checkMissingOverrideMethodAttribute` stays on to catch what it misses), remove-no-discard-attributes (removes `#[\NoDiscard]`, since phpstan-no-dropped-return-values reports each dropped value without it, so it is never enabled without that rule), and, so PHPStan can follow each call, `ArrayToFirstClassCallableRector` (`[$this, 'method']` becomes `$this->method(...)`; the set already brings it) and `CallUserFuncToMethodCallRector` (`call_user_func([$object, 'method'], $x)` becomes `$object->method($x)`), without the set's `FunctionFirstClassCallableRector`; and `PrivatizeFinalClassConstantRector`, `PrivatizeFinalClassMethodRector` and `PrivatizeFinalClassPropertyRector`, which make a final class's protected members private unless a parent or trait declares them. Each further set or rule is a decision of its own, since it rewrites every project at once |
 | PHPUnit | `test:unit` and `test:all`, failing on every issue it reports (`failOnAllIssues`), and strict about output and global state |
@@ -176,14 +186,24 @@ Each is a package of its own, under `~/projects/php/phpstan-rules/`, whose READM
 | phpstan-no-boolean-parameters-or-properties | A boolean parameter or property, for which an enum names each choice. A set, `array<K, true>`, is allowed | |
 | phpstan-no-tuples | A parameter, return type or property that is a tuple, such as `array{int, int}`, whose values only their position tells apart | |
 | phpstan-no-functions-over-a-complexity-limit | A function with a cognitive complexity over the limit, which counts branches and loops, and nested ones more | `limit`: 10; `excludePaths`: `tests/*` |
+| phpstan-no-clock-reads | Code that reads the clock or the default time zone, such as `time()` or `new DateTimeImmutable`, even of a fixed date | `approvedCode`: none yet, in `config/exemptions.neon`; `excludePaths`: `tests/*` |
+| phpstan-no-sleeping | `sleep()` and the like | |
+| phpstan-no-eval-or-call-user-func | `eval()`, `call_user_func()` and `call_user_func_array()` | |
+| phpstan-no-reaching-past-visibility | A closure bound to a class, and a property or method reached through reflection | |
+| phpstan-no-objects-built-without-their-factory-methods | A call that builds an object without its factory method: a database driver's, `unserialize()` that may build one, `newInstanceWithoutConstructor()`, and the four calls that make a lazy object | |
+| phpstan-no-mocking-libraries | A double built by PHPUnit, and any use of Mockery or Prophecy | |
+| phpstan-no-dependency-injection-containers | Any use of a container's package | |
+| phpstan-no-globals-outside-listed-paths | `global` and `$GLOBALS` | `paths`: `tests/*` |
+| phpstan-no-array-walks | `array_walk()`, `array_walk_recursive()` and `iterator_apply()` | |
+| phpstan-no-array-functions | A PHP function that computes from an array, only in a project with php-value-collections: see [Array functions](#array-functions) | |
 
 ### Array functions
 
-In a project whose `composer.json` requires `ianflanagan1/php-value-collections`, no code calls a PHP function that computes a value from an array: a collection's own operation does it. phpstan-disallowed-calls reports each call and says what to write instead. The ban holds in tests and adapters too, which make a list of an array that PHP's or a package's code gives them (`ImmutableList::fromArray($rows)->map(...)`).
+In a project whose `composer.json` requires `ianflanagan1/php-value-collections`, no code calls a PHP function that computes a value from an array: a collection's own operation does it. phpstan-no-array-functions reports each call and says what to write instead. The ban holds in tests and adapters too, which make a list of an array that PHP's or a package's code gives them (`ImmutableList::fromArray($rows)->map(...)`).
 
 | | Functions |
 |---|---|
-| Banned | Every `array_*` function but those allowed below; `count`, `sizeof`, `iterator_count`, `in_array`, `implode`, `join`, `range`, `key_exists`, `preg_grep`, `shuffle`, `compact` and `extract`; the functions that sort an array or move its internal pointer; and `max` and `min` of one array |
+| Banned | Every `array_*` function but those allowed below and `array_walk`, which phpstan-no-array-walks bans in every project; `count`, `sizeof`, `iterator_count`, `in_array`, `implode`, `join`, `range`, `key_exists`, `preg_grep`, `shuffle`, `compact` and `extract`; the functions that sort an array or move its internal pointer; and `max` and `min` of one array |
 | Allowed | `array_values`, `array_keys` and `iterator_to_array`, which give the list `fromArray()` takes; `array_is_list` and `array_key_exists`, which parse an array from outside; and functions that split a string into an array, such as `explode` |
 
 A project that doesn't require the package has nothing to call instead, so the ban leaves it alone. That covers the packages the collections are built from, and php-value-collections itself, with no list of exemptions.
@@ -193,7 +213,9 @@ A project that doesn't require the package has nothing to call instead, so the b
 | Gap | Why |
 |---|---|
 | Nothing checks which role's code references which | deptrac did, with layers that told each role from a directory named for it, such as `src/Core/`. Code is named for its subject now, so the preset stopped running deptrac on 2026-12-27. A check that tells roles from the code is to replace it |
-| Nothing stops core code from reading a file, the clock, randomness, the network, a database, a process, the console, a global log or configuration, or from calling code that does | php-ianf-strict-baseline banned each outside the directories of the roles that may perform it, and followed the core's calls. Those directories were named for roles too, so the checks went when the preset stopped requiring the baseline, on 2026-12-27. `config/phpstan.neon` keeps the bans that hold for every role |
+| Nothing stops core code from reading a file, randomness, the network, a database, a process, the console, a global log or configuration, or from calling code that does | php-ianf-strict-baseline banned each outside the directories of the roles that may perform it, and followed the core's calls. Those directories were named for roles too, so the checks went when the preset stopped requiring the baseline, on 2026-12-27. Each is to get a rule of its own that reports it in all code, whatever its role, but for the one adapter `config/exemptions.neon` approves, as phpstan-no-clock-reads does for the clock. Such a rule needs the shared adapter first, or no project could do the operation at all |
+| No adapter is approved to read the clock | The shared one isn't written. Until it is, a project that needs the time fails `analyze`: write the adapter and ask for it to be approved |
+| Core code that is passed an adapter can call it | The rules report the operation itself, not a call of code that does it |
 | Nothing stops code in a project with php-value-collections from holding an array, or from computing a value from one in a `foreach` | Adapters and entrypoints may hold arrays, so a rule on array types waits on a check that tells roles from the code. A `foreach` that only computes needs a custom rule, which isn't written |
 | Nothing reports a long function or script in an adapter or entrypoint | php-ianf-strict-baseline did, by the same directories. It too waits on a check that tells roles from the code |
 | Nothing reports a conversion between two of a project's types declared on one of them | A conversion (`Celsius::toFahrenheit()`) has the same signature as a view that gives another type (`Order::total()`) and as a factory method (`ImmutableSet::fromList()`), so no check could tell them apart. What a conversion on each type leads to, the two depending on each other, phpstan-no-dependency-cycles-between-classes reports |

@@ -1,10 +1,18 @@
-# Every exemption the preset gives a PHPStan rule: a class or method the rule doesn't report on in
-# the tests of the project that declares it, and why. An entry needs Ian's agreement, like any
-# other loosening of a check. The form is ianflanagan1/phpstan-exemptions', whose README gives it.
+# Every exemption the preset gives a PHPStan rule, and why. An entry needs Ian's agreement, like any
+# other loosening of a check. The two forms are ianflanagan1/phpstan-exemptions', whose README gives
+# them:
 #
-# There are none: no rule the preset runs takes a list yet. The first goes here as
+# - ownTests: a class or method the rule doesn't report on in the tests of the project that declares it
+# - approvedCode: a method whose own code may do what the rule reports, while its file has the hash
+#
+# There are none yet. The first of each goes here as
 #
 # parameters:
 #     <the rule's parameter>:
 #         ownTests:
 #             'App\Money::parse()': "why its tests need it"
+#     noClockReads:
+#         approvedCode:
+#             'App\SystemClock::now()':
+#                 reason: "why this is the one place that reads the clock"
+#                 hash: 'the hash the rule reports for an entry with an empty one'

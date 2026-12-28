@@ -11,26 +11,36 @@
     "require": {
         "php": "^8.5",
         "ianflanagan1/phpstan-no-array-casts-of-objects": "^0.1",
+        "ianflanagan1/phpstan-no-array-functions": "dev-main",
+        "ianflanagan1/phpstan-no-array-walks": "dev-main",
         "ianflanagan1/phpstan-no-assert-calls": "^0.1",
         "ianflanagan1/phpstan-no-boolean-parameters-or-properties": "^0.1",
         "ianflanagan1/phpstan-no-callable-type": "^0.1",
         "ianflanagan1/phpstan-no-calls-through-a-name-held-in-a-variable": "^0.1",
+        "ianflanagan1/phpstan-no-clock-reads": "dev-main",
         "ianflanagan1/phpstan-no-computed-includes": "^0.1",
         "ianflanagan1/phpstan-no-concrete-type-tests-on-open-interfaces": "^0.1",
         "ianflanagan1/phpstan-no-dependency-cycles-between-classes": "^0.1",
+        "ianflanagan1/phpstan-no-dependency-injection-containers": "dev-main",
         "ianflanagan1/phpstan-no-dropped-return-values": "^0.1",
         "ianflanagan1/phpstan-no-empty-branches": "^0.1",
+        "ianflanagan1/phpstan-no-eval-or-call-user-func": "dev-main",
         "ianflanagan1/phpstan-no-extends-except-php-exceptions-and-listed-parents": "^0.1",
         "ianflanagan1/phpstan-no-false-in-union-types": "^0.1",
         "ianflanagan1/phpstan-no-functions-over-a-complexity-limit": "^0.1",
         "ianflanagan1/phpstan-no-getters": "^0.1",
+        "ianflanagan1/phpstan-no-globals-outside-listed-paths": "dev-main",
         "ianflanagan1/phpstan-no-implicitly-called-methods": "^0.1",
         "ianflanagan1/phpstan-no-malformed-value-classes": "^0.1",
         "ianflanagan1/phpstan-no-match-defaults-or-switches-on-closed-families": "^0.1",
         "ianflanagan1/phpstan-no-misnamed-foreach-values-over-plural-variables-and-properties": "^0.1",
+        "ianflanagan1/phpstan-no-mocking-libraries": "dev-main",
+        "ianflanagan1/phpstan-no-objects-built-without-their-factory-methods": "dev-main",
         "ianflanagan1/phpstan-no-parameter-changes": "^0.1",
         "ianflanagan1/phpstan-no-parameter-defaults-except-inherited": "^0.1",
+        "ianflanagan1/phpstan-no-reaching-past-visibility": "dev-main",
         "ianflanagan1/phpstan-no-sealed-variants-in-other-namespaces": "^0.1",
+        "ianflanagan1/phpstan-no-sleeping": "dev-main",
         "ianflanagan1/phpstan-no-static-methods-taking-their-own-class": "^0.1",
         "ianflanagan1/phpstan-no-static-state-outside-listed-paths": "^0.1",
         "ianflanagan1/phpstan-no-traits": "^0.1",
@@ -47,8 +57,7 @@
         "laravel/pint": "1.32.3",
         "phpstan/phpstan": "2.4.0",
         "phpunit/phpunit": "12.5.48",
-        "rector/rector": "2.9.4",
-        "spaze/phpstan-disallowed-calls": "4.15.1"
+        "rector/rector": "2.9.4"
     },
     "repositories": [
         {
@@ -58,6 +67,14 @@
         {
             "type": "path",
             "url": "$HOME/projects/php/facts/interface-kinds"
+        },
+        {
+            "type": "path",
+            "url": "$HOME/projects/php/phpstan-exemptions"
+        },
+        {
+            "type": "path",
+            "url": "$HOME/projects/php/phpstan-name-bans"
         },
         {
             "type": "path",
