@@ -32,6 +32,7 @@ tasks:
         msg: "Unstaged or untracked changes: run git add -A, then commit again"
     cmds:
       - task -t {{.PROJECT_TASKS}} pre-commit
+      - task: analyze:own-config
       # Stage what the fixers changed, so it goes into the commit; git reads
       # the index again after the hook. Nothing partly staged can be lost: the
       # precondition made the index match the working tree before the fixers
@@ -43,6 +44,7 @@ tasks:
     desc: For CI. Fail where a fixer would change a file, lint, analyze, and run every test and the mutation tests; changes nothing
     cmds:
       - task -t {{.PROJECT_TASKS}} check
+      - task: analyze:own-config
 
   fix:
     desc: Apply every fixer's fixes; fails only when a tool errors, never on a finding it can't fix
@@ -63,6 +65,12 @@ tasks:
     desc: PHPStan and composer audit; reports, fixes nothing
     cmds:
       - task -t {{.PROJECT_TASKS}} analyze
+      - task: analyze:own-config
+
+  analyze:own-config:
+    desc: PHPStan over this preset's own config/, which the analyze it gives every project leaves out
+    cmds:
+      - vendor/bin/phpstan analyse --configuration phpstan-own-config.neon --no-progress --memory-limit=1G config
 
   test:unit:
     desc: The unit tests, every test not in the integration group

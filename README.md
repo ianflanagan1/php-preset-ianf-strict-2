@@ -111,10 +111,10 @@ cache only when at least one path it analyses is a directory, so a second run
 reanalyses only what changed. It therefore analyses every `.php` file in those
 directories, ignored ones too. The paths are worked out on each run, so a new
 top-level directory changes them, and that run reanalyses every file once.
-`analyze` leaves out the preset's own `config/` in its own checkout, because
-analysing `config/rector.php` crashes PHPStan; it does so itself rather than
-through PHPStan's `excludePaths`, since PHPStan fails when it finds no file to
-analyse.
+`analyze` leaves out the preset's own `config/` in its own checkout, where the
+preset's own `Taskfile.yml` analyses it with `phpstan-own-config.neon`:
+`config/phpstan.neon`, and a setting that stops `config/rector.php` crashing
+PHPStan.
 
 A stale `composer.lock` fails `lint`, not `fix:check`, because no fixer can
 bring it up to date: that takes `composer update`, which chooses versions.
@@ -220,7 +220,7 @@ A project that doesn't require the package has nothing to call instead, so the b
 | Nothing reports a long function or script in an adapter or entrypoint | php-ianf-strict-baseline did, by the same directories. It too waits on a check that tells roles from the code |
 | Nothing reports a conversion between two of a project's types declared on one of them | A conversion (`Celsius::toFahrenheit()`) has the same signature as a view that gives another type (`Order::total()`) and as a factory method (`ImmutableSet::fromList()`), so no check could tell them apart. What a conversion on each type leads to, the two depending on each other, phpstan-no-dependency-cycles-between-classes reports |
 | String callables aren't rewritten | Rector's two rules for them can name a different function or class than the string did: a string callable names one from the global namespace, and the same name in code is read from the file's namespace. `FunctionFirstClassCallableRector`, which the PHP-version set brings and `config/rector.php` skips, turns `'Helper::shout'` in a namespaced file into `Helper::shout(...)`, which names the namespace's `Helper`. `CallUserFuncArrayToVariadicRector`, which isn't enabled, turns `call_user_func_array('strlen', $args)` into `strlen(...$args)`, which calls the namespace's `strlen` where one is declared, and `'Helper::shout'` likewise. With Rector 2.9.4 |
-| PHPStan doesn't analyse this preset's own `config/rector.php` | It crashes there: Rector's bootstrap autoloader includes a Rector class that another autoloader PHPStan called has already included ("Cannot redeclare interface Rector\RuleDoc\Contract\DocumentedRuleInterface"), with Rector 2.9.4 and PHPStan 2.4.0, and with Rector 2.8.5 and PHPStan 2.3.7. Only this checkout lists the file; in a project it is under `vendor/`. Pint, Rector and the suppression ban still read it |
+| A project's own code that uses Rector's classes, such as a Rector rule, can crash PHPStan ("Cannot redeclare interface Rector\RuleDoc\Contract\DocumentedRuleInterface") | Rector's bootstrap autoloader loads Rector's own autoloader, which declares that interface, then includes its file again when that interface is the first class asked for. With Rector 2.9.7 and PHPStan 2.4.1. Loading `vendor/rector/rector/vendor/autoload.php` through PHPStan's `bootstrapFiles` stops it, as `phpstan-own-config.neon` does for this preset's own `config/rector.php`. `config/phpstan.neon` doesn't, because that autoloader puts Rector's own `nikic/php-parser` before the project's |
 
 ## Local development
 

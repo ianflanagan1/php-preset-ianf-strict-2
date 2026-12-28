@@ -1,0 +1,12 @@
+# PHPStan's settings for this preset's own config/, which only its own checkout analyses: a
+# project's are config/phpstan.neon alone.
+includes:
+    - config/phpstan.neon
+parameters:
+    # Rector's bootstrap.php loads its own autoloader when it is first asked for a class, which
+    # declares DocumentedRuleInterface, then includes the file of the class asked for without
+    # checking: PHPStan crashes with "Cannot redeclare interface" when that interface is the first it
+    # asks for. Loading the autoloader first means it never asks. This isn't in config/phpstan.neon,
+    # because the autoloader puts Rector's own nikic/php-parser before a project's.
+    bootstrapFiles:
+        - vendor/rector/rector/vendor/autoload.php
