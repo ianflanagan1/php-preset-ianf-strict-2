@@ -127,7 +127,9 @@ PHPStan.
 `autoload-dev`, because they load code from a file of any name or place, and
 the checks read only `.php` files and scripts: a class in an `.inc` file that a
 `classmap` names would run with nothing reported. Composer's `psr-4` finds only
-`.php` files. An `include` or `require` can still load a file of any name.
+`.php` files. An `include` or `require` could load a file of any name too, so
+phpstan-no-includes-or-requires-except-composers-autoloader reports each but
+one of the project's own `vendor/autoload.php`.
 
 A stale `composer.lock` fails `lint`, not `fix:check`, because no fixer can
 bring it up to date: that takes `composer update`, which chooses versions.
@@ -199,7 +201,7 @@ Each is a package of its own, under `~/projects/php/phpstan-rules/`, whose READM
 | phpstan-no-empty-branches | An `if`, `elseif`, `else` or `catch` whose body is empty or only a comment | |
 | phpstan-no-concrete-type-tests-on-open-interfaces | A test of which class a value is (`instanceof`, `$x::class`, `is_a()`) where its type is an open interface the project declares | |
 | phpstan-no-sealed-variants-in-other-namespaces | A variant that a `@phpstan-sealed` tag lists and that is in another namespace | |
-| phpstan-no-computed-includes | An `include` or `require` whose path the source doesn't fix | |
+| phpstan-no-includes-or-requires-except-composers-autoloader | Every `include` and `require`, a test's among them, but one of the project's own `vendor/autoload.php` by a path written out in the source. An included file can have any name, and the checks take only `.php` files and scripts | |
 | phpstan-no-traits | A trait, and each use of one | |
 | phpstan-no-boolean-parameters-or-properties | A boolean parameter or property, for which an enum names each choice. A set, `array<K, true>`, is allowed | |
 | phpstan-no-tuples | A parameter, return type or property that is a tuple, such as `array{int, int}`, whose values only their position tells apart | |

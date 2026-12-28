@@ -64,8 +64,9 @@ includes:
     - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-concrete-type-tests-on-open-interfaces/rules.neon
     # A sealed type's variants are declared in its own namespace.
     - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-sealed-variants-in-other-namespaces/rules.neon
-    # No include or require works out its path at run time.
-    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-computed-includes/rules.neon
+    # No include or require but of Composer's autoloader, since a file of any name can be included and
+    # the checks take only .php files and scripts.
+    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-includes-or-requires-except-composers-autoloader/rules.neon
     # No class uses a trait, which is inheritance by another name.
     - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-traits/rules.neon
     # No parameter or property is a boolean; an enum's cases say what each choice is.

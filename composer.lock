@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "5198d595c95a064384e4508ae98483e9",
+    "content-hash": "c10e49abedce137dbb2adea363554aa9",
     "packages": [
         {
             "name": "colinodell/json5",
@@ -569,7 +569,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-name-bans",
-                "reference": "adfbab6681ae24bae0ade9825cf5928e9ac5bf80"
+                "reference": "b929ece174494493365d1dfe3321fe37f2eeedb6"
             },
             "require": {
                 "php": "^8.3",
@@ -1051,7 +1051,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-clock-reads",
-                "reference": "c0a24236119e45afafc50620dbc86cd49d830cd7"
+                "reference": "6427e2935ac0d99e3fc260b83d837a10044a85f0"
             },
             "require": {
                 "ianflanagan1/php-rule-exemptions": "^0.1@dev",
@@ -1100,68 +1100,6 @@
             "description": "PHPStan rule reporting code that reads the clock",
             "keywords": [
                 "clock",
-                "phpstan",
-                "phpstan-extension",
-                "phpstan-rule",
-                "static analysis"
-            ],
-            "transport-options": {
-                "relative": false
-            }
-        },
-        {
-            "name": "ianflanagan1/phpstan-no-computed-includes",
-            "version": "dev-main",
-            "dist": {
-                "type": "path",
-                "url": "/Users/ian/projects/php/phpstan-rules/no-computed-includes",
-                "reference": "38ccd41f6e31963e8ef5f3420b71e2801991c1ab"
-            },
-            "require": {
-                "php": "^8.3",
-                "phpstan/phpstan": "^2.4"
-            },
-            "require-dev": {
-                "infection/infection": "^0.35",
-                "laravel/pint": "^1.32",
-                "nikic/php-parser": "^5.6",
-                "phpunit/phpunit": "^12.5"
-            },
-            "type": "phpstan-extension",
-            "extra": {
-                "branch-alias": {
-                    "dev-main": "0.1.x-dev"
-                },
-                "phpstan": {
-                    "includes": [
-                        "rules.neon"
-                    ]
-                }
-            },
-            "autoload": {
-                "psr-4": {
-                    "IanFlanagan\\PhpstanRules\\NoComputedIncludes\\": "src/"
-                }
-            },
-            "autoload-dev": {
-                "psr-4": {
-                    "IanFlanagan\\PhpstanRules\\NoComputedIncludes\\Tests\\": "tests/"
-                },
-                "classmap": [
-                    "tests/data/"
-                ]
-            },
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Ian Flanagan"
-                }
-            ],
-            "description": "PHPStan rule reporting an include or require of a path worked out at run time",
-            "keywords": [
-                "includes",
                 "phpstan",
                 "phpstan-extension",
                 "phpstan-rule",
@@ -1913,6 +1851,68 @@
                 "phpstan-extension",
                 "phpstan-rule",
                 "property hooks",
+                "static analysis"
+            ],
+            "transport-options": {
+                "relative": false
+            }
+        },
+        {
+            "name": "ianflanagan1/phpstan-no-includes-or-requires-except-composers-autoloader",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "/Users/ian/projects/php/phpstan-rules/no-includes-or-requires-except-composers-autoloader",
+                "reference": "99c4a044141f68863f3fb6ca7e9e7d2800cf4417"
+            },
+            "require": {
+                "php": "^8.3",
+                "phpstan/phpstan": "^2.4"
+            },
+            "require-dev": {
+                "infection/infection": "^0.35",
+                "laravel/pint": "^1.32",
+                "nikic/php-parser": "^5.6",
+                "phpunit/phpunit": "^12.5"
+            },
+            "type": "phpstan-extension",
+            "extra": {
+                "branch-alias": {
+                    "dev-main": "0.1.x-dev"
+                },
+                "phpstan": {
+                    "includes": [
+                        "rules.neon"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "IanFlanagan\\PhpstanRules\\NoIncludesOrRequiresExceptComposersAutoloader\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "IanFlanagan\\PhpstanRules\\NoIncludesOrRequiresExceptComposersAutoloader\\Tests\\": "tests/"
+                },
+                "classmap": [
+                    "tests/data/"
+                ]
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Ian Flanagan"
+                }
+            ],
+            "description": "PHPStan rule reporting every include and require but one of Composer's autoloader",
+            "keywords": [
+                "includes",
+                "phpstan",
+                "phpstan-extension",
+                "phpstan-rule",
                 "static analysis"
             ],
             "transport-options": {
