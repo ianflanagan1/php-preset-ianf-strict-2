@@ -66,7 +66,7 @@ parameters:
                 hash: '57c45b5a7d98e5b338ce4a7bdff45479a41e17bfee7c482e912e9e24bcfd0c53'
             'IanFlanagan\PhpConsole\StandardInput::parts()':
                 reason: "the one place that reads standard input, which is opened as the file php://stdin"
-                hash: '8580c1e6c27f853fbd87e205842b58b7b17c5f9cfd1b1fbf59b5072f803a1512'
+                hash: 'e8d743325195e2182da5ad1578f3b341b8bc49df909b97c9e6e56ac5599a663c'
             'IanFlanagan\PhpHttpServer\WebExchange::receive()':
                 reason: "the web request's body can only be read as the file php://input"
                 hash: '2f543b7b8e6b1dc3a7f292017c02ab88d2361ce5c03040d0093c27d8c084055f'
