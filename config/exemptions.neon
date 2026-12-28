@@ -33,9 +33,39 @@ parameters:
             'IanFlanagan\PhpFiles\LocalFiles::read()':
                 reason: "the one place that reads a file, which a project's own adapter holds"
                 hash: '9a720fc09cc942221d426c1fef5fe6463e15d987dcca8bb886575cec2af4b1f4'
+            'IanFlanagan\PhpFiles\FileWriter::create()':
+                reason: "gives a written file its path, where nothing has it"
+                hash: 'e263fd3fd918688b08a28f2c6de08d524dad28f090397f1bdbdaa50e15584549'
+            'IanFlanagan\PhpFiles\FileWriter::replace()':
+                reason: "gives a written file its path, in place of what has it"
+                hash: 'e263fd3fd918688b08a28f2c6de08d524dad28f090397f1bdbdaa50e15584549'
+            'IanFlanagan\PhpFiles\FileWriter::writeTemporary()':
+                reason: "makes the temporary file that a write goes to first, so that no path holds part of a file"
+                hash: 'e263fd3fd918688b08a28f2c6de08d524dad28f090397f1bdbdaa50e15584549'
+            'IanFlanagan\PhpFiles\FileWriter::fill()':
+                reason: "the one place that writes a file's contents"
+                hash: 'e263fd3fd918688b08a28f2c6de08d524dad28f090397f1bdbdaa50e15584549'
+            'IanFlanagan\PhpFiles\FileDeleter::delete()':
+                reason: "the one place that deletes a file, which a project's own adapter holds"
+                hash: '500ab66aae4f2b893230f3774edd34b87b548acb8f1a008b537f63b6173165ba'
+            'IanFlanagan\PhpFiles\DirectoryLister::entries()':
+                reason: "tells why there is no directory to list"
+                hash: 'd37f3968ffd837674e0746a6a742c5baf1bedb4adff7ce22adb3e338eafcf9b6'
+            'IanFlanagan\PhpFiles\DirectoryLister::read()':
+                reason: "the one place that lists a directory"
+                hash: 'd37f3968ffd837674e0746a6a742c5baf1bedb4adff7ce22adb3e338eafcf9b6'
+            'IanFlanagan\PhpFiles\DirectoryCreator::create()':
+                reason: "tells why a directory couldn't be created"
+                hash: '603d22e69c9662f822e3ed1cdb844b758cd866139d7c80e89d0b16bcc035db21'
+            'IanFlanagan\PhpFiles\DirectoryCreator::ensure()':
+                reason: "the one place that creates a directory"
+                hash: '603d22e69c9662f822e3ed1cdb844b758cd866139d7c80e89d0b16bcc035db21'
             'IanFlanagan\PhpConsole\Console::write()':
                 reason: "standard output and standard error can only be opened as files where STDOUT and STDERR don't exist, as under PHP-FPM"
                 hash: '4a656d37514e3fc544684db6b221f2296ad91c2e7bcccc0d41421440d803c72b'
+            'IanFlanagan\PhpConsole\StandardInput::parts()':
+                reason: "the one place that reads standard input, which is opened as the file php://stdin"
+                hash: 'b5c8e15fae9c74900cae3dee697141649ef470f98219da3260a708a8df9896a8'
             'IanFlanagan\PhpHttpServer\WebExchange::receive()':
                 reason: "the web request's body can only be read as the file php://input"
                 hash: '2f543b7b8e6b1dc3a7f292017c02ab88d2361ce5c03040d0093c27d8c084055f'
@@ -56,6 +86,9 @@ parameters:
             'IanFlanagan\PhpDatabase\PostgresDatabase::run()':
                 reason: "prepares and runs each statement"
                 hash: '7a4e407f398cca6d4c5a382393fc8f10cc6218f9feaf301226bdb4f3355f4c72'
+            'IanFlanagan\PhpRedis\RedisDatabase::run()':
+                reason: "the one place that sends a command to Redis, which a project's own adapter holds"
+                hash: '76c883946ec3b431b2c01cae57f23aae924746b742e9fc57bd63b48b72f05f93'
     noNetworkAccess:
         approvedCode:
             'IanFlanagan\PhpHttpClient\HttpClient::send()':
