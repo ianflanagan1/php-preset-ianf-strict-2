@@ -159,7 +159,7 @@ Each is a package of its own, under `~/projects/php/phpstan-rules/`, whose READM
 
 | Package | Reports | Set by the preset |
 |---|---|---|
-| phpstan-only-checked-phpdoc-tags | Every PHPDoc tag PHPStan takes as true without checking it, `@throws` and conditional types among them | |
+| phpstan-no-phpdoc-tags-that-phpstan-does-not-verify | Every PHPDoc tag PHPStan takes as true without checking it, `@throws` and conditional types among them | |
 | phpstan-no-misnamed-foreach-values-over-plural-variables-and-properties | A `foreach` value the Rector rule above couldn't safely rename | |
 | phpstan-no-match-defaults-or-switches-on-closed-families | A default arm in a `match` on an enum, a sealed type or a union of final classes, and a `switch` on one | |
 | phpstan-no-parameter-defaults-except-inherited | A parameter with a default value, in an interface too, unless the method it overrides or implements has it | |

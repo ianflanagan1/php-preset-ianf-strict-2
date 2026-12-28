@@ -10,7 +10,7 @@
 includes:
     # Reports every PHPDoc tag PHPStan takes as true without holding the code to it, so each type
     # PHPStan gives the project's code is one something checked.
-    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-only-checked-phpdoc-tags/rules.neon
+    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-phpdoc-tags-that-phpstan-does-not-verify/rules.neon
     # Reports each foreach value not named for the singular of the plural variable or property it
     # loops over. NameForeachValuesAfterPluralVariablesAndPropertiesRector, in rector.php, renames each one
     # it safely can first, so what is left needs a person's judgement.
