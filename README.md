@@ -63,18 +63,17 @@ them itself:
     {"type": "path", "url": "$HOME/projects/php/presets/php-preset-ianf-strict-2"},
     {"type": "vcs", "url": "https://github.com/ianflanagan1/name-all-arguments"},
     {"type": "path", "url": "$HOME/projects/php/phpstan-rules/*"},
-    {"type": "path", "url": "$HOME/projects/php/rector-rules/add-override-attributes"},
-    {"type": "path", "url": "$HOME/projects/php/rector-rules/name-foreach-values-after-plural-variables-and-properties"},
-    {"type": "path", "url": "$HOME/projects/php/rector-rules/remove-no-discard-attributes"},
-    {"type": "path", "url": "$HOME/projects/php/rector-rules/replace-scalar-conversion-functions-with-casts"}
+    {"type": "path", "url": "$HOME/projects/php/rector-rules/*"}
 ],
 "minimum-stability": "dev",
 "prefer-stable": true
 ```
 
-The `*` offers Composer every PHPStan rule's checkout, so a rule the preset adds
-needs only `composer update` in a project. Composer installs just those the
-preset requires.
+Each `*` offers Composer every PHPStan or Rector rule's checkout, so a rule the
+preset adds needs only `composer update` in a project. Composer installs just
+those the preset requires. Keep the `vcs` entry above the Rector `*`, which
+matches a checkout of the same package: Composer takes a package from the first
+repository that has it.
 
 `minimum-stability` is `dev` because the preset and the custom rules' packages
 are required at `dev-main` until they are tagged; `prefer-stable` keeps

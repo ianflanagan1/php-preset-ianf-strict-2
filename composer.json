@@ -65,23 +65,7 @@
         },
         {
             "type": "path",
-            "url": "$HOME/projects/php/rector-rules/add-override-attributes"
-        },
-        {
-            "type": "path",
-            "url": "$HOME/projects/php/rector-rules/make-classes-final"
-        },
-        {
-            "type": "path",
-            "url": "$HOME/projects/php/rector-rules/name-foreach-values-after-plural-variables-and-properties"
-        },
-        {
-            "type": "path",
-            "url": "$HOME/projects/php/rector-rules/remove-no-discard-attributes"
-        },
-        {
-            "type": "path",
-            "url": "$HOME/projects/php/rector-rules/replace-scalar-conversion-functions-with-casts"
+            "url": "$HOME/projects/php/rector-rules/*"
         }
     ],
     "minimum-stability": "dev",
