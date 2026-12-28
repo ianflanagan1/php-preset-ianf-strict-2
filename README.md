@@ -76,9 +76,15 @@ those the preset requires. Keep the `vcs` entry above the Rector `*`, which
 matches a checkout of the same package: Composer takes a package from the first
 repository that has it.
 
-`minimum-stability` is `dev` because the preset and the custom rules' packages
-are required at `dev-main` until they are tagged; `prefer-stable` keeps
-every other package at a release.
+The preset requires each PHPStan rule at `^0.1`. A checkout's `main` satisfies
+that through the branch alias in the rule's `composer.json`, which makes
+Composer read `dev-main` as `0.1.x-dev`. So a project still runs the checkout,
+not the release on Packagist. When a rule releases `0.2.0`, change its alias to
+`0.2.x-dev` and its constraint here together.
+
+`minimum-stability` is `dev` because the rules' checkouts are development
+versions, and because the preset and the Rector rules are required at `dev-main`
+until they are tagged; `prefer-stable` keeps every other package at a release.
 
 | Task | Runs |
 |---|---|
