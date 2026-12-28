@@ -36,7 +36,7 @@ project.
 - This repository is a preset: it pins tools and holds their settings and the shared tasks. It holds no check of its own and no code a project calls. A PHPStan or Rector rule belongs in a repository of its own, which the preset then pins.
 - The files projects use are `Taskfile.project.yml`, `plugin.json` and `config/`. `Taskfile.yml` and `devbox.json` are this repository's. A tool's pin is in `composer.json`'s `require`; PHP, Composer, pcov, go-task and coupled are in `plugin.json`.
 - `config/exemptions.neon` holds every exemption the preset gives a PHPStan rule. Never add or widen one without the user's agreement, and never to get a project's check to pass.
-- Projects name this checkout through `$HOME` in a Composer path repository until it is published, so a change to a project-facing file takes effect in every project at once: run `devbox run -- task check` after one in each project under `~/projects/php/` on the preset: php-result-type, php-test-only, php-value-equality, php-value-collections, php-email-address and facts/proven-purity.
+- Projects name this checkout through `$HOME` in a Composer path repository until it is published, so a change to a project-facing file takes effect in every project at once: run `devbox run -- task check` after one in each project under `~/projects/php/` on the preset: php-result-type, php-test-only, php-value-equality, php-value-collections, php-email-address, php-clock and facts/proven-purity.
 - When a tool or rule is left out, or a check can't reach something, record why in the file that leaves it out and in README.md.
 
 Parallel agent sessions each work in a slot of the agent worktree pool

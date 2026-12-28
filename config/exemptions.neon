@@ -5,14 +5,18 @@
 # - ownTests: a class or method the rule doesn't report on in the tests of the project that declares it
 # - approvedCode: a method whose own code may do what the rule reports, while its file has the hash
 #
-# There are none yet. The first of each goes here as
+# The first ownTests entry goes under parameters as
 #
-# parameters:
 #     <the rule's parameter>:
 #         ownTests:
 #             'App\Money::parse()': "why its tests need it"
-#     noClockReads:
-#         approvedCode:
-#             'App\SystemClock::now()':
-#                 reason: "why this is the one place that reads the clock"
-#                 hash: 'the hash the rule reports for an entry with an empty one'
+#
+# For a new approvedCode entry, or one whose code has changed, give an empty hash, and the rule
+# reports the one to enter.
+
+parameters:
+    noClockReads:
+        approvedCode:
+            'IanFlanagan\PhpClock\SystemClock::now()':
+                reason: "the one place that reads the clock, behind php-clock's Clock port"
+                hash: 'e9c81e65e656280d468dc4d6115224acde0b2d672c76ba65678b3ba168bfaff8'

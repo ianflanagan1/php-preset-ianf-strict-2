@@ -142,9 +142,14 @@ holds every list, of two kinds:
   the hash that was approved.
 
 Each entry gives the reason. A project has no way to add one of its own: an
-entry is a commit here. There are none yet. phpstan-no-clock-reads is the only
-rule the preset runs that takes a list. PHPStan's own rules and other packages'
-take none.
+entry is a commit here. phpstan-no-clock-reads is the only rule the preset runs
+that takes a list. PHPStan's own rules and other packages' take none.
+
+There is one entry, in `noClockReads.approvedCode`:
+`IanFlanagan\PhpClock\SystemClock::now()`, the one place that reads the clock.
+It is in php-clock (`~/projects/php/php-clock`), which a project that needs the
+time requires itself: the entry names the method, and the preset doesn't require
+the package.
 
 ## Tools
 
@@ -193,7 +198,7 @@ Each is a package of its own, under `~/projects/php/phpstan-rules/`, whose READM
 | phpstan-no-boolean-parameters-or-properties | A boolean parameter or property, for which an enum names each choice. A set, `array<K, true>`, is allowed | |
 | phpstan-no-tuples | A parameter, return type or property that is a tuple, such as `array{int, int}`, whose values only their position tells apart | |
 | phpstan-no-functions-over-a-complexity-limit | A function with a cognitive complexity over the limit, which counts branches and loops, and nested ones more | `limit`: 10; `excludePaths`: `tests/*` |
-| phpstan-no-clock-reads | Code that reads the clock or the default time zone, such as `time()` or `new DateTimeImmutable`, even of a fixed date | `approvedCode`: none yet, in `config/exemptions.neon`; `excludePaths`: `tests/*` |
+| phpstan-no-clock-reads | Code that reads the clock or the default time zone, such as `time()` or `new DateTimeImmutable`, even of a fixed date | `approvedCode`: php-clock's `SystemClock::now()`, in `config/exemptions.neon`; `excludePaths`: `tests/*` |
 | phpstan-no-sleeping | `sleep()` and the like | |
 | phpstan-no-eval-or-call-user-func | `eval()`, `call_user_func()` and `call_user_func_array()` | |
 | phpstan-no-reaching-past-visibility | A closure bound to a class, and a property or method reached through reflection | |
@@ -221,7 +226,6 @@ A project that doesn't require the package has nothing to call instead, so the b
 |---|---|
 | Nothing checks which role's code references which | deptrac did, with layers that told each role from a directory named for it, such as `src/Core/`. Code is named for its subject now, so the preset stopped running deptrac on 2026-12-27. A check that tells roles from the code is to replace it |
 | Nothing stops core code from reading a file, randomness, the network, a database, a process, the console, a global log or configuration, or from calling code that does | php-ianf-strict-baseline banned each outside the directories of the roles that may perform it, and followed the core's calls. Those directories were named for roles too, so the checks went when the preset stopped requiring the baseline, on 2026-12-27. Each is to get a rule of its own that reports it in all code, whatever its role, but for the one adapter `config/exemptions.neon` approves, as phpstan-no-clock-reads does for the clock. Such a rule needs the shared adapter first, or no project could do the operation at all |
-| No adapter is approved to read the clock | The shared one isn't written. Until it is, a project that needs the time fails `analyze`: write the adapter and ask for it to be approved |
 | Core code that is passed an adapter can call it | The rules report the operation itself, not a call of code that does it |
 | Nothing stops code in a project with php-value-collections from holding an array, or from computing a value from one in a `foreach` | Adapters and entrypoints may hold arrays, so a rule on array types waits on a check that tells roles from the code. A `foreach` that only computes needs a custom rule, which isn't written |
 | Nothing reports a long function or script in an adapter or entrypoint | php-ianf-strict-baseline did, by the same directories. It too waits on a check that tells roles from the code |
