@@ -36,16 +36,16 @@ parameters:
                 hash: '9a720fc09cc942221d426c1fef5fe6463e15d987dcca8bb886575cec2af4b1f4'
             'IanFlanagan\PhpFiles\FileWriter::create()':
                 reason: "gives a written file its path, where nothing has it"
-                hash: '89734bd5050cac3b46ca5bfefb553c30cb502db51ee3403ff4826a805eb785be'
+                hash: '93d50bf433d8691ff29d4976fb4c634c73f5a1e1f0a902e58b870bb089891657'
             'IanFlanagan\PhpFiles\FileWriter::replace()':
                 reason: "gives a written file its path, in place of what has it"
-                hash: '89734bd5050cac3b46ca5bfefb553c30cb502db51ee3403ff4826a805eb785be'
+                hash: '93d50bf433d8691ff29d4976fb4c634c73f5a1e1f0a902e58b870bb089891657'
             'IanFlanagan\PhpFiles\FileWriter::writeTemporary()':
                 reason: "makes the temporary file that a write goes to first, so that no path holds part of a file"
-                hash: '89734bd5050cac3b46ca5bfefb553c30cb502db51ee3403ff4826a805eb785be'
+                hash: '93d50bf433d8691ff29d4976fb4c634c73f5a1e1f0a902e58b870bb089891657'
             'IanFlanagan\PhpFiles\FileWriter::fill()':
                 reason: "the one place that writes a file's contents"
-                hash: '89734bd5050cac3b46ca5bfefb553c30cb502db51ee3403ff4826a805eb785be'
+                hash: '93d50bf433d8691ff29d4976fb4c634c73f5a1e1f0a902e58b870bb089891657'
             'IanFlanagan\PhpFiles\FileDeleter::delete()':
                 reason: "the one place that deletes a file, which a project's own adapter holds"
                 hash: 'ba0334f18cfc477af2175ab19c6283fb27ede7a11ab81b73ff4f120398737da0'
