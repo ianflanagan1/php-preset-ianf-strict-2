@@ -87,7 +87,6 @@ them itself:
 ```json
 "repositories": [
     {"type": "path", "url": "$HOME/projects/php/presets/php-preset-ianf-strict-2"},
-    {"type": "vcs", "url": "https://github.com/ianflanagan1/name-all-arguments"},
     {"type": "path", "url": "$HOME/projects/php/facts/interface-kinds"},
     {"type": "path", "url": "$HOME/projects/php/php-cs-fixer-rules/*"},
     {"type": "path", "url": "$HOME/projects/php/php-rule-exemptions"},
@@ -101,9 +100,7 @@ them itself:
 
 Each `*` offers Composer every PHPStan, Rector or PHP-CS-Fixer rule's checkout, so a rule the
 preset adds needs only `composer update` in a project. Composer installs just
-those the preset requires. Keep the `vcs` entry above the Rector `*`, which
-matches a checkout of the same package: Composer takes a package from the first
-repository that has it.
+those the preset requires.
 
 The preset requires each PHPStan rule at `^0.1`. A checkout's `main` satisfies
 that through the branch alias in the rule's `composer.json`, which makes
@@ -117,7 +114,7 @@ until they are tagged; `prefer-stable` keeps every other package at a release.
 
 | Task | Runs |
 |---|---|
-| `fix` | Every fixer, fixes applied: `composer install` (`vendor/` follows `composer.lock`), Rector, then PHP-CS-Fixer. It fails only when a tool errors, never on a finding it can't fix |
+| `fix` | Every fixer, fixes applied: `composer install` (`vendor/` follows `composer.lock`), then Rector and PHP-CS-Fixer, twice, since which calls Rector names the arguments of depends on their layout. It fails only when a tool errors, never on a finding it can't fix |
 | `fix:check` | The same without fixing: Rector with `--dry-run` and PHP-CS-Fixer's `check`. It fails if either would change a file |
 | `lint` | `composer validate` (which fails on a stale `composer.lock`); `guardrail-integrity`, which checks the pinned PHP (devbox's, the release `plugin.json` pins, with `require.php` at its minor release and no `config.platform.php`), no autoloading but `psr-4` in `composer.json`, `/cache/` in `.gitignore`, the ban on comments and attributes that turn a check off, the ban on a project's own tool settings and, unless `CI=true`, that git looks for hooks in `.githooks`, which `task setup` sets in each clone: without it every commit skips `pre-commit`; and `coupled` |
 | `analyze` | PHPStan and `composer audit` |
@@ -218,8 +215,8 @@ Each is in `~/projects/php/`. The entries that aren't plain from that table:
 | Tool | How |
 |---|---|
 | PHPStan | `analyze`, at level 10, with checked exceptions, the [custom rules](#custom-phpstan-rules), `checkMissingOverrideMethodAttribute`, and `reportMaybesInMethodSignatures` (an override whose PHPDoc `@param` takes less, or whose `@return` gives more, than the method it overrides) |
-| PHP-CS-Fixer | `fix`, and as `check` in `fix:check`, with `config/php-cs-fixer.php`: PSR-12 and the rules it adds, among them the order of a class's members: by kind, then public, protected, private, and in each of those static first. Members of one group stay in the order they were written, so related ones can sit together. php-cs-fixer-make-calls-single-or-multi-line puts each call's arguments on one line or on a line each, whatever line breaks the author wrote: its README gives the rules |
-| Rector | `fix`, and with `--dry-run` in `fix:check`: the PHP-version set for the minor release `composer.json` asks for, name-all-arguments, name-foreach-values-after-plural-variables-and-properties (`$classes as $c` becomes `$classes as $class`; phpstan-no-misnamed-foreach-values-over-plural-variables-and-properties reports each loop it leaves, so neither is enabled without the other), replace-scalar-conversion-functions-with-casts (`intval($x)` becomes `(int) $x`, and likewise `floatval`, `doubleval`, `strval` and `boolval`; PHP-CS-Fixer's `modernize_types_casting` is off, since it breaks a call whose argument is named), make-classes-final (`final` on every named class that isn't abstract), add-override-attributes (`#[\Override]` on each method that overrides or implements another; PHPStan's `checkMissingOverrideMethodAttribute` stays on to catch what it misses), remove-no-discard-attributes (removes `#[\NoDiscard]`, since phpstan-no-dropped-return-values reports each dropped value without it, so it is never enabled without that rule), and, so PHPStan can follow each call, `ArrayToFirstClassCallableRector` (`[$this, 'method']` becomes `$this->method(...)`; the set already brings it) and `CallUserFuncToMethodCallRector` (`call_user_func([$object, 'method'], $x)` becomes `$object->method($x)`), without the set's `FunctionFirstClassCallableRector`; and `PrivatizeFinalClassConstantRector`, `PrivatizeFinalClassMethodRector` and `PrivatizeFinalClassPropertyRector`, which make a final class's protected members private unless a parent or trait declares them. Each further set or rule is a decision of its own, since it rewrites every project at once |
+| PHP-CS-Fixer | `fix`, and as `check` in `fix:check`, with `config/php-cs-fixer.php`: PSR-12 and the rules it adds, among them the order of a class's members: by kind, then public, protected, private, and in each of those static first. Members of one group stay in the order they were written, so related ones can sit together. php-cs-fixer-make-calls-single-or-multi-line puts each call's arguments on one line or on a line each, whatever line breaks the author wrote, and leaves the names of arguments out of the width: its README gives the rules |
+| Rector | `fix`, and with `--dry-run` in `fix:check`: the PHP-version set for the minor release `composer.json` asks for, name-all-arguments (every argument of a call is named, or none is, whatever the author wrote: all when the call leaves out a parameter before the last it gives, or has two or more arguments and is multi-line or has a bare literal; phpstan-no-renamed-parameters-on-overriding-methods reports the overrides that would break a named call), name-foreach-values-after-plural-variables-and-properties (`$classes as $c` becomes `$classes as $class`; phpstan-no-misnamed-foreach-values-over-plural-variables-and-properties reports each loop it leaves, so neither is enabled without the other), replace-scalar-conversion-functions-with-casts (`intval($x)` becomes `(int) $x`, and likewise `floatval`, `doubleval`, `strval` and `boolval`; PHP-CS-Fixer's `modernize_types_casting` is off, since it breaks a call whose argument is named), make-classes-final (`final` on every named class that isn't abstract), add-override-attributes (`#[\Override]` on each method that overrides or implements another; PHPStan's `checkMissingOverrideMethodAttribute` stays on to catch what it misses), remove-no-discard-attributes (removes `#[\NoDiscard]`, since phpstan-no-dropped-return-values reports each dropped value without it, so it is never enabled without that rule), and, so PHPStan can follow each call, `ArrayToFirstClassCallableRector` (`[$this, 'method']` becomes `$this->method(...)`; the set already brings it) and `CallUserFuncToMethodCallRector` (`call_user_func([$object, 'method'], $x)` becomes `$object->method($x)`), without the set's `FunctionFirstClassCallableRector`; and `PrivatizeFinalClassConstantRector`, `PrivatizeFinalClassMethodRector` and `PrivatizeFinalClassPropertyRector`, which make a final class's protected members private unless a parent or trait declares them. Each further set or rule is a decision of its own, since it rewrites every project at once |
 | PHPUnit | `test:unit` and `test:all`, failing on every issue it reports (`failOnAllIssues`), and strict about output and global state. A test that runs for 30 seconds is aborted and fails the run, and the task says how to fix it; `config/phpunit.xml` names the hangs the limit can't stop |
 | Infection | `test:mutation`, with pcov, at 100% MSI and 100% covered MSI |
 | `composer validate`, `composer audit` | `lint` and `analyze` |
@@ -236,6 +233,7 @@ Each is a package of its own, under `~/projects/php/phpstan-rules/`, whose READM
 | phpstan-no-misnamed-foreach-values-over-plural-variables-and-properties | A `foreach` value the Rector rule above couldn't safely rename | |
 | phpstan-no-match-defaults-or-switches-on-closed-families | A default arm in a `match` on an enum, a sealed type or a union of final classes, and a `switch` on one | |
 | phpstan-no-parameter-defaults-except-inherited | A parameter with a default value, in an interface too, unless the method it overrides or implements has it | |
+| phpstan-no-renamed-parameters-on-overriding-methods | A parameter named differently from the same one of the method it overrides or implements, since a call through that type that names it fails | |
 | phpstan-no-extends-except-php-exceptions-and-listed-parents | A class that extends another, unless the parent is one of PHP's own exceptions or is listed | `allowedParents`: `PHPUnit\Framework\TestCase` and `PHPStan\Testing\RuleTestCase`, which the tests of a library's own PHPStan rules extend |
 | phpstan-no-dependency-cycles-between-classes | Classes that depend on each other in a cycle, a sealed type and its variants counted as one | |
 | phpstan-no-static-state-outside-listed-paths | A static property or static variable | `paths`: `tests/*` |

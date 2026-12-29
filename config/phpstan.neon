@@ -21,6 +21,10 @@ includes:
     # No parameter has a default value, unless PHP refuses the method without one because the
     # method it overrides or implements has it.
     - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-parameter-defaults-except-inherited/rules.neon
+    # No method names a parameter differently from the method it overrides or implements, since a call
+    # through that type that names it would fail. NameAllArgumentsRector, in rector.php, names the
+    # arguments of every multi-line call, so never leave one out without the other.
+    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-renamed-parameters-on-overriding-methods/rules.neon
     # No code calls assert(), whose condition PHPStan takes as true and a production build can skip.
     - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-assert-calls/rules.neon
     # A class extends nothing but PHP's own exceptions and the parents listed below.

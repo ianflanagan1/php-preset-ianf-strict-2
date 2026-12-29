@@ -21,8 +21,13 @@ use Rector\Privatization\Rector\Property\PrivatizeFinalClassPropertyRector;
  *
  * withPhpSets() with no argument reads the PHP version from the project's composer.json, whose
  * require.php lint holds at the minor release plugin.json pins, so the code takes up each new
- * syntax that release brings. name-all-arguments names every argument of a call once one is
- * named or is a bare literal.
+ * syntax that release brings.
+ *
+ * NameAllArgumentsRector names every argument of a call or none, whatever the author wrote (decided
+ * 2026-12-29). It names them when the call leaves out a parameter before the last it gives, or has two
+ * or more arguments and is multi-line or has a bare literal. The layout comes from PHP-CS-Fixer, so the
+ * fix task runs both twice. phpstan-no-renamed-parameters-on-overriding-methods, which config/phpstan.neon
+ * includes, reports each override that would break a named call. Never enable this rule without that one.
  *
  * Callables are rewritten so PHPStan can follow each call (decided 2026-12-27):
  * - ArrayToFirstClassCallableRector turns [$this, 'method'] and [Foo::class, 'method'] into
@@ -89,7 +94,7 @@ use Rector\Privatization\Rector\Property\PrivatizeFinalClassPropertyRector;
  * Each further set or rule is a decision of its own: it rewrites code in every project at once.
  */
 return RectorConfig::configure()
-    ->withCache(cacheDirectory: 'cache/rector')
+    ->withCache('cache/rector')
     ->withPhpSets()
     ->withRules([
         NameAllArgumentsRector::class,

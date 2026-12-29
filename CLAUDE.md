@@ -16,7 +16,7 @@ Run each as `devbox run -- task <name>`:
 
 | Task | Runs |
 |---|---|
-| `fix` | Every fixer, fixes applied: `composer install`, Rector and PHP-CS-Fixer. Fails only when a tool errors, never on a finding it can't fix |
+| `fix` | Every fixer, fixes applied: `composer install`, then Rector and PHP-CS-Fixer, twice. Fails only when a tool errors, never on a finding it can't fix |
 | `fix:check` | The same without fixing: Rector `--dry-run` and PHP-CS-Fixer's `check`; fails if either would change a file |
 | `lint` | The project's own guardrails: `composer validate`; `guardrail-integrity` (the pinned PHP, no autoloading but `psr-4`, `/cache/` in `.gitignore`, no comment that turns a check off, no tool settings of the project's own and, outside CI, that git runs `.githooks/pre-commit`); and `coupled` |
 | `analyze` | PHPStan (level 10) and `composer audit`, then `analyze:own-config` |
