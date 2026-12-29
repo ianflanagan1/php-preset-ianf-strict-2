@@ -19,6 +19,7 @@
         "ianflanagan1/phpstan-no-boolean-parameters-or-properties": "^0.1",
         "ianflanagan1/phpstan-no-building-objects-by-unserializing-database-fetches-or-reflection": "dev-main",
         "ianflanagan1/phpstan-no-callable-type": "^0.1",
+        "ianflanagan1/phpstan-no-calls-relying-on-unsafe-php-defaults": "dev-main",
         "ianflanagan1/phpstan-no-calls-through-a-name-held-in-a-variable": "^0.1",
         "ianflanagan1/phpstan-no-clock-reads": "dev-main",
         "ianflanagan1/phpstan-no-closure-captures-by-reference": "dev-main",

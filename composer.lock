@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "c6f8af870366d7a9a93d1b69258ef418",
+    "content-hash": "c136ac62be2c3d2156eee803740cf982",
     "packages": [
         {
             "name": "clue/ndjson-react",
@@ -1453,6 +1453,68 @@
             }
         },
         {
+            "name": "ianflanagan1/phpstan-no-calls-relying-on-unsafe-php-defaults",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "/Users/ian/projects/php/phpstan-rules/no-calls-relying-on-unsafe-php-defaults",
+                "reference": "f39c8e8e7206e8da2ca11bde2826ec8737467041"
+            },
+            "require": {
+                "php": "^8.3",
+                "phpstan/phpstan": "^2.4"
+            },
+            "require-dev": {
+                "friendsofphp/php-cs-fixer": "^3.95",
+                "infection/infection": "^0.35",
+                "nikic/php-parser": "^5.6",
+                "phpunit/phpunit": "^12.5"
+            },
+            "type": "phpstan-extension",
+            "extra": {
+                "branch-alias": {
+                    "dev-main": "0.1.x-dev"
+                },
+                "phpstan": {
+                    "includes": [
+                        "rules.neon"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "IanFlanagan\\PhpstanRules\\NoCallsRelyingOnUnsafePhpDefaults\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "IanFlanagan\\PhpstanRules\\NoCallsRelyingOnUnsafePhpDefaults\\Tests\\": "tests/"
+                },
+                "classmap": [
+                    "tests/data/"
+                ]
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Ian Flanagan"
+                }
+            ],
+            "description": "PHPStan rule reporting a call that leaves a PHP function to an unsafe default",
+            "keywords": [
+                "default arguments",
+                "phpstan",
+                "phpstan-extension",
+                "phpstan-rule",
+                "static analysis"
+            ],
+            "transport-options": {
+                "relative": false
+            }
+        },
+        {
             "name": "ianflanagan1/phpstan-no-calls-through-a-name-held-in-a-variable",
             "version": "dev-main",
             "dist": {
@@ -1581,7 +1643,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-closure-captures-by-reference",
-                "reference": "12e0e6aef7b83fc79cc8c199218e5ff654eabd0a"
+                "reference": "c66a65dd06493ab99e06c2657cb4fa859f2a00ee"
             },
             "require": {
                 "ianflanagan1/php-rule-exemptions": "^0.1@dev",
@@ -1837,7 +1899,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-database-access",
-                "reference": "611fdb1aaedf7db817707e14cb57a3461bab17d4"
+                "reference": "bf6fbadac5bba17af6a0f7a9705fa4293057e48a"
             },
             "require": {
                 "ianflanagan1/php-rule-exemptions": "^0.1@dev",
@@ -2712,7 +2774,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-loops-that-php-value-collections-replaces",
-                "reference": "9741da2432f0daef37dd3f2745e17e3457db0ff2"
+                "reference": "ca84de8c74d7b40de9b2ea521638d55bd6388a6c"
             },
             "require": {
                 "ianflanagan1/php-rule-exemptions": "^0.1@dev",
@@ -4085,7 +4147,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-web-request-access",
-                "reference": "e8ee4497b09b4fd5c0ae3b39c6e36f50db6af0d8"
+                "reference": "bdaf96c6fdd17551a20d3366febcd76c13d8ea5f"
             },
             "require": {
                 "ianflanagan1/php-rule-exemptions": "^0.1@dev",
@@ -4323,7 +4385,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/rector-rules/make-arguments-all-named-or-all-positional-in-parameter-order",
-                "reference": "8e7c4b039b86f0e8d3900c6b37e20641b1752a62"
+                "reference": "19a851690a559f1111fd932d3419cda99dafda96"
             },
             "require": {
                 "php": "^8.3",
@@ -9876,6 +9938,7 @@
         "ianflanagan1/php-cs-fixer-put-call-arguments-all-on-one-line-or-each-on-its-own": 20,
         "ianflanagan1/phpstan-no-array-walk-or-iterator-apply": 20,
         "ianflanagan1/phpstan-no-building-objects-by-unserializing-database-fetches-or-reflection": 20,
+        "ianflanagan1/phpstan-no-calls-relying-on-unsafe-php-defaults": 20,
         "ianflanagan1/phpstan-no-clock-reads": 20,
         "ianflanagan1/phpstan-no-closure-captures-by-reference": 20,
         "ianflanagan1/phpstan-no-comparing-objects-by-identity-or-conversion": 20,
