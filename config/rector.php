@@ -3,8 +3,8 @@
 declare(strict_types=1);
 
 use IanFlanagan\RectorRules\AddOverrideAttributes\AddOverrideAttributesRector;
+use IanFlanagan\RectorRules\MakeArgumentsAllNamedOrAllPositionalInParameterOrder\MakeArgumentsAllNamedOrAllPositionalInParameterOrderRector;
 use IanFlanagan\RectorRules\MakeClassesFinal\MakeClassesFinalRector;
-use IanFlanagan\RectorRules\NameAllArguments\NameAllArgumentsRector;
 use IanFlanagan\RectorRules\NameForeachValuesAfterPluralVariablesAndProperties\NameForeachValuesAfterPluralVariablesAndPropertiesRector;
 use IanFlanagan\RectorRules\NameResultVariables\NameResultVariablesRector;
 use IanFlanagan\RectorRules\RemoveNoDiscardAttributes\RemoveNoDiscardAttributesRector;
@@ -24,11 +24,12 @@ use Rector\Privatization\Rector\Property\PrivatizeFinalClassPropertyRector;
  * require.php lint holds at the minor release plugin.json pins, so the code takes up each new
  * syntax that release brings.
  *
- * NameAllArgumentsRector names every argument of a call or none, whatever the author wrote (decided
- * 2026-12-29). It names them when the call leaves out a parameter before the last it gives, or has two
- * or more arguments and is multi-line or has a bare literal. The layout comes from PHP-CS-Fixer, so the
- * fix task runs both twice. phpstan-no-renamed-parameters-on-overriding-methods, which config/phpstan.neon
- * includes, reports each override that would break a named call. Never enable this rule without that one.
+ * MakeArgumentsAllNamedOrAllPositionalInParameterOrderRector names every argument of a call or none,
+ * whatever the author wrote (decided 2026-12-29). It names them when the call leaves out a parameter
+ * before the last it gives, or has two or more arguments and is multi-line or has a bare literal. The
+ * layout comes from PHP-CS-Fixer, so the fix task runs both twice.
+ * phpstan-no-renamed-parameters-on-overriding-methods, which config/phpstan.neon includes, reports
+ * each override that would break a named call. Never enable this rule without that one.
  *
  * Callables are rewritten so PHPStan can follow each call (decided 2026-12-27):
  * - ArrayToFirstClassCallableRector turns [$this, 'method'] and [Foo::class, 'method'] into
@@ -71,8 +72,8 @@ use Rector\Privatization\Rector\Property\PrivatizeFinalClassPropertyRector;
  *
  * ReplaceScalarConversionFunctionsWithCastsRector turns intval($x), floatval($x), doubleval($x), strval($x) and
  * boolval($x) into casts (decided 2026-12-27). It replaces PHP-CS-Fixer's modernize_types_casting, which writes
- * code that doesn't parse for an argument name-all-arguments has named: strval(value: 5) became
- * (string) (value: 5), so PHP-CS-Fixer failed on the file.
+ * code that doesn't parse for an argument make-arguments-all-named-or-all-positional-in-parameter-order
+ * has named: strval(value: 5) became (string) (value: 5), so PHP-CS-Fixer failed on the file.
  *
  * AddOverrideAttributesRector adds #[\Override] to each method that overrides or implements another
  * and lacks it (decided 2026-12-27): the methods checkMissingOverrideMethodAttribute, in
@@ -122,7 +123,7 @@ return RectorConfig::configure()
     ))
     ->withPhpSets()
     ->withRules([
-        NameAllArgumentsRector::class,
+        MakeArgumentsAllNamedOrAllPositionalInParameterOrderRector::class,
         NameForeachValuesAfterPluralVariablesAndPropertiesRector::class,
         NameResultVariablesRector::class,
         ReplaceScalarConversionFunctionsWithCastsRector::class,

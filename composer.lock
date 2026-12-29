@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "53f671cedd052532b282cd30eee387f3",
+    "content-hash": "b1d0d80e34557da5467fc22cb51ee6ab",
     "packages": [
         {
             "name": "clue/ndjson-react",
@@ -760,7 +760,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/php-cs-fixer-rules/make-calls-single-or-multi-line",
-                "reference": "833eef7a7cb611ef1ea482c5b14de98187844959"
+                "reference": "5da4997a37b4cce0bd76b22cf59c49c42e9e0222"
             },
             "require": {
                 "friendsofphp/php-cs-fixer": "^3.95",
@@ -4318,6 +4318,54 @@
             }
         },
         {
+            "name": "ianflanagan1/rector-make-arguments-all-named-or-all-positional-in-parameter-order",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "/Users/ian/projects/php/rector-rules/make-arguments-all-named-or-all-positional-in-parameter-order",
+                "reference": "8e7c4b039b86f0e8d3900c6b37e20641b1752a62"
+            },
+            "require": {
+                "php": "^8.3",
+                "rector/rector": "^2.8"
+            },
+            "require-dev": {
+                "friendsofphp/php-cs-fixer": "^3.95",
+                "infection/infection": "^0.35",
+                "phpstan/phpstan": "^2.1",
+                "phpunit/phpunit": "^12.5"
+            },
+            "type": "rector-extension",
+            "autoload": {
+                "psr-4": {
+                    "IanFlanagan\\RectorRules\\MakeArgumentsAllNamedOrAllPositionalInParameterOrder\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "IanFlanagan\\RectorRules\\MakeArgumentsAllNamedOrAllPositionalInParameterOrder\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Ian Flanagan"
+                }
+            ],
+            "description": "A Rector rule that names every argument of a call that has a bare literal, is multi-line or leaves out a parameter, and none of any other call, and puts them in parameter order.",
+            "keywords": [
+                "rector",
+                "rector-extension",
+                "rector-rule",
+                "refactoring"
+            ],
+            "transport-options": {
+                "relative": false
+            }
+        },
+        {
             "name": "ianflanagan1/rector-make-classes-final",
             "version": "dev-main",
             "dist": {
@@ -4355,54 +4403,6 @@
                 }
             ],
             "description": "A Rector rule that makes every named class final unless it is abstract.",
-            "keywords": [
-                "rector",
-                "rector-extension",
-                "rector-rule",
-                "refactoring"
-            ],
-            "transport-options": {
-                "relative": false
-            }
-        },
-        {
-            "name": "ianflanagan1/rector-name-all-arguments",
-            "version": "dev-main",
-            "dist": {
-                "type": "path",
-                "url": "/Users/ian/projects/php/rector-rules/name-all-arguments",
-                "reference": "bdb6511cd170bf07b175a26b2e09403d96081292"
-            },
-            "require": {
-                "php": "^8.3",
-                "rector/rector": "^2.8"
-            },
-            "require-dev": {
-                "friendsofphp/php-cs-fixer": "^3.95",
-                "infection/infection": "^0.35",
-                "phpstan/phpstan": "^2.1",
-                "phpunit/phpunit": "^12.5"
-            },
-            "type": "rector-extension",
-            "autoload": {
-                "psr-4": {
-                    "IanFlanagan\\RectorRules\\NameAllArguments\\": "src/"
-                }
-            },
-            "autoload-dev": {
-                "psr-4": {
-                    "IanFlanagan\\RectorRules\\NameAllArguments\\Tests\\": "tests/"
-                }
-            },
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Ian Flanagan"
-                }
-            ],
-            "description": "A Rector rule that names every argument of a call that has a bare literal, is multi-line or leaves out a parameter, and none of any other call.",
             "keywords": [
                 "rector",
                 "rector-extension",
@@ -9891,8 +9891,8 @@
         "ianflanagan1/phpstan-no-sleeping": 20,
         "ianflanagan1/phpstan-no-writable-properties": 20,
         "ianflanagan1/rector-add-override-attributes": 20,
+        "ianflanagan1/rector-make-arguments-all-named-or-all-positional-in-parameter-order": 20,
         "ianflanagan1/rector-make-classes-final": 20,
-        "ianflanagan1/rector-name-all-arguments": 20,
         "ianflanagan1/rector-name-foreach-values-after-plural-variables-and-properties": 20,
         "ianflanagan1/rector-name-result-variables": 20,
         "ianflanagan1/rector-remove-no-discard-attributes": 20,

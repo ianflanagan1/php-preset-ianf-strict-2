@@ -17,10 +17,10 @@ use PhpCsFixer\Runner\Parallel\ParallelConfigFactory;
  * each, from the arguments and a width of 120 columns, so the author's own line breaks between them
  * don't count (decided 2026-12-28). It writes the trailing comma itself, so trailing_comma_in_multiline
  * isn't needed for calls. It leaves the names of arguments out of the width, except beside a bare
- * literal, so NameAllArgumentsRector, in rector.php, can add and remove them by the layout without
- * changing it (decided 2026-12-29). The cost is that a line can run past column 120 by the length of its
- * names. The line breaks in arrays, method chains, ternaries and match stay the
- * author's.
+ * literal, so MakeArgumentsAllNamedOrAllPositionalInParameterOrderRector, in rector.php, can add and
+ * remove them by the layout without changing it (decided 2026-12-29). The cost is that a line can run
+ * past column 120 by the length of its names. The line breaks in arrays, method chains, ternaries and
+ * match stay the author's.
  *
  * The cache's path is relative, so it is in the cache/ of the project the task runs in. Its name holds a
  * hash of our own fixers' code, so changing one starts a new cache, as in rector.php: PHP-CS-Fixer
