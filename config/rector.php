@@ -97,10 +97,29 @@ use Rector\Privatization\Rector\Property\PrivatizeFinalClassPropertyRector;
  * hasn't run with before. So a project that moved to this file kept the results of its old config,
  * and Rector reported nothing to do where it had 77 files to change.
  *
+ * The cache's name holds a hash of our own rules' code, so changing a rule starts a new cache (decided
+ * 2026-12-29). Rector compares only the rules' names, so it skipped every file it had found clean under a
+ * rule's old code. Each of our packages keeps its code directly in src/, where the hash looks. The cost
+ * is an old cache left in cache/ for each change, which can be deleted at any time.
+ *
  * Each further set or rule is a decision of its own: it rewrites code in every project at once.
  */
+$ruleFiles = [
+    ...glob('vendor/ianflanagan1/rector-*/src/*.php') ?: [],
+    // Some of the Rector rules use the code of a PHPStan rule, which can use a facts package's
+    ...glob('vendor/ianflanagan1/phpstan-*/src/*.php') ?: [],
+    ...glob('vendor/ianflanagan1/php-facts-*/src/*.php') ?: [],
+];
+$ruleHashes = array_map(
+    callback: static fn (string $file): string|false => hash_file('xxh128', $file),
+    array: $ruleFiles,
+);
+
 return RectorConfig::configure()
-    ->withCache('cache/rector')
+    ->withCache('cache/rector-' . hash(
+        algo: 'xxh128',
+        data: implode(separator: '', array: $ruleHashes),
+    ))
     ->withPhpSets()
     ->withRules([
         NameAllArgumentsRector::class,

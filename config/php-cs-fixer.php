@@ -22,14 +22,25 @@ use PhpCsFixer\Runner\Parallel\ParallelConfigFactory;
  * names. The line breaks in arrays, method chains, ternaries and match stay the
  * author's.
  *
- * The cache's path is relative, so it is in the cache/ of the project the task runs in.
+ * The cache's path is relative, so it is in the cache/ of the project the task runs in. Its name holds a
+ * hash of our own fixers' code, so changing one starts a new cache, as in rector.php: PHP-CS-Fixer
+ * compares only the rules' names and settings (decided 2026-12-29).
  *
  * Each further set or rule is a decision of its own: it rewrites code in every project at once.
  */
+$ruleFiles = glob('vendor/ianflanagan1/php-cs-fixer-*/src/*.php') ?: [];
+$ruleHashes = array_map(
+    callback: static fn (string $file): string|false => hash_file('xxh128', $file),
+    array: $ruleFiles,
+);
+
 return new Config()
     ->registerCustomFixers([new MakeCallsSingleOrMultiLineFixer()])
     ->setParallelConfig(ParallelConfigFactory::detect())
-    ->setCacheFile('cache/php-cs-fixer.json')
+    ->setCacheFile('cache/php-cs-fixer-' . hash(
+        algo: 'xxh128',
+        data: implode(separator: '', array: $ruleHashes),
+    ) . '.json')
     ->setRiskyAllowed(true)
     ->setRules([
         '@PSR12' => true,
