@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "17b92e8e663c04ac4f1f9a53bbf1e297",
+    "content-hash": "def58559de0a0e0b184a78b0cd45faa3",
     "packages": [
         {
             "name": "clue/ndjson-react",
@@ -1458,7 +1458,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-calls-relying-on-unsafe-or-unclear-standard-library-defaults",
-                "reference": "7ec59ba6a567f8b3e0a9a5a93718131d03c192bf"
+                "reference": "d95a9427e2c75b3a8f6fc71c7ba4d9cd42811ed4"
             },
             "require": {
                 "php": "^8.3",
@@ -4400,7 +4400,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/verified-built-in-result-types",
-                "reference": "a40bb662668f705bcf92656996ca5ec9422ca1f2"
+                "reference": "2484f91e6751eb4ac9fa69b29e165effe4e2f35d"
             },
             "require": {
                 "php": "^8.5",
@@ -4507,7 +4507,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/rector-rules/make-arguments-all-named-or-all-positional-in-parameter-order",
-                "reference": "19a851690a559f1111fd932d3419cda99dafda96"
+                "reference": "9dfb4b048453a4d2f0ea370554823c97e0661527"
             },
             "require": {
                 "php": "^8.3",
@@ -10088,7 +10088,8 @@
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {
-        "php": "^8.5"
+        "php": "^8.5",
+        "php-64bit": "^8.5"
     },
     "platform-dev": {},
     "plugin-api-version": "2.11.0"

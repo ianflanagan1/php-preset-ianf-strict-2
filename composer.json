@@ -10,6 +10,7 @@
     ],
     "require": {
         "php": "^8.5",
+        "php-64bit": "^8.5",
         "friendsofphp/php-cs-fixer": "3.95.33",
         "ianflanagan1/php-cs-fixer-put-call-arguments-all-on-one-line-or-each-on-its-own": "dev-main",
         "ianflanagan1/phpstan-no-access-to-environment-settings-machine-or-process-information": "^0.1",
