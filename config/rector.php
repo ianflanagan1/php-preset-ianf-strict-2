@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 use IanFlanagan\RectorRules\AddOverrideAttributes\AddOverrideAttributesRector;
 use IanFlanagan\RectorRules\MakeArgumentsAllNamedOrAllPositionalInParameterOrder\MakeArgumentsAllNamedOrAllPositionalInParameterOrderRector;
-use IanFlanagan\RectorRules\MakeClassesFinal\MakeClassesFinalRector;
+use IanFlanagan\RectorRules\MakeNonAbstractClassesFinal\MakeNonAbstractClassesFinalRector;
 use IanFlanagan\RectorRules\NameForeachValuesAfterPluralVariablesAndProperties\NameForeachValuesAfterPluralVariablesAndPropertiesRector;
-use IanFlanagan\RectorRules\NameResultVariables\NameResultVariablesRector;
+use IanFlanagan\RectorRules\NameVariablesHoldingSuccessOrFailureAsResults\NameVariablesHoldingSuccessOrFailureAsResultsRector;
 use IanFlanagan\RectorRules\RemoveNoDiscardAttributes\RemoveNoDiscardAttributesRector;
 use IanFlanagan\RectorRules\ReplaceScalarConversionFunctionsWithCasts\ReplaceScalarConversionFunctionsWithCastsRector;
 use Rector\CodingStyle\Rector\FuncCall\CallUserFuncToMethodCallRector;
@@ -60,14 +60,16 @@ use Rector\Privatization\Rector\Property\PrivatizeFinalClassPropertyRector;
  * They are listed one by one because Rector's privatization set also brings
  * PrivatizeLocalGetterToPropertyRector, which replaces a call to a getter with the property.
  *
- * NameForeachValuesAfterPluralVariablesAndPropertiesRector names a foreach value for the
- * singular of the plural variable or property it loops over (decided 2026-12-27). It leaves a loop
- * alone where renaming might change what the code does, and phpstan-no-misnamed-foreach-values-over-plural-variables-and-properties,
- * which config/phpstan.neon includes, reports each it leaves. Never enable one without the other.
+ * NameForeachValuesAfterPluralVariablesAndPropertiesRector names a foreach value for the singular of the
+ * plural variable or property it loops over (decided 2026-12-27). It leaves a loop alone where renaming
+ * might change what the code does, and
+ * phpstan-no-misnamed-foreach-values-over-plural-variables-and-properties, which config/phpstan.neon
+ * includes, reports each it leaves. Never enable one without the other.
  *
- * NameResultVariablesRector names a variable that holds a Success or a Failure $result, or for the call
- * that gives it where a function has several (decided 2026-12-29). It leaves a variable alone where
- * renaming might change what the code does, and phpstan-no-misnamed-result-variables, which
+ * NameVariablesHoldingSuccessOrFailureAsResultsRector names a variable that holds a Success or a Failure
+ * $result, or for the call that gives it where a function has several (decided 2026-12-29). It leaves a
+ * variable alone where renaming might change what the code does, and
+ * phpstan-no-success-or-failure-variables-not-named-as-results-or-others-that-are, which
  * config/phpstan.neon includes, reports each it leaves. Never enable one without the other.
  *
  * ReplaceScalarConversionFunctionsWithCastsRector turns intval($x), floatval($x), doubleval($x), strval($x) and
@@ -87,7 +89,7 @@ use Rector\Privatization\Rector\Property\PrivatizeFinalClassPropertyRector;
  * this rule without that one. The cost is PHP's own warning when the code runs, for a caller that
  * isn't on this preset.
  *
- * MakeClassesFinalRector makes every named class final unless it is abstract (decided 2026-12-28).
+ * MakeNonAbstractClassesFinalRector makes every named class final unless it is abstract (decided 2026-12-28).
  * phpstan-no-extends-except-php-exceptions-and-listed-parents already stops a class extending one
  * of the project's own; final says so in the class itself, and lets the three rules above make its
  * protected members private.
@@ -125,10 +127,10 @@ return RectorConfig::configure()
     ->withRules([
         MakeArgumentsAllNamedOrAllPositionalInParameterOrderRector::class,
         NameForeachValuesAfterPluralVariablesAndPropertiesRector::class,
-        NameResultVariablesRector::class,
+        NameVariablesHoldingSuccessOrFailureAsResultsRector::class,
         ReplaceScalarConversionFunctionsWithCastsRector::class,
         AddOverrideAttributesRector::class,
-        MakeClassesFinalRector::class,
+        MakeNonAbstractClassesFinalRector::class,
         RemoveNoDiscardAttributesRector::class,
         CallUserFuncToMethodCallRector::class,
         PrivatizeFinalClassConstantRector::class,

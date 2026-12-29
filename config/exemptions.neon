@@ -103,7 +103,7 @@ parameters:
             'IanFlanagan\PhpProcesses\ProcessRunner::finish()':
                 reason: "waits for the program, and ends one that runs past its timeout"
                 hash: 'eacecbcfc1ac7effe778f8c3bb3812f18558aa7e2b702e0f9ea3de3425daa05a'
-    noConfigurationReads:
+    noAccessToEnvironmentSettingsMachineOrProcessInformation:
         approvedCode:
             'IanFlanagan\PhpEnvironment\Environment::variable()':
                 reason: "the one place that reads the environment, which a project's entrypoint calls"
@@ -116,7 +116,7 @@ parameters:
             'IanFlanagan\PhpRandomness\SystemRandomness::bytes()':
                 reason: "the one place that takes random bytes, behind php-randomness's Randomness port"
                 hash: 'f194bcb0555caa15b4d8fe6059b068e63f5a23a10b6544aab1194cb46c3f2982'
-    noConsoleOrLogWrites:
+    noConsoleOutputBufferOrLogAccess:
         approvedCode:
             'IanFlanagan\PhpHttpServer\WebExchange::send()':
                 reason: "the one place that sends a response's body, which PHP takes only as output"
@@ -126,7 +126,7 @@ parameters:
             'IanFlanagan\PhpHttpServer\WebExchange::send()':
                 reason: "the one place that sends a response's status and headers, which public/index.php calls"
                 hash: '85a2873410c498e6f0da711d2948ff9eecbb552c05f133aef40e12780cd57b4d'
-    noComparingObjectsByIdentity:
+    noComparingObjectsByIdentityOrConversion:
         approvedCode:
             'IanFlanagan\PhpFactsProvenPurity\Adapters\Driving\PhpStan\SyntaxMarks::markWrittenAgain()':
                 reason: "it asks whether a list holds this very syntax node, and another node can hold the same code"

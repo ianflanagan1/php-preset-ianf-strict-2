@@ -15,5 +15,5 @@
 # array_walk_recursive() and iterator_apply() are banned in every project, in phpstan.neon.
 includes:
     - phpstan.neon
-    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-array-functions/rules.neon
+    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-php-functions-that-compute-from-arrays/rules.neon
     - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-loops-that-php-value-collections-replaces/rules.neon

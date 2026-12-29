@@ -30,13 +30,13 @@ parameters:
     noProcessControl:
         excludePaths:
             - config/*
-    noConfigurationReads:
+    noAccessToEnvironmentSettingsMachineOrProcessInformation:
         excludePaths:
             - config/*
     noRandomness:
         excludePaths:
             - config/*
-    noConsoleOrLogWrites:
+    noConsoleOutputBufferOrLogAccess:
         excludePaths:
             - config/*
     noWebRequestAccess:

@@ -15,10 +15,10 @@ includes:
     # loops over. NameForeachValuesAfterPluralVariablesAndPropertiesRector, in rector.php, renames each one
     # it safely can first, so what is left needs a person's judgement.
     - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-misnamed-foreach-values-over-plural-variables-and-properties/rules.neon
-    # Reports each variable that holds a Success or a Failure and isn't named a result, and each
-    # named one that holds anything else. NameResultVariablesRector, in rector.php, renames each of
-    # the first it safely can first, so what is left needs a person's judgement.
-    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-misnamed-result-variables/rules.neon
+    # Reports each variable that holds a Success or a Failure and isn't named a result, and each named
+    # one that holds anything else. NameVariablesHoldingSuccessOrFailureAsResultsRector, in rector.php,
+    # renames each of the first it safely can first, so what is left needs a person's judgement.
+    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-success-or-failure-variables-not-named-as-results-or-others-that-are/rules.neon
     # No match on an enum, a sealed type or a union of final classes has a default arm, and no
     # switch is on one, so PHPStan reports each place that must handle a variant once it is added.
     - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-match-defaults-or-switches-on-closed-families/rules.neon
@@ -60,11 +60,11 @@ includes:
     - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-only-promoted-parameters-in-constructors/rules.neon
     # A class marked as a value is built only through its factory methods, and what it holds can't
     # change, be null or escape equality.
-    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-malformed-value-classes/rules.neon
+    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-value-classes-that-can-be-built-unchecked-or-changed/rules.neon
     # No function reassigns a parameter, takes one by reference or changes an object it is passed.
-    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-parameter-changes/rules.neon
+    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-reassigning-modifying-or-passing-parameters-by-reference/rules.neon
     # No function says it failed by returning false.
-    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-false-in-union-types/rules.neon
+    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-false-in-union-return-types/rules.neon
     # No (array) cast of an object, which gives out its private properties.
     - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-array-casts-of-objects/rules.neon
     # No if, elseif, else or catch is empty, so none drops a failure it has met.
@@ -83,7 +83,7 @@ includes:
     # No type is a tuple, whose values only their position tells apart.
     - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-tuples/rules.neon
     # No function has a cognitive complexity over the limit below; a project's tests may.
-    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-functions-over-a-complexity-limit/rules.neon
+    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-functions-over-a-cognitive-complexity-limit/rules.neon
     # No code reads the clock but the methods approved in exemptions.neon, and a project's tests.
     - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-clock-reads/rules.neon
     # No code sleeps, a test included, but the methods approved in exemptions.neon.
@@ -91,10 +91,10 @@ includes:
     # No code runs text with eval() or calls by a name through call_user_func().
     - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-eval-or-call-user-func/rules.neon
     # No code reads or calls what a class keeps private, through a bound closure or reflection.
-    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-reaching-past-visibility/rules.neon
+    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-private-member-access-through-bound-closures-or-reflection/rules.neon
     # No call has unserialize(), a database driver or reflection build an object without its factory
     # method, or makes a lazy one, whose first property read runs code its class doesn't declare.
-    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-objects-built-without-their-factory-methods/rules.neon
+    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-building-objects-by-unserializing-database-fetches-or-reflection/rules.neon
     # No test builds a double with PHPUnit, Mockery or Prophecy; a port's fake is written by hand.
     - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-mocking-libraries/rules.neon
     # No code refers to a dependency-injection container; the entrypoint builds everything.
@@ -102,7 +102,7 @@ includes:
     # No code uses global or $GLOBALS; a project's tests may.
     - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-globals-outside-listed-paths/rules.neon
     # No code runs a function for each element only for its effect, as array_walk() does.
-    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-array-walks/rules.neon
+    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-array-walk-or-iterator-apply/rules.neon
     # No property can be written to once its object is built, but those of the classes approved in
     # exemptions.neon and of a project's tests.
     - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-writable-properties/rules.neon
@@ -110,7 +110,7 @@ includes:
     - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-regex-end-anchors-that-allow-a-newline/rules.neon
     # No code compares two objects by identity, or by == which converts what they hold, but the
     # methods approved in exemptions.neon; php-value-equality's Equality::equal() compares values.
-    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-comparing-objects-by-identity/rules.neon
+    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-comparing-objects-by-identity-or-conversion/rules.neon
     # No closure captures a variable by reference, but in the methods approved in exemptions.neon.
     - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-closure-captures-by-reference/rules.neon
     # The eight below each ban an impure operation in all code, whatever its role, but for the methods
@@ -124,11 +124,11 @@ includes:
     # No code starts, changes or ends a process.
     - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-process-control/rules.neon
     # No code reads or changes the environment, PHP's settings or facts about the machine.
-    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-configuration-reads/rules.neon
+    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-access-to-environment-settings-machine-or-process-information/rules.neon
     # No code makes a random value.
     - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-randomness/rules.neon
     # No code writes to the output or a log, or reads the terminal.
-    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-console-or-log-writes/rules.neon
+    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-console-output-buffer-or-log-access/rules.neon
     # No code receives a web request or sends its response, public/index.php included.
     - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-web-request-access/rules.neon
     - exemptions.neon
@@ -170,7 +170,7 @@ parameters:
             - PHPStan\Testing\RuleTestCase
     # The interface that marks a class as a value, from php-result-type. In a project that doesn't
     # require the package no class has it, so the rules report nothing.
-    noMalformedValueClasses:
+    noValueClassesThatCanBeBuiltUncheckedOrChanged:
         marker: IanFlanagan\PhpResultType\Value
     # Every package of ours is held to the rule as the project's own code is. A value that is or
     # holds a result is never dropped, whoever returns it.
@@ -181,7 +181,7 @@ parameters:
             - IanFlanagan\PhpResultType\Success
             - IanFlanagan\PhpResultType\Failure
     # The highest cognitive complexity a function may have, the same as in go-preset-ianf-strict-2.
-    noFunctionsOverAComplexityLimit:
+    noFunctionsOverACognitiveComplexityLimit:
         limit: 10
         excludePaths:
             - tests/*
@@ -216,13 +216,13 @@ parameters:
         exitPaths:
             - bin/*
             - public/*
-    noConfigurationReads:
+    noAccessToEnvironmentSettingsMachineOrProcessInformation:
         excludePaths:
             - tests/*
     noRandomness:
         excludePaths:
             - tests/*
-    noConsoleOrLogWrites:
+    noConsoleOutputBufferOrLogAccess:
         excludePaths:
             - tests/*
     noWebRequestAccess:
