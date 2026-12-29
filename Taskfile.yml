@@ -140,21 +140,31 @@ tasks:
         '
 
   projects:update:
-    desc: Update the preset in the composer.lock and vendor/ of every project on it, after a change to its require; skips a project with uncommitted changes, commits nothing, and fails if any is skipped or fails
+    desc: 'Update the preset in every project on it, after a change to its require: each in a slot of its own, landed on the branch its checkout is on once its checks pass. Fails if any does, and leaves that one in its slot. MESSAGE=<message> sets the commit message'
     silent: true
     cmds:
-      # The preset's dependencies move only where its require makes them.
+      # The preset's dependencies move only where its require makes them. A land moves the checkout's
+      # composer.lock but not its vendor/, which other projects and its own checks use.
       - |
         {{.EACH_PROJECT}}
+        export message={{shellQuote (.MESSAGE | default "Update the preset")}}
         each_project '
-          if ! changes=$(git status --porcelain 2>&1) || [ -n "$changes" ]; then
-            echo "⚠️ $name: skipped, since it has uncommitted changes"
+          fail() {
+            echo "❌ $name: $1: $log"
             exit 1
+          }
+          checkout=$PWD
+          slot=$(devbox run -- task agent:acquire HOLDER_PID=$$ 2>"$log" | tail -n 1)
+          [ -d "$slot" ] && cd "$slot" || fail "no slot acquired"
+          devbox run -- composer update ianflanagan1/php-preset-ianf-strict-2 --with-all-dependencies --minimal-changes --no-interaction --no-progress >>"$log" 2>&1 || fail "not updated, left in $slot"
+          if [ -z "$(git status --porcelain)" ]; then
+            devbox run -- task agent:release >>"$log" 2>&1
+            echo "➖ $name: nothing to update"
+            exit 0
           fi
-          if devbox run -- composer update ianflanagan1/php-preset-ianf-strict-2 --with-all-dependencies --minimal-changes --no-interaction --no-progress >"$log" 2>&1; then
-            if [ -n "$(git status --porcelain)" ]; then echo "✅ $name: updated, not committed"; else echo "➖ $name: nothing to update"; fi
-          else
-            echo "❌ $name: $log"
-            exit 1
-          fi
+          git add -A && git commit -m "$message" >>"$log" 2>&1 || fail "not committed, left in $slot"
+          devbox run -- task agent:land >>"$log" 2>&1 || fail "not landed, left in $slot"
+          devbox run -- task agent:release >>"$log" 2>&1
+          cd "$checkout" && devbox run -- composer install --no-interaction --no-progress >>"$log" 2>&1 || fail "landed, but composer install failed in $checkout"
+          echo "✅ $name: updated and landed"
         '

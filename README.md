@@ -342,8 +342,10 @@ version. `devbox run -- task --list` lists the rest.
 After a change that projects see, `devbox run -- task projects:check` runs
 `check` in every project under `~/projects/php/` whose `composer.json` requires
 the preset. When the change is to what the preset requires, run
-`devbox run -- task projects:update` first, which updates each project's
-`composer.lock` and `vendor/` and leaves the commits to you.
+`devbox run -- task projects:update` first. It updates each project in a slot of
+its agent worktree pool, and lands the commit once the project's checks pass. A
+project that fails is left in its slot, which the output names, with its
+checkout as it was.
 
 To run parallel Claude Code sessions, each in its own worktree, start each with
 `task agent:start` from the repository root. That needs the agent-worktrees
