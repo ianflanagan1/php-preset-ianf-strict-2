@@ -25,9 +25,10 @@ includes:
     # No parameter has a default value, unless PHP refuses the method without one because the
     # method it overrides or implements has it.
     - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-parameter-defaults-except-inherited/rules.neon
-    # No call of a PHP function leaves out an argument whose default hides a failure, loses a value or
-    # compares loosely, such as json_decode()'s flags. A call may pass the default's own value.
-    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-calls-relying-on-unsafe-php-defaults/rules.neon
+    # No call of a standard-library function leaves out an argument whose default is unsafe, such as
+    # json_decode()'s flags, which hides a failure, or unclear, such as its associative, which decides
+    # the form of the result. A call may pass the default's own value.
+    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-calls-relying-on-unsafe-or-unclear-standard-library-defaults/rules.neon
     # No method names a parameter differently from the method it overrides or implements, since a call
     # through that type that names it would fail.
     # MakeArgumentsAllNamedOrAllPositionalInParameterOrderRector, in rector.php, names the arguments

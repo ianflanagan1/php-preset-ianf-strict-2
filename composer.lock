@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "3dcf9c3a2161a1fee92bba68adb6dbe4",
+    "content-hash": "9e8bf2b53a9cf76465c10abf6e52b1b3",
     "packages": [
         {
             "name": "clue/ndjson-react",
@@ -1453,12 +1453,12 @@
             }
         },
         {
-            "name": "ianflanagan1/phpstan-no-calls-relying-on-unsafe-php-defaults",
+            "name": "ianflanagan1/phpstan-no-calls-relying-on-unsafe-or-unclear-standard-library-defaults",
             "version": "dev-main",
             "dist": {
                 "type": "path",
-                "url": "/Users/ian/projects/php/phpstan-rules/no-calls-relying-on-unsafe-php-defaults",
-                "reference": "f39c8e8e7206e8da2ca11bde2826ec8737467041"
+                "url": "/Users/ian/projects/php/phpstan-rules/no-calls-relying-on-unsafe-or-unclear-standard-library-defaults",
+                "reference": "7ec59ba6a567f8b3e0a9a5a93718131d03c192bf"
             },
             "require": {
                 "php": "^8.3",
@@ -1483,12 +1483,12 @@
             },
             "autoload": {
                 "psr-4": {
-                    "IanFlanagan\\PhpstanRules\\NoCallsRelyingOnUnsafePhpDefaults\\": "src/"
+                    "IanFlanagan\\PhpstanRules\\NoCallsRelyingOnUnsafeOrUnclearStandardLibraryDefaults\\": "src/"
                 }
             },
             "autoload-dev": {
                 "psr-4": {
-                    "IanFlanagan\\PhpstanRules\\NoCallsRelyingOnUnsafePhpDefaults\\Tests\\": "tests/"
+                    "IanFlanagan\\PhpstanRules\\NoCallsRelyingOnUnsafeOrUnclearStandardLibraryDefaults\\Tests\\": "tests/"
                 },
                 "classmap": [
                     "tests/data/"
@@ -1502,7 +1502,7 @@
                     "name": "Ian Flanagan"
                 }
             ],
-            "description": "PHPStan rule reporting a call that leaves a PHP function to an unsafe default",
+            "description": "PHPStan rule reporting a call that leaves a standard-library function to an unsafe or unclear default",
             "keywords": [
                 "default arguments",
                 "phpstan",
@@ -9997,7 +9997,7 @@
         "ianflanagan1/php-cs-fixer-put-call-arguments-all-on-one-line-or-each-on-its-own": 20,
         "ianflanagan1/phpstan-no-array-walk-or-iterator-apply": 20,
         "ianflanagan1/phpstan-no-building-objects-by-unserializing-database-fetches-or-reflection": 20,
-        "ianflanagan1/phpstan-no-calls-relying-on-unsafe-php-defaults": 20,
+        "ianflanagan1/phpstan-no-calls-relying-on-unsafe-or-unclear-standard-library-defaults": 20,
         "ianflanagan1/phpstan-no-clock-reads": 20,
         "ianflanagan1/phpstan-no-closure-captures-by-reference": 20,
         "ianflanagan1/phpstan-no-comparing-objects-by-identity-or-conversion": 20,

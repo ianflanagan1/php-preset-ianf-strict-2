@@ -31,17 +31,24 @@ use PhpCsFixer\Runner\Parallel\ParallelConfigFactory;
  */
 $ruleFiles = glob('vendor/ianflanagan1/php-cs-fixer-*/src/*.php') ?: [];
 $ruleHashes = array_map(
-    callback: static fn (string $file): string|false => hash_file('xxh128', $file),
+    callback: static fn (string $file): string|false => hash_file(
+        algo: 'xxh128',
+        filename: $file,
+        binary: false,
+    ),
     array: $ruleFiles,
 );
 
 return new Config()
     ->registerCustomFixers([new PutCallArgumentsAllOnOneLineOrEachOnItsOwnFixer()])
     ->setParallelConfig(ParallelConfigFactory::detect())
-    ->setCacheFile('cache/php-cs-fixer-' . hash(
-        algo: 'xxh128',
-        data: implode(separator: '', array: $ruleHashes),
-    ) . '.json')
+    ->setCacheFile(
+        'cache/php-cs-fixer-' . hash(
+            algo: 'xxh128',
+            data: implode(separator: '', array: $ruleHashes),
+            binary: false,
+        ) . '.json',
+    )
     ->setRiskyAllowed(true)
     ->setRules([
         '@PSR12' => true,

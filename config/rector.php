@@ -114,7 +114,11 @@ $ruleFiles = [
     ...glob('vendor/ianflanagan1/php-facts-*/src/*.php') ?: [],
 ];
 $ruleHashes = array_map(
-    callback: static fn (string $file): string|false => hash_file('xxh128', $file),
+    callback: static fn (string $file): string|false => hash_file(
+        algo: 'xxh128',
+        filename: $file,
+        binary: false,
+    ),
     array: $ruleFiles,
 );
 
@@ -122,6 +126,7 @@ return RectorConfig::configure()
     ->withCache('cache/rector-' . hash(
         algo: 'xxh128',
         data: implode(separator: '', array: $ruleHashes),
+        binary: false,
     ))
     ->withPhpSets()
     ->withRules([
