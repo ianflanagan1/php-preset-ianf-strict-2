@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "52a672a6bdac1b037a90e152bfbd9787",
+    "content-hash": "53f671cedd052532b282cd30eee387f3",
     "packages": [
         {
             "name": "clue/ndjson-react",
@@ -465,7 +465,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-10-26T08:14:14+00:00"
+            "time": "2026-10-26T08:14:14+00:00",
+            "published-time": "2026-10-26T20:06:59+00:00"
         },
         {
             "name": "ergebnis/agent-detector",
@@ -847,6 +848,60 @@
             "description": "Tells PHPStan rules which kind of interface one is: sealed, a marker or open",
             "keywords": [
                 "interface",
+                "phpstan",
+                "static analysis"
+            ],
+            "transport-options": {
+                "relative": false
+            }
+        },
+        {
+            "name": "ianflanagan1/php-facts-method-kinds",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "/Users/ian/projects/php/facts/method-kinds",
+                "reference": "b6ef4c72c9b067ecd59a81acfaaa3356f5045e48"
+            },
+            "require": {
+                "php": "^8.3",
+                "phpstan/phpstan": "^2.4"
+            },
+            "require-dev": {
+                "friendsofphp/php-cs-fixer": "^3.95",
+                "infection/infection": "^0.35",
+                "phpunit/phpunit": "^12.5"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-main": "0.1.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "IanFlanagan\\PhpFactsMethodKinds\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "IanFlanagan\\PhpFactsMethodKinds\\Tests\\": "tests/"
+                },
+                "classmap": [
+                    "tests/data/"
+                ]
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Ian Flanagan"
+                }
+            ],
+            "description": "Tells PHPStan and Rector rules whether a method is of a kind, such as a factory method",
+            "keywords": [
+                "factory method",
                 "phpstan",
                 "static analysis"
             ],
@@ -2720,9 +2775,10 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-malformed-value-classes",
-                "reference": "9b297f763829e1c3937ea6f554698cd0a1d36572"
+                "reference": "6576d3c1fac4185c04550ca6358a256204d7ca84"
             },
             "require": {
+                "ianflanagan1/php-facts-method-kinds": "^0.1",
                 "php": "^8.3",
                 "phpstan/phpstan": "^2.4"
             },
@@ -2896,6 +2952,70 @@
                 "phpstan",
                 "phpstan-extension",
                 "phpstan-rule",
+                "static analysis"
+            ],
+            "transport-options": {
+                "relative": false
+            }
+        },
+        {
+            "name": "ianflanagan1/phpstan-no-misnamed-result-variables",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "/Users/ian/projects/php/phpstan-rules/no-misnamed-result-variables",
+                "reference": "eed7537c80b3aa0a839820eb8c802b6209b16a08"
+            },
+            "require": {
+                "ianflanagan1/php-facts-method-kinds": "^0.1",
+                "php": "^8.3",
+                "phpstan/phpstan": "^2.4"
+            },
+            "require-dev": {
+                "friendsofphp/php-cs-fixer": "^3.95",
+                "infection/infection": "^0.35",
+                "nikic/php-parser": "^5.6",
+                "phpunit/phpunit": "^12.5"
+            },
+            "type": "phpstan-extension",
+            "extra": {
+                "branch-alias": {
+                    "dev-main": "0.1.x-dev"
+                },
+                "phpstan": {
+                    "includes": [
+                        "rules.neon"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "IanFlanagan\\PhpstanRules\\NoMisnamedResultVariables\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "IanFlanagan\\PhpstanRules\\NoMisnamedResultVariables\\Tests\\": "tests/"
+                },
+                "classmap": [
+                    "tests/data/"
+                ]
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Ian Flanagan"
+                }
+            ],
+            "description": "PHPStan rule reporting a variable that holds a Success or Failure and isn't named a result, or is named one and holds something else",
+            "keywords": [
+                "naming",
+                "phpstan",
+                "phpstan-extension",
+                "phpstan-rule",
+                "result",
                 "static analysis"
             ],
             "transport-options": {
@@ -3535,7 +3655,7 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/phpstan-rules/no-renamed-parameters-on-overriding-methods",
-                "reference": "97610ab257b4b6026eec5ab66586dec6f7f4565d"
+                "reference": "5c441d932f4ccd0627d436f20995c3e5a78c0a32"
             },
             "require": {
                 "php": "^8.3",
@@ -4299,10 +4419,11 @@
             "dist": {
                 "type": "path",
                 "url": "/Users/ian/projects/php/rector-rules/name-foreach-values-after-plural-variables-and-properties",
-                "reference": "3550b0c61acee97e77a6f21b71b6d54b59e93865"
+                "reference": "490902605212a5badb21f6a6d5031f0ac798b143"
             },
             "require": {
                 "ianflanagan1/phpstan-no-misnamed-foreach-values-over-plural-variables-and-properties": "dev-main",
+                "ianflanagan1/rector-variable-renames": "^0.1",
                 "php": "^8.3",
                 "rector/rector": "^2.8"
             },
@@ -4332,6 +4453,64 @@
                 }
             ],
             "description": "A Rector rule that names each foreach value for the singular of the plural variable or property it loops over.",
+            "keywords": [
+                "rector",
+                "rector-extension",
+                "rector-rule",
+                "refactoring"
+            ],
+            "transport-options": {
+                "relative": false
+            }
+        },
+        {
+            "name": "ianflanagan1/rector-name-result-variables",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "/Users/ian/projects/php/rector-rules/name-result-variables",
+                "reference": "8a346ba1907016111efb6d0fd5428b91981dbedc"
+            },
+            "require": {
+                "ianflanagan1/phpstan-no-misnamed-result-variables": "^0.1",
+                "ianflanagan1/rector-variable-renames": "^0.1",
+                "php": "^8.3",
+                "rector/rector": "^2.8"
+            },
+            "require-dev": {
+                "friendsofphp/php-cs-fixer": "^3.95",
+                "infection/infection": "^0.35",
+                "phpstan/phpstan": "^2.1",
+                "phpunit/phpunit": "^12.5"
+            },
+            "type": "rector-extension",
+            "extra": {
+                "branch-alias": {
+                    "dev-main": "0.1.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "IanFlanagan\\RectorRules\\NameResultVariables\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "IanFlanagan\\RectorRules\\NameResultVariables\\Tests\\": "tests/"
+                },
+                "classmap": [
+                    "tests/Source/"
+                ]
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Ian Flanagan"
+                }
+            ],
+            "description": "A Rector rule that names each variable that holds a Success or a Failure as a result.",
             "keywords": [
                 "rector",
                 "rector-extension",
@@ -4433,6 +4612,59 @@
                 "rector-extension",
                 "rector-rule",
                 "refactoring"
+            ],
+            "transport-options": {
+                "relative": false
+            }
+        },
+        {
+            "name": "ianflanagan1/rector-variable-renames",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "/Users/ian/projects/php/rector-variable-renames",
+                "reference": "6a3fb532880ca74aa15705eb1bb8672746357a06"
+            },
+            "require": {
+                "php": "^8.3",
+                "rector/rector": "^2.8"
+            },
+            "require-dev": {
+                "friendsofphp/php-cs-fixer": "^3.95",
+                "infection/infection": "^0.35",
+                "phpstan/phpstan": "^2.1",
+                "phpunit/phpunit": "^12.5"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-main": "0.1.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "IanFlanagan\\RectorVariableRenames\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "IanFlanagan\\RectorVariableRenames\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Ian Flanagan"
+                }
+            ],
+            "description": "Tells Rector rules where a function uses a variable, and whether renaming it is unsafe",
+            "keywords": [
+                "rector",
+                "refactoring",
+                "rename",
+                "static analysis"
             ],
             "transport-options": {
                 "relative": false
@@ -5333,7 +5565,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-04T09:27:29+00:00"
+            "time": "2026-12-04T09:27:29+00:00",
+            "published-time": "2026-12-04T09:28:08+00:00"
         },
         {
             "name": "phpunit/php-code-coverage",
@@ -6575,7 +6808,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-07T22:25:11+00:00"
+            "time": "2026-12-07T22:25:11+00:00",
+            "published-time": "2026-12-07T22:25:17+00:00"
         },
         {
             "name": "sanmai/di-container",
@@ -9660,6 +9894,7 @@
         "ianflanagan1/rector-make-classes-final": 20,
         "ianflanagan1/rector-name-all-arguments": 20,
         "ianflanagan1/rector-name-foreach-values-after-plural-variables-and-properties": 20,
+        "ianflanagan1/rector-name-result-variables": 20,
         "ianflanagan1/rector-remove-no-discard-attributes": 20,
         "ianflanagan1/rector-replace-scalar-conversion-functions-with-casts": 20
     },

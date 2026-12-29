@@ -6,6 +6,7 @@ use IanFlanagan\RectorRules\AddOverrideAttributes\AddOverrideAttributesRector;
 use IanFlanagan\RectorRules\MakeClassesFinal\MakeClassesFinalRector;
 use IanFlanagan\RectorRules\NameAllArguments\NameAllArgumentsRector;
 use IanFlanagan\RectorRules\NameForeachValuesAfterPluralVariablesAndProperties\NameForeachValuesAfterPluralVariablesAndPropertiesRector;
+use IanFlanagan\RectorRules\NameResultVariables\NameResultVariablesRector;
 use IanFlanagan\RectorRules\RemoveNoDiscardAttributes\RemoveNoDiscardAttributesRector;
 use IanFlanagan\RectorRules\ReplaceScalarConversionFunctionsWithCasts\ReplaceScalarConversionFunctionsWithCastsRector;
 use Rector\CodingStyle\Rector\FuncCall\CallUserFuncToMethodCallRector;
@@ -63,6 +64,11 @@ use Rector\Privatization\Rector\Property\PrivatizeFinalClassPropertyRector;
  * alone where renaming might change what the code does, and phpstan-no-misnamed-foreach-values-over-plural-variables-and-properties,
  * which config/phpstan.neon includes, reports each it leaves. Never enable one without the other.
  *
+ * NameResultVariablesRector names a variable that holds a Success or a Failure $result, or for the call
+ * that gives it where a function has several (decided 2026-12-29). It leaves a variable alone where
+ * renaming might change what the code does, and phpstan-no-misnamed-result-variables, which
+ * config/phpstan.neon includes, reports each it leaves. Never enable one without the other.
+ *
  * ReplaceScalarConversionFunctionsWithCastsRector turns intval($x), floatval($x), doubleval($x), strval($x) and
  * boolval($x) into casts (decided 2026-12-27). It replaces PHP-CS-Fixer's modernize_types_casting, which writes
  * code that doesn't parse for an argument name-all-arguments has named: strval(value: 5) became
@@ -99,6 +105,7 @@ return RectorConfig::configure()
     ->withRules([
         NameAllArgumentsRector::class,
         NameForeachValuesAfterPluralVariablesAndPropertiesRector::class,
+        NameResultVariablesRector::class,
         ReplaceScalarConversionFunctionsWithCastsRector::class,
         AddOverrideAttributesRector::class,
         MakeClassesFinalRector::class,
