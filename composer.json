@@ -53,6 +53,7 @@
         "ianflanagan1/phpstan-no-randomness": "^0.1",
         "ianflanagan1/phpstan-no-reassigning-modifying-or-passing-parameters-by-reference": "^0.1",
         "ianflanagan1/phpstan-no-regex-end-anchors-that-allow-a-newline": "dev-main",
+        "ianflanagan1/phpstan-no-renamed-parameters-on-closures": "dev-main",
         "ianflanagan1/phpstan-no-renamed-parameters-on-overriding-methods": "dev-main",
         "ianflanagan1/phpstan-no-sealed-variants-in-other-namespaces": "^0.1",
         "ianflanagan1/phpstan-no-sleeping": "dev-main",

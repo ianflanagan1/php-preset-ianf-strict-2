@@ -28,8 +28,9 @@ use Rector\Privatization\Rector\Property\PrivatizeFinalClassPropertyRector;
  * whatever the author wrote (decided 2026-12-29). It names them when the call leaves out a parameter
  * before the last it gives, or has two or more arguments and is multi-line or has a bare literal. The
  * layout comes from PHP-CS-Fixer, so the fix task runs both twice.
- * phpstan-no-renamed-parameters-on-overriding-methods, which config/phpstan.neon includes, reports
- * each override that would break a named call. Never enable this rule without that one.
+ * phpstan-no-renamed-parameters-on-overriding-methods and phpstan-no-renamed-parameters-on-closures,
+ * which config/phpstan.neon includes, report each override and each closure that would break a named
+ * call. Never enable this rule without both.
  *
  * Callables are rewritten so PHPStan can follow each call (decided 2026-12-27):
  * - ArrayToFirstClassCallableRector turns [$this, 'method'] and [Foo::class, 'method'] into

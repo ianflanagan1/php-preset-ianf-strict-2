@@ -34,6 +34,10 @@ includes:
     # MakeArgumentsAllNamedOrAllPositionalInParameterOrderRector, in rector.php, names the arguments
     # of every multi-line call, so never leave one out without the other.
     - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-renamed-parameters-on-overriding-methods/rules.neon
+    # No closure names a parameter differently from the closure type it is given to, where that type
+    # names its parameters. The same Rector rule names the arguments of a call through such a type, so
+    # never leave this one out without that one either.
+    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-renamed-parameters-on-closures/rules.neon
     # No code calls assert(), whose condition PHPStan takes as true and a production build can skip.
     - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-assert-calls/rules.neon
     # A class extends nothing but PHP's own exceptions and the parents listed below.
@@ -226,6 +230,11 @@ parameters:
         resultTypes:
             - IanFlanagan\PhpResultType\Success
             - IanFlanagan\PhpResultType\Failure
+    # Rector names calls in every package of ours, so a closure passed to one is held to its types'
+    # names as one passed to the project's own code is.
+    noRenamedParametersOnClosures:
+        ownNamespaces:
+            - IanFlanagan
     # The highest cognitive complexity a function may have, the same as in go-preset-ianf-strict-2.
     noFunctionsOverACognitiveComplexityLimit:
         limit: 10

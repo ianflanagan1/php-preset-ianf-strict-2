@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "9e8bf2b53a9cf76465c10abf6e52b1b3",
+    "content-hash": "17b92e8e663c04ac4f1f9a53bbf1e297",
     "packages": [
         {
             "name": "clue/ndjson-react",
@@ -3578,6 +3578,69 @@
                 "phpstan-extension",
                 "phpstan-rule",
                 "regex",
+                "static analysis"
+            ],
+            "transport-options": {
+                "relative": false
+            }
+        },
+        {
+            "name": "ianflanagan1/phpstan-no-renamed-parameters-on-closures",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "/Users/ian/projects/php/phpstan-rules/no-renamed-parameters-on-closures",
+                "reference": "02355e92105c230c413074206bfc0fd14d68817e"
+            },
+            "require": {
+                "php": "^8.3",
+                "phpstan/phpstan": "^2.4"
+            },
+            "require-dev": {
+                "friendsofphp/php-cs-fixer": "^3.95",
+                "infection/infection": "^0.35",
+                "nikic/php-parser": "^5.6",
+                "phpunit/phpunit": "^12.5"
+            },
+            "type": "phpstan-extension",
+            "extra": {
+                "branch-alias": {
+                    "dev-main": "0.1.x-dev"
+                },
+                "phpstan": {
+                    "includes": [
+                        "rules.neon"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "IanFlanagan\\PhpstanRules\\NoRenamedParametersOnClosures\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "IanFlanagan\\PhpstanRules\\NoRenamedParametersOnClosures\\Tests\\": "tests/"
+                },
+                "classmap": [
+                    "tests/data/"
+                ]
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Ian Flanagan"
+                }
+            ],
+            "description": "PHPStan rule reporting a closure whose parameters are named differently from those of the type it is passed as, since a call that names them then fails",
+            "keywords": [
+                "closure",
+                "named arguments",
+                "phpstan",
+                "phpstan-extension",
+                "phpstan-rule",
                 "static analysis"
             ],
             "transport-options": {
@@ -10009,6 +10072,7 @@
         "ianflanagan1/phpstan-no-php-functions-that-compute-from-arrays": 20,
         "ianflanagan1/phpstan-no-private-member-access-through-bound-closures-or-reflection": 20,
         "ianflanagan1/phpstan-no-regex-end-anchors-that-allow-a-newline": 20,
+        "ianflanagan1/phpstan-no-renamed-parameters-on-closures": 20,
         "ianflanagan1/phpstan-no-renamed-parameters-on-overriding-methods": 20,
         "ianflanagan1/phpstan-no-sleeping": 20,
         "ianflanagan1/phpstan-no-writable-properties": 20,
