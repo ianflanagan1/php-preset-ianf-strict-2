@@ -154,6 +154,37 @@ parameters:
     # those keys as strings, which throws where one is an integer. This reports the array: type it
     # array<int|string, …>, and cast a key to string where it is used as one (decided 2026-12-29).
     reportUnsafeArrayStringKeyCasting: prevent
+    # Reports a property that can be read before it has a value, which throws. A test case's setUp()
+    # runs before each test, so it counts as a constructor.
+    checkUninitializedProperties: true
+    additionalConstructors:
+        - PHPUnit\Framework\TestCase::setUp
+    # A second call of a function that isn't marked pure can give something else, so what a test
+    # of the first call showed isn't taken to hold of it. Put the value in a variable, and test that.
+    rememberPossiblyImpureFunctionValues: false
+    # A variable that a loop or a block sets isn't taken to be set after it.
+    polluteScopeWithLoopInitialAssignments: false
+    polluteScopeWithAlwaysIterableForeach: false
+    polluteScopeWithBlock: false
+    # A callable or Closure in PHPDoc says what it takes and gives, as an array says what it holds.
+    checkMissingCallableSignature: true
+    # The rest of PHPStan's checks that are off even at level 10, as of 2.4 (decided 2026-12-29).
+    # Left out: reportAlwaysTrueInLastCondition, which reports the last arm of an exhaustive match.
+    # Left out until the last projects pass them: reportPossiblyNonexistentGeneralArrayOffset,
+    # reportPossiblyNonexistentConstantArrayOffset and checkBenevolentUnionTypes.
+    checkAdvancedIsset: true
+    checkDynamicProperties: true
+    checkExplicitMixedMissingReturn: true
+    checkInternalClassCaseSensitivity: true
+    checkMissingOverrideConstantAttribute: true
+    checkMissingOverridePropertyAttribute: true
+    checkStrictPrintfPlaceholderTypes: true
+    checkTooWideParameterOutInProtectedAndPublicMethods: true
+    checkTooWideReturnTypesInProtectedAndPublicMethods: true
+    checkTooWideThrowTypesInProtectedAndPublicMethods: true
+    reportAnyTypeWideningInVarTag: true
+    reportNonIntStringArrayKey: true
+    reportStaticMethodSignatures: true
     # Checked exceptions. An exception is for a failure no caller could handle, and an expected
     # failure is a value a function returns. PHPStan reports a checked exception that a function
     # throws, or lets escape from a call, without a @throws tag, and an implementation whose @throws
@@ -166,6 +197,7 @@ parameters:
             missingCheckedExceptionInThrows: true
             throwTypeCovariance: true
             tooWideThrowType: true
+            tooWideImplicitThrowType: true
         uncheckedExceptionClasses:
             - Error
             - LogicException
