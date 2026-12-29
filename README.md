@@ -140,8 +140,15 @@ directories, ignored ones too. The paths are worked out on each run, so a new
 top-level directory changes them, and that run reanalyses every file once.
 `analyze` leaves out the preset's own `config/` in its own checkout, where the
 preset's own `Taskfile.yml` analyses it with `phpstan-own-config.neon`:
-`config/phpstan.neon`, and a setting that stops `config/rector.php` crashing
-PHPStan.
+`config/phpstan.neon`, a setting that stops `config/rector.php` crashing
+PHPStan, and an exemption from the nine bans on impure operations (the clock,
+files, databases, the network, processes, configuration, randomness, console or
+log writes and web requests). Those bans keep impure operations behind ports, and a
+file that only configures a third-party tool, and that the tool itself loads, has
+no architectural role: the tool is the program. Every other check applies to it,
+and logic worth testing goes in a package. A project gets no such exemption:
+`lint` refuses tool settings of its own, and its `config/` can be its
+application's.
 
 `lint` refuses `classmap`, `files` and `psr-0` in `autoload` and
 `autoload-dev`, because they load code from a file of any name or place, and

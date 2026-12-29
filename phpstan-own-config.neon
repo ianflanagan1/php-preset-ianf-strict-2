@@ -10,3 +10,35 @@ parameters:
     # because the autoloader puts Rector's own nikic/php-parser before a project's.
     bootstrapFiles:
         - vendor/rector/rector/vendor/autoload.php
+    # A file that only configures a third-party tool, and that the tool itself loads, has no
+    # architectural role: the tool is the program, and there is no core to keep pure, no use case and
+    # nowhere to inject a port. So the bans on impure operations, which keep those behind ports, don't
+    # apply to config/ (decided 2026-12-29). Every other check does, and logic worth testing goes in a
+    # package. This isn't in config/phpstan.neon, because a project's config/ can be its application's.
+    noClockReads:
+        excludePaths:
+            - config/*
+    noFileAccess:
+        excludePaths:
+            - config/*
+    noDatabaseAccess:
+        excludePaths:
+            - config/*
+    noNetworkAccess:
+        excludePaths:
+            - config/*
+    noProcessControl:
+        excludePaths:
+            - config/*
+    noConfigurationReads:
+        excludePaths:
+            - config/*
+    noRandomness:
+        excludePaths:
+            - config/*
+    noConsoleOrLogWrites:
+        excludePaths:
+            - config/*
+    noWebRequestAccess:
+        excludePaths:
+            - config/*
