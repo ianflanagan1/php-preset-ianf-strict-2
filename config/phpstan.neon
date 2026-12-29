@@ -146,6 +146,11 @@ parameters:
     # Reports an override whose PHPDoc @param takes less, or whose @return gives more, than the
     # method it overrides, which PHPStan otherwise reports only when the native types differ.
     reportMaybesInMethodSignatures: true
+    # PHP turns a string key that is a decimal integer, such as "7", into an integer. PHPStan by
+    # default lets an array filled with any strings as keys pass as array<string, …>, and then gives
+    # those keys as strings, which throws where one is an integer. This reports the array: type it
+    # array<int|string, …>, and cast a key to string where it is used as one (decided 2026-12-29).
+    reportUnsafeArrayStringKeyCasting: prevent
     # Checked exceptions. An exception is for a failure no caller could handle, and an expected
     # failure is a value a function returns. PHPStan reports a checked exception that a function
     # throws, or lets escape from a call, without a @throws tag, and an implementation whose @throws
