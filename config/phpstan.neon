@@ -134,6 +134,11 @@ includes:
     - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-console-output-buffer-or-log-access/rules.neon
     # No code receives a web request or sends its response, public/index.php included.
     - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-web-request-access/rules.neon
+    # A call of one of PHP's functions has the type PHP was seen to give, where PHPStan's own table
+    # is wrong or says less: array_sum() of ints can be a float. The types hold for the PHP release
+    # they were verified at, and a call in code read as another is reported until they are verified
+    # again.
+    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-verified-built-in-result-types/extension.neon
     - exemptions.neon
 
 parameters:

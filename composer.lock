@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "c136ac62be2c3d2156eee803740cf982",
+    "content-hash": "3dcf9c3a2161a1fee92bba68adb6dbe4",
     "packages": [
         {
             "name": "clue/ndjson-react",
@@ -4326,6 +4326,65 @@
                 "phpstan-extension",
                 "phpstan-rule",
                 "static analysis"
+            ],
+            "transport-options": {
+                "relative": false
+            }
+        },
+        {
+            "name": "ianflanagan1/phpstan-verified-built-in-result-types",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "/Users/ian/projects/php/phpstan-rules/verified-built-in-result-types",
+                "reference": "a40bb662668f705bcf92656996ca5ec9422ca1f2"
+            },
+            "require": {
+                "php": "^8.5",
+                "phpstan/phpstan": "^2.4"
+            },
+            "require-dev": {
+                "friendsofphp/php-cs-fixer": "^3.95",
+                "infection/infection": "^0.35",
+                "nikic/php-parser": "^5.6",
+                "phpunit/phpunit": "^12.5",
+                "symfony/yaml": "^7.4 || ^8.0"
+            },
+            "type": "phpstan-extension",
+            "extra": {
+                "branch-alias": {
+                    "dev-main": "0.1.x-dev"
+                },
+                "phpstan": {
+                    "includes": [
+                        "extension.neon"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "IanFlanagan\\PhpstanVerifiedBuiltInResultTypes\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "IanFlanagan\\PhpstanVerifiedBuiltInResultTypes\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Ian Flanagan"
+                }
+            ],
+            "description": "A PHPStan extension giving calls of PHP's own functions the result types that were verified against PHP itself",
+            "keywords": [
+                "phpstan",
+                "phpstan-extension",
+                "static analysis",
+                "types"
             ],
             "transport-options": {
                 "relative": false
@@ -9953,6 +10012,7 @@
         "ianflanagan1/phpstan-no-renamed-parameters-on-overriding-methods": 20,
         "ianflanagan1/phpstan-no-sleeping": 20,
         "ianflanagan1/phpstan-no-writable-properties": 20,
+        "ianflanagan1/phpstan-verified-built-in-result-types": 20,
         "ianflanagan1/rector-add-override-attributes": 20,
         "ianflanagan1/rector-make-arguments-all-named-or-all-positional-in-parameter-order": 20,
         "ianflanagan1/rector-make-non-abstract-classes-final": 20,

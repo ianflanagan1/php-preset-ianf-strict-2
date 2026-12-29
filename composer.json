@@ -65,6 +65,7 @@
         "ianflanagan1/phpstan-no-web-request-access": "^0.1",
         "ianflanagan1/phpstan-no-writable-properties": "dev-main",
         "ianflanagan1/phpstan-only-promoted-parameters-in-constructors": "^0.1",
+        "ianflanagan1/phpstan-verified-built-in-result-types": "dev-main",
         "ianflanagan1/rector-add-override-attributes": "dev-main",
         "ianflanagan1/rector-make-arguments-all-named-or-all-positional-in-parameter-order": "dev-main",
         "ianflanagan1/rector-make-non-abstract-classes-final": "dev-main",
