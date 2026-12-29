@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "def58559de0a0e0b184a78b0cd45faa3",
+    "content-hash": "9ed7c94f818a8f968e1fbbefb5ef7d19",
     "packages": [
         {
             "name": "clue/ndjson-react",
@@ -1958,6 +1958,70 @@
             }
         },
         {
+            "name": "ianflanagan1/phpstan-no-declarations-that-depend-on-what-has-run",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "/Users/ian/projects/php/phpstan-rules/no-declarations-that-depend-on-what-has-run",
+                "reference": "e75064a6c3f0ebaec20aada4fb088d61d5d29773"
+            },
+            "require": {
+                "ianflanagan1/phpstan-name-bans": "^0.1@dev",
+                "php": "^8.4",
+                "phpstan/phpstan": "^2.4"
+            },
+            "require-dev": {
+                "friendsofphp/php-cs-fixer": "^3.95",
+                "infection/infection": "^0.35",
+                "nikic/php-parser": "^5.6",
+                "phpunit/phpunit": "^12.5"
+            },
+            "type": "phpstan-extension",
+            "extra": {
+                "branch-alias": {
+                    "dev-main": "0.1.x-dev"
+                },
+                "phpstan": {
+                    "includes": [
+                        "rules.neon"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "IanFlanagan\\PhpstanRules\\NoDeclarationsThatDependOnWhatHasRun\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "IanFlanagan\\PhpstanRules\\NoDeclarationsThatDependOnWhatHasRun\\Tests\\": "tests/"
+                },
+                "classmap": [
+                    "tests/data/calls.php"
+                ]
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Ian Flanagan"
+                }
+            ],
+            "description": "PHPStan rules reporting a function or class whose meaning depends on which code has run",
+            "keywords": [
+                "class_alias",
+                "declarations",
+                "phpstan",
+                "phpstan-extension",
+                "phpstan-rule",
+                "static analysis"
+            ],
+            "transport-options": {
+                "relative": false
+            }
+        },
+        {
             "name": "ianflanagan1/phpstan-no-dependency-cycles-between-classes",
             "version": "dev-main",
             "dist": {
@@ -2200,6 +2264,68 @@
             "description": "PHPStan rule reporting an if, elseif, else or catch that does nothing",
             "keywords": [
                 "branches",
+                "phpstan",
+                "phpstan-extension",
+                "phpstan-rule",
+                "static analysis"
+            ],
+            "transport-options": {
+                "relative": false
+            }
+        },
+        {
+            "name": "ianflanagan1/phpstan-no-error-handlers-that-hold-arrays-or-objects",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "/Users/ian/projects/php/phpstan-rules/no-error-handlers-that-hold-arrays-or-objects",
+                "reference": "5205e2f7f31dc492e1fc4d7a6b3517b8d4e6eeeb"
+            },
+            "require": {
+                "php": "^8.4",
+                "phpstan/phpstan": "^2.4"
+            },
+            "require-dev": {
+                "friendsofphp/php-cs-fixer": "^3.95",
+                "infection/infection": "^0.35",
+                "nikic/php-parser": "^5.6",
+                "phpunit/phpunit": "^12.5"
+            },
+            "type": "phpstan-extension",
+            "extra": {
+                "branch-alias": {
+                    "dev-main": "0.1.x-dev"
+                },
+                "phpstan": {
+                    "includes": [
+                        "rules.neon"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "IanFlanagan\\PhpstanRules\\NoErrorHandlersThatHoldArraysOrObjects\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "IanFlanagan\\PhpstanRules\\NoErrorHandlersThatHoldArraysOrObjects\\Tests\\": "tests/"
+                },
+                "classmap": [
+                    "tests/data/"
+                ]
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Ian Flanagan"
+                }
+            ],
+            "description": "PHPStan rule reporting an error handler that holds an array or an object",
+            "keywords": [
+                "error-handler",
                 "phpstan",
                 "phpstan-extension",
                 "phpstan-rule",
@@ -3522,6 +3648,70 @@
             }
         },
         {
+            "name": "ianflanagan1/phpstan-no-references-in-arrays",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "/Users/ian/projects/php/phpstan-rules/no-references-in-arrays",
+                "reference": "c045ee28bb59cecc060bfce32cd047a911973941"
+            },
+            "require": {
+                "ianflanagan1/phpstan-name-bans": "^0.1@dev",
+                "php": "^8.4",
+                "phpstan/phpstan": "^2.4"
+            },
+            "require-dev": {
+                "friendsofphp/php-cs-fixer": "^3.95",
+                "infection/infection": "^0.35",
+                "nikic/php-parser": "^5.6",
+                "phpunit/phpunit": "^12.5"
+            },
+            "type": "phpstan-extension",
+            "extra": {
+                "branch-alias": {
+                    "dev-main": "0.1.x-dev"
+                },
+                "phpstan": {
+                    "includes": [
+                        "rules.neon"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "IanFlanagan\\PhpstanRules\\NoReferencesInArrays\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "IanFlanagan\\PhpstanRules\\NoReferencesInArrays\\Tests\\": "tests/"
+                },
+                "classmap": [
+                    "tests/data/"
+                ]
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Ian Flanagan"
+                }
+            ],
+            "description": "PHPStan rules reporting code that leaves a reference inside an array",
+            "keywords": [
+                "arrays",
+                "phpstan",
+                "phpstan-extension",
+                "phpstan-rule",
+                "references",
+                "static analysis"
+            ],
+            "transport-options": {
+                "relative": false
+            }
+        },
+        {
             "name": "ianflanagan1/phpstan-no-regex-end-anchors-that-allow-a-newline",
             "version": "dev-main",
             "dist": {
@@ -4385,6 +4575,67 @@
             "description": "PHPStan rule reporting a constructor that does anything but promote its parameters to properties",
             "keywords": [
                 "constructors",
+                "phpstan",
+                "phpstan-extension",
+                "phpstan-rule",
+                "static analysis"
+            ],
+            "transport-options": {
+                "relative": false
+            }
+        },
+        {
+            "name": "ianflanagan1/phpstan-require-64-bit-php",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "/Users/ian/projects/php/phpstan-rules/require-64-bit-php",
+                "reference": "3e69637904e97000f2ce5fc9e68b34ce48b74366"
+            },
+            "require": {
+                "php": "^8.4",
+                "php-64bit": "^8.4",
+                "phpstan/phpstan": "^2.4"
+            },
+            "require-dev": {
+                "friendsofphp/php-cs-fixer": "^3.95",
+                "infection/infection": "^0.35",
+                "nikic/php-parser": "^5.6",
+                "phpunit/phpunit": "^12.5"
+            },
+            "type": "phpstan-extension",
+            "extra": {
+                "branch-alias": {
+                    "dev-main": "0.1.x-dev"
+                },
+                "phpstan": {
+                    "includes": [
+                        "rules.neon"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "IanFlanagan\\PhpstanRules\\Require64BitPhp\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "IanFlanagan\\PhpstanRules\\Require64BitPhp\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Ian Flanagan"
+                }
+            ],
+            "description": "PHPStan rule reporting a composer.json that does not require 64-bit PHP",
+            "keywords": [
+                "64-bit",
+                "composer",
                 "phpstan",
                 "phpstan-extension",
                 "phpstan-rule",
@@ -10064,18 +10315,22 @@
         "ianflanagan1/phpstan-no-clock-reads": 20,
         "ianflanagan1/phpstan-no-closure-captures-by-reference": 20,
         "ianflanagan1/phpstan-no-comparing-objects-by-identity-or-conversion": 20,
+        "ianflanagan1/phpstan-no-declarations-that-depend-on-what-has-run": 20,
         "ianflanagan1/phpstan-no-dependency-injection-containers": 20,
+        "ianflanagan1/phpstan-no-error-handlers-that-hold-arrays-or-objects": 20,
         "ianflanagan1/phpstan-no-eval-or-call-user-func": 20,
         "ianflanagan1/phpstan-no-globals-outside-listed-paths": 20,
         "ianflanagan1/phpstan-no-loops-that-php-value-collections-replaces": 20,
         "ianflanagan1/phpstan-no-mocking-libraries": 20,
         "ianflanagan1/phpstan-no-php-functions-that-compute-from-arrays": 20,
         "ianflanagan1/phpstan-no-private-member-access-through-bound-closures-or-reflection": 20,
+        "ianflanagan1/phpstan-no-references-in-arrays": 20,
         "ianflanagan1/phpstan-no-regex-end-anchors-that-allow-a-newline": 20,
         "ianflanagan1/phpstan-no-renamed-parameters-on-closures": 20,
         "ianflanagan1/phpstan-no-renamed-parameters-on-overriding-methods": 20,
         "ianflanagan1/phpstan-no-sleeping": 20,
         "ianflanagan1/phpstan-no-writable-properties": 20,
+        "ianflanagan1/phpstan-require-64-bit-php": 20,
         "ianflanagan1/phpstan-verified-built-in-result-types": 20,
         "ianflanagan1/rector-add-override-attributes": 20,
         "ianflanagan1/rector-make-arguments-all-named-or-all-positional-in-parameter-order": 20,

@@ -121,6 +121,16 @@ includes:
     - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-comparing-objects-by-identity-or-conversion/rules.neon
     # No closure captures a variable by reference, but in the methods approved in exemptions.neon.
     - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-closure-captures-by-reference/rules.neon
+    # The four below, with phpstan-no-implicitly-called-methods, make true what php-facts-proven-purity
+    # takes as given of the code that calls a function it proves pure.
+    # No array holds a reference, which its copies share, so writing to a copy changes no other array.
+    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-references-in-arrays/rules.neon
+    # No error handler holds an array or an object, which it could compare while PHP walks it.
+    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-error-handlers-that-hold-arrays-or-objects/rules.neon
+    # No function, class or constant is declared only when some code has run, so a name means one thing.
+    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-declarations-that-depend-on-what-has-run/rules.neon
+    # composer.json requires 64-bit PHP, so an int is as wide where the code runs as where it is checked.
+    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-require-64-bit-php/rules.neon
     # The eight below each ban an impure operation in all code, whatever its role, but for the methods
     # approved in exemptions.neon and a project's tests. A package of ours holds each approved method.
     # No code reads, writes or looks at a file.

@@ -290,6 +290,10 @@ Each is a package of its own, under `~/projects/php/phpstan-rules/`, whose READM
 | phpstan-no-regex-end-anchors-that-allow-a-newline | `$` or `\Z` in a regex given to a `preg_` function, which match before a final newline too; `\z` doesn't | |
 | phpstan-no-comparing-objects-by-identity-or-conversion | Two objects compared by `===` or `==`, a `match`, a `switch` or an array search, and an object used as a key of an `SplObjectStorage` or `WeakMap` or given to `spl_object_id()`. Enum cases are allowed, and so is `===` between two functions | `approvedCode`: proven-purity's `SyntaxMarks::markWrittenAgain()`, in `config/exemptions.neon` |
 | phpstan-no-closure-captures-by-reference | A closure's `use (&$x)` | `approvedCode`: php-http-client's `HttpClient::send()` and php-redis' `RedisDatabase::run()`, in `config/exemptions.neon` |
+| phpstan-no-references-in-arrays | Code that leaves a reference in an array, such as `[&$x]`, `$xs[0] = &$x` or a `foreach` by reference, and an element passed by reference | |
+| phpstan-no-error-handlers-that-hold-arrays-or-objects | A handler given to `set_error_handler()` that holds an array or an object, or that isn't written in the call | |
+| phpstan-no-declarations-that-depend-on-what-has-run | A function or class declared inside other code, and a call that declares one or a constant, such as `define()` or `class_alias()` | |
+| phpstan-require-64-bit-php | A `composer.json` that doesn't require `php-64bit` | |
 | phpstan-no-array-walk-or-iterator-apply | `array_walk()`, `array_walk_recursive()` and `iterator_apply()` | |
 | phpstan-no-php-functions-that-compute-from-arrays | A PHP function that computes from an array, only in a project with php-value-collections: see [Array functions](#array-functions) | |
 | phpstan-no-loops-that-php-value-collections-replaces | A `foreach` over an array that only does what a method of php-value-collections does, such as `map()`, `some()` or `fold()`, only in a project with that package | |
