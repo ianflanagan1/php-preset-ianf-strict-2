@@ -24,10 +24,10 @@ Run each as `devbox run -- task <name>`:
 | `test:unit` | PHPUnit, every test not in the `integration` group |
 | `test:all` (alias `test`) | PHPUnit, every test |
 | `test:mutation` | Infection at 100% MSI and 100% covered MSI |
-| `pre-commit` | Refuses unless everything is staged, then `fix`, `lint`, `analyze`, `test:unit`, in that order, then `git add -A`; the hook and `task agent:land` run it |
+| `pre-commit` | Refuses unless everything is staged, then `fix`, `lint`, `analyze`, `test:unit`, in that order, then `git add -A`; the hook and `task pool:land` run it |
 | `check` | `fix:check`, `lint`, `analyze`, `test:all`, `test:mutation`; for CI, and changes nothing |
 | `projects:check` | `check` in every project under `~/projects/php/` whose `composer.json` requires the preset, three at a time; fails if any fails |
-| `projects:update` | `composer update` of the preset in each of the same projects, in a slot of the project's pool. Commits it, with `MESSAGE=<message>` or "Update the preset", lands it on the branch the project's checkout is on and runs `composer install` there. Fails if any project does, and leaves its work in the slot it names, for `task agent:resume` |
+| `projects:update` | `composer update` of the preset in each of the same projects, in a slot of the project's pool. Commits it, with `MESSAGE=<message>` or "Update the preset", lands it on the branch the project's checkout is on and runs `composer install` there. Fails if any project does, and leaves its work in the slot it names, for `task pool:resume` |
 
 Each task in `Taskfile.yml` but `analyze:own-config` and the `projects:` ones runs the
 one of the same name in `Taskfile.project.yml`, so this repository gets the checks it gives every
@@ -42,11 +42,11 @@ project.
 - Projects name this checkout through `$HOME` in a Composer path repository until it is published, so a change to a project-facing file takes effect in every project at once: after one, run `devbox run -- task projects:check`, and first `devbox run -- task projects:update` if it changed what the preset requires. Both find the projects by their `composer.json`, and use the preset's main checkout, so land a slot's change before running them. `projects:check` checks each project's main checkout.
 - When a tool or rule is left out, or a check can't reach something, record why in the file that leaves it out and in README.md.
 
-Parallel agent sessions each work in a slot of the agent worktree pool
-(`task agent:start`; see `~/projects/go/agent-worktrees/README.md`), configured by
-`.config/agent-worktrees.toml`. A slot is at `~/agent-worktrees/php/presets/php-preset-ianf-strict-2/slot-NN`,
+Parallel agent sessions each work in a slot of the worktree pool
+(`task pool:start`; see `~/projects/go/pool-worktrees/README.md`), configured by
+`.config/pool-worktrees.toml`. A slot is at `~/pool-worktrees/php/presets/php-preset-ianf-strict-2/slot-NN`,
 so a path to anything outside the repository must not be relative. Each slot
 installs its own `vendor/` from `composer.lock`. Projects use the main
 checkout's copy, so a change made in a slot reaches them only when it lands.
 
-@~/projects/go/agent-worktrees/AGENT.md
+@~/projects/go/pool-worktrees/AGENT.md

@@ -32,7 +32,7 @@ production install leaves out.
 
 It is a Composer package. Its dependencies are the tools, each pinned exactly,
 so a project that requires it in `require-dev` gets those versions in its
-`composer.lock`, the same in the main checkout, an agent slot and CI.
+`composer.lock`, the same in the main checkout, a pool slot and CI.
 
 ## What a project gets
 
@@ -347,11 +347,11 @@ After a change that projects see, `devbox run -- task projects:check` runs
 `check` in every project under `~/projects/php/` whose `composer.json` requires
 the preset. When the change is to what the preset requires, run
 `devbox run -- task projects:update` first. It updates each project in a slot of
-its agent worktree pool, and lands the commit once the project's checks pass. A
+its worktree pool, and lands the commit once the project's checks pass. A
 project that fails is left in its slot, which the output names, with its
 checkout as it was.
 
 To run parallel Claude Code sessions, each in its own worktree, start each with
-`task agent:start` from the repository root. That needs the agent-worktrees
-repository checked out at `~/projects/go/agent-worktrees`; the other tasks work
+`task pool:start` from the repository root. That needs the pool-worktrees
+repository checked out at `~/projects/go/pool-worktrees`; the other tasks work
 without it.

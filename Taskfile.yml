@@ -40,9 +40,9 @@ vars:
     }
 
 includes:
-  # The agent worktree pool: task agent:start, agent:land, agent:status.
-  agent:
-    taskfile: ~/projects/go/agent-worktrees/Taskfile.agent.yml
+  # The worktree pool: task pool:start, pool:land, pool:status.
+  pool:
+    taskfile: ~/projects/go/pool-worktrees/Taskfile.pool.yml
     optional: true
 
 tasks:
@@ -50,7 +50,7 @@ tasks:
     desc: Use the committed git hooks, install the tools into vendor/, and let direnv load the devbox environment
     cmds:
       # The pre-commit hook runs task pre-commit. Git reads a relative hooks path from the
-      # top of the working tree, so each agent slot runs its own copy of .githooks.
+      # top of the working tree, so each pool slot runs its own copy of .githooks.
       - git config core.hooksPath .githooks
       - composer install --no-interaction --no-progress
       - task -t {{.PROJECT_TASKS}} setup
@@ -154,17 +154,17 @@ tasks:
             exit 1
           }
           checkout=$PWD
-          slot=$(devbox run -- task agent:acquire HOLDER_PID=$$ 2>"$log" | tail -n 1)
+          slot=$(devbox run -- task pool:acquire HOLDER_PID=$$ 2>"$log" | tail -n 1)
           [ -d "$slot" ] && cd "$slot" || fail "no slot acquired"
           devbox run -- composer update ianflanagan1/php-preset-ianf-strict-2 --with-all-dependencies --minimal-changes --no-interaction --no-progress >>"$log" 2>&1 || fail "not updated, left in $slot"
           if [ -z "$(git status --porcelain)" ]; then
-            devbox run -- task agent:release >>"$log" 2>&1
+            devbox run -- task pool:release >>"$log" 2>&1
             echo "➖ $name: nothing to update"
             exit 0
           fi
           git add -A && git commit -m "$message" >>"$log" 2>&1 || fail "not committed, left in $slot"
-          devbox run -- task agent:land >>"$log" 2>&1 || fail "not landed, left in $slot"
-          devbox run -- task agent:release >>"$log" 2>&1
+          devbox run -- task pool:land >>"$log" 2>&1 || fail "not landed, left in $slot"
+          devbox run -- task pool:release >>"$log" 2>&1
           cd "$checkout" && devbox run -- composer install --no-interaction --no-progress >>"$log" 2>&1 || fail "landed, but composer install failed in $checkout"
           echo "✅ $name: updated and landed"
         '
