@@ -130,7 +130,7 @@ parameters:
         approvedCode:
             'IanFlanagan\PhpFactsProvenPurity\Adapters\Driving\PhpStan\SyntaxMarks::markWrittenAgain()':
                 reason: "it asks whether a list holds this very syntax node, and another node can hold the same code"
-                hash: '150390f53de6101260c93cfa6958c582906135929801f77205d778ef0da300e1'
+                hash: 'd16aff5ffac3f7907b0fa5b1c75307fbe5dc8230298f1e292a723598718de5c0'
     noClosureCapturesByReference:
         approvedCode:
             'IanFlanagan\PhpHttpClient\HttpClient::send()':
