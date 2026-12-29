@@ -178,10 +178,15 @@ parameters:
     polluteScopeWithBlock: false
     # A callable or Closure in PHPDoc says what it takes and gives, as an array says what it holds.
     checkMissingCallableSignature: true
+    # Reports a read of an array's key that may not be there, which gives null with a warning. Test
+    # for the key, or use array_first() or ??, and say what a missing one means.
+    reportPossiblyNonexistentGeneralArrayOffset: true
+    reportPossiblyNonexistentConstantArrayOffset: true
+    # Reports a use of a value that PHPStan knows can be of a type that doesn't fit but lets pass,
+    # such as the false that curl_init() gives where it fails.
+    checkBenevolentUnionTypes: true
     # The rest of PHPStan's checks that are off even at level 10, as of 2.4 (decided 2026-12-29).
     # Left out: reportAlwaysTrueInLastCondition, which reports the last arm of an exhaustive match.
-    # Left out until the last projects pass them: reportPossiblyNonexistentGeneralArrayOffset,
-    # reportPossiblyNonexistentConstantArrayOffset and checkBenevolentUnionTypes.
     checkAdvancedIsset: true
     checkDynamicProperties: true
     checkExplicitMixedMissingReturn: true
