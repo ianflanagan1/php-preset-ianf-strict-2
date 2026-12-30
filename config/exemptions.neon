@@ -89,7 +89,7 @@ parameters:
                 hash: '570827284beda1cf2f40a1bc265685b313b39dfe6edce9fb940574f9205f556b'
             'IanFlanagan\PhpRedis\RedisDatabase::run()':
                 reason: "the one place that sends a command to Redis, which a project's own adapter holds"
-                hash: '62188d70aa69fdb71817d3bd2cab30f96f38657440914717b1ced40f84ff9d07'
+                hash: 'd0a3476485149af7109a064699b15f90afded75de874c7c168fd8977a3f50fd0'
     noNetworkAccess:
         approvedCode:
             'IanFlanagan\PhpHttpClient\HttpClient::send()':
@@ -138,7 +138,7 @@ parameters:
                 hash: 'e1ce4dde5ce3a6038f81ff43fc8b938e3e72f6640be5fd0709afc0a5971e8f1b'
             'IanFlanagan\PhpRedis\RedisDatabase::run()':
                 reason: "phpredis tells why a connection or a write failed only by warnings, sometimes several, which an error handler collects"
-                hash: '62188d70aa69fdb71817d3bd2cab30f96f38657440914717b1ced40f84ff9d07'
+                hash: 'd0a3476485149af7109a064699b15f90afded75de874c7c168fd8977a3f50fd0'
     noWritableProperties:
         approvedDeclarations:
             'IanFlanagan\PhpClock\FakeClock': "a fake holds the time a test gives it"

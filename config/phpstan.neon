@@ -228,11 +228,11 @@ parameters:
     # such as the false that curl_init() gives where it fails.
     checkBenevolentUnionTypes: true
     # The rest of PHPStan's checks that are off even at level 10, as of 2.4 (decided 2026-12-29).
-    # Left out: reportAlwaysTrueInLastCondition, which reports the last arm of an exhaustive match, and
-    # checkFunctionNameCase, until php-redis' approved RedisDatabase calls rawcommand() by that name.
+    # Left out: reportAlwaysTrueInLastCondition, which reports the last arm of an exhaustive match.
     checkAdvancedIsset: true
     checkDynamicProperties: true
     checkExplicitMixedMissingReturn: true
+    checkFunctionNameCase: true
     checkInternalClassCaseSensitivity: true
     checkMissingOverrideConstantAttribute: true
     checkMissingOverridePropertyAttribute: true
