@@ -39,12 +39,12 @@ project.
 - What `lint` requires of a project's setup is data in `config/guardrail-integrity.toml`, not shell in the task. A kind of check its format lacks is added, with tests, to guardrail-integrity (`~/projects/go/guardrail-integrity`), then released and pinned here.
 - The files projects use are `Taskfile.project.yml`, `plugin.json` and `config/`. `Taskfile.yml` and `devbox.json` are this repository's. A tool's pin is in `composer.json`'s `require`; PHP, Composer, pcov, go-task, coupled and guardrail-integrity are in `plugin.json`.
 - `config/exemptions.neon` holds every exemption the preset gives a PHPStan rule. Never add or widen one without the user's agreement, and never to get a project's check to pass.
-- Projects name this checkout through `$HOME` in a Composer path repository until it is published, so a change to a project-facing file takes effect in every project at once: after one, run `devbox run -- task projects:check`, and first `devbox run -- task projects:update` if it changed what the preset requires. Both find the projects by their `composer.json`, and use the preset's main checkout, so land a pool worktree's change before running them. `projects:check` checks each project's main checkout.
+- Projects name this checkout through `$HOME` in a Composer path repository until it is published, so a change to a project-facing file takes effect in every project at once: after one, run `devbox run -- task projects:check`, and first `devbox run -- task projects:update` if it changed what the preset requires. Both find the projects by their `composer.json`, and use the preset's main worktree, so land a pool worktree's change before running them. `projects:check` checks each project's main worktree.
 - When a tool or rule is left out, or a check can't reach something, record why in the file that leaves it out and in README.md.
 
 Parallel agent sessions each work in a pool worktree (see
 `~/projects/go/pool-worktrees/README.md`), so a path to anything outside the repository must not
 be relative. Each pool worktree installs its own `vendor/` from `composer.lock`. Projects use the
-main checkout's copy, so a change made in a pool worktree reaches them only when it lands.
+main worktree's copy, so a change made in a pool worktree reaches them only when it lands.
 
 @~/projects/go/pool-worktrees/AGENT.md

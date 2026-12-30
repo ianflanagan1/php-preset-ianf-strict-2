@@ -121,7 +121,7 @@ tasks:
     cmds:
       - task -t {{.PROJECT_TASKS}} test:mutation
 
-  # The two tasks below are for this machine alone: every project runs the main checkout's copy of
+  # The two tasks below are for this machine alone: every project runs the main worktree's copy of
   # the preset, so they test what is in it, even when run from a pool worktree. check leaves them
   # out, since CI has no other project.
   projects:check:

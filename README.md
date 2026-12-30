@@ -32,7 +32,7 @@ production install leaves out.
 
 It is a Composer package. Its dependencies are the tools, each pinned exactly,
 so a project that requires it in `require-dev` gets those versions in its
-`composer.lock`, the same in the main checkout, a pool worktree and CI.
+`composer.lock`, the same in the main worktree, a pool worktree and CI.
 
 ## What a project gets
 
