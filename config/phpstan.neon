@@ -131,6 +131,36 @@ includes:
     - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-declarations-that-depend-on-what-has-run/rules.neon
     # composer.json requires 64-bit PHP, so an int is as wide where the code runs as where it is checked.
     - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-require-64-bit-php/rules.neon
+    # No code compares with == or !=, or by a case that can match a different value, since PHP converts
+    # what it compares first.
+    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-loose-comparisons/rules.neon
+    # Every condition is a boolean, so none asks PHP which values count as false. empty() and
+    # array_filter() with no callback ask it too.
+    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-conditions-on-non-boolean-values/rules.neon
+    # No code puts in order what has none: null, a boolean, an array, or two values of unlike types.
+    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-ordering-comparisons-between-unlike-types/rules.neon
+    # No operand that may be null is in arithmetic, or in text being joined, which take it as 0 or ''.
+    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-null-operands/rules.neon
+    # No cast is to the type the value already has. It needs reportUnsafeArrayStringKeyCasting, below:
+    # without it a key's type hides the integers that make a (string) cast of it needed.
+    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-useless-casts/rules.neon
+    # A variable never takes a value of a type with nothing in common with the last one's.
+    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-variables-that-change-type/rules.neon
+    # No code reaches a variable or a property by a name an expression gives, as in $$name.
+    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-variable-variables/rules.neon
+    # No code writes to an element of a variable that may have no value, of which PHP makes an array.
+    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-appending-to-undeclared-arrays/rules.neon
+    # No foreach or for sets a variable that already has a value.
+    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-loops-that-overwrite-variables/rules.neon
+    # No closure ends its parameters with one that nothing reads, unless its type names it.
+    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-unused-closure-parameters/rules.neon
+    # An exception thrown in a catch is given the one caught, wherever it can hold it.
+    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-exceptions-rethrown-without-their-cause/rules.neon
+    # No code hashes with MD5, SHA-1 or anything else that can be forged, but the methods approved in
+    # exemptions.neon, of which there are none.
+    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-weak-hashes/rules.neon
+    # No code uses what its author, PHP or a package marks deprecated. phpstan/phpstan-deprecation-rules.
+    - %currentWorkingDirectory%/vendor/phpstan/phpstan-deprecation-rules/rules.neon
     # The eight below each ban an impure operation in all code, whatever its role, but for the methods
     # approved in exemptions.neon and a project's tests. A package of ours holds each approved method.
     # No code reads, writes or looks at a file.
@@ -196,7 +226,8 @@ parameters:
     # such as the false that curl_init() gives where it fails.
     checkBenevolentUnionTypes: true
     # The rest of PHPStan's checks that are off even at level 10, as of 2.4 (decided 2026-12-29).
-    # Left out: reportAlwaysTrueInLastCondition, which reports the last arm of an exhaustive match.
+    # Left out: reportAlwaysTrueInLastCondition, which reports the last arm of an exhaustive match, and
+    # checkFunctionNameCase, until php-redis' approved RedisDatabase calls rawcommand() by that name.
     checkAdvancedIsset: true
     checkDynamicProperties: true
     checkExplicitMixedMissingReturn: true
@@ -210,6 +241,10 @@ parameters:
     reportAnyTypeWideningInVarTag: true
     reportNonIntStringArrayKey: true
     reportStaticMethodSignatures: true
+    # The type a @var gives a property fits what it holds for certain, as a @param does, and one
+    # on a statement fits the value there.
+    reportMaybesInPropertyPhpDocTypes: true
+    reportWrongPhpDocTypeInVarTag: true
     # Checked exceptions. An exception is for a failure no caller could handle, and an expected
     # failure is a value a function returns. PHPStan reports a checked exception that a function
     # throws, or lets escape from a call, without a @throws tag, and an implementation whose @throws
