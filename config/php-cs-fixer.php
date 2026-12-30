@@ -29,10 +29,11 @@ use PhpCsFixer\Runner\Parallel\ParallelConfigFactory;
  *
  * Each further set or rule is a decision of its own: it rewrites code in every project at once.
  */
-$ruleFiles = glob('vendor/ianflanagan1/php-cs-fixer-*/src/*.php') ?: [];
+$files = glob('vendor/ianflanagan1/php-cs-fixer-*/src/*.php');
+$ruleFiles = $files === false ? [] : $files;
 $ruleHashes = array_map(
     callback: static fn (string $file): string|false => hash_file(
-        algo: 'xxh128',
+        algo: 'sha256',
         filename: $file,
         binary: false,
     ),
@@ -44,7 +45,7 @@ return new Config()
     ->setParallelConfig(ParallelConfigFactory::detect())
     ->setCacheFile(
         'cache/php-cs-fixer-' . hash(
-            algo: 'xxh128',
+            algo: 'sha256',
             data: implode(separator: '', array: $ruleHashes),
             binary: false,
         ) . '.json',

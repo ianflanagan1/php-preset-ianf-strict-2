@@ -108,15 +108,15 @@ use Rector\Privatization\Rector\Property\PrivatizeFinalClassPropertyRector;
  *
  * Each further set or rule is a decision of its own: it rewrites code in every project at once.
  */
-$ruleFiles = [
-    ...glob('vendor/ianflanagan1/rector-*/src/*.php') ?: [],
-    // Some of the Rector rules use the code of a PHPStan rule, which can use a facts package's
-    ...glob('vendor/ianflanagan1/phpstan-*/src/*.php') ?: [],
-    ...glob('vendor/ianflanagan1/php-facts-*/src/*.php') ?: [],
-];
+$ruleFiles = [];
+// Some of the Rector rules use the code of a PHPStan rule, which can use a facts package's
+foreach (['rector-*', 'phpstan-*', 'php-facts-*'] as $packages) {
+    $files = glob("vendor/ianflanagan1/{$packages}/src/*.php");
+    $ruleFiles = [...$ruleFiles, ...($files === false ? [] : $files)];
+}
 $ruleHashes = array_map(
     callback: static fn (string $file): string|false => hash_file(
-        algo: 'xxh128',
+        algo: 'sha256',
         filename: $file,
         binary: false,
     ),
@@ -125,7 +125,7 @@ $ruleHashes = array_map(
 
 return RectorConfig::configure()
     ->withCache('cache/rector-' . hash(
-        algo: 'xxh128',
+        algo: 'sha256',
         data: implode(separator: '', array: $ruleHashes),
         binary: false,
     ))
