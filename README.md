@@ -40,7 +40,7 @@ so a project that requires it in `require-dev` gets those versions in its
 |---|---|---|
 | `composer.json` | The tools, pinned: PHPStan, PHP-CS-Fixer, PHPUnit, Rector, Infection, and the custom rules' packages, which [What it is](#what-it-is) names | `"ianflanagan1/php-preset-ianf-strict-2": "dev-main"` in its `require-dev`, with the repositories below |
 | `plugin.json` | The devbox packages: PHP, Composer, pcov (Infection's coverage driver), go-task, coupled and guardrail-integrity | `"include": ["path:$HOME/projects/php/presets/php-preset-ianf-strict-2/plugin.json"]` in its `devbox.json` |
-| `Taskfile.project.yml` | `setup`, `pre-commit`, `check`, `fix`, `fix:check`, `lint`, `analyze`, `test:unit`, `test:all` (alias `test`) and `test:mutation`, each run in the project's directory | Each task in its `Taskfile.yml` runs `task -t vendor/ianflanagan1/php-preset-ianf-strict-2/Taskfile.project.yml <task>` |
+| `Taskfile.project.yml` | `setup`, `pre-commit`, `check`, `fix`, `fix:check`, `lint`, `analyze`, `test:unit`, `test:all` (alias `test`), `test:mutation` and `purity-report`, each run in the project's directory | Each task in its `Taskfile.yml` runs `task -t vendor/ianflanagan1/php-preset-ianf-strict-2/Taskfile.project.yml <task>` |
 | `config/phpstan.neon` | PHPStan at level 10, with the [custom rules](#custom-phpstan-rules) and their settings, and checked exceptions | The tasks pass it with `--configuration` |
 | `config/phpstan-with-collections.neon` | `config/phpstan.neon`, and the [ban on PHP's array functions](#array-functions) | `analyze` passes it instead for a project whose `composer.json` requires `ianflanagan1/php-value-collections` |
 | `config/phpstan-applications.neon` | shipmonk/dead-code-detector | `analyze` adds it for a project whose `composer.json` has the type `project` |
@@ -126,6 +126,7 @@ until they are tagged; `prefer-stable` keeps every other package at a release.
 | `test:mutation` | Infection over the project's code (`autoload.psr-4`'s directories), running every test against each mutant. It fails below 100% MSI and 100% covered MSI |
 | `pre-commit` | `fix`, `lint`, `analyze`, `test:unit`, in that order: the fast local gate a project's git pre-commit hook runs |
 | `check` | `fix:check`, `lint`, `analyze`, `test:all`, `test:mutation`: for CI, and changes nothing |
+| `purity-report` | php-facts-proven-purity: prints whether each function and method is proven pure or proven-purity-preserving, and what fails each one that isn't, then the count of each grade, and writes the verdicts to `cache/proven-purity/verdicts.json`. It checks nothing, so neither `check` nor `pre-commit` runs it; see [The purity report](#the-purity-report) |
 
 Rector, PHP-CS-Fixer and the ban on comments that turn a check off take the project's
 PHP files on the command line: each tracked or untracked file that isn't
@@ -163,6 +164,43 @@ A stale `composer.lock` fails `lint`, not `fix:check`, because no fixer can
 bring it up to date: that takes `composer update`, which chooses versions.
 `composer validate` runs with `--no-check-all`, which leaves out only its
 warnings about version constraints, since the preset's are exact on purpose.
+
+### The purity report
+
+`purity-report` runs PHPStan with the settings and paths `analyze` gives it and
+php-facts-proven-purity's extension, which reports nothing itself and writes
+every function's verdict to a JSON file. A verdict counts only from a run that
+reports nothing, and the extension writes the file whatever the run reports, so
+PHPStan writes it to `cache/proven-purity/verdicts.pending.json`, and the task
+moves it to `cache/proven-purity/verdicts.json` only where PHPStan exits 0. It
+removes the old file first, so the file there always holds verdicts that
+count. The report it prints is read from that file.
+
+The file holds a hash of each file and of the catalog, taken while PHPStan read
+them, which a reader such as Rector compares with the files it reads. A file
+edited while PHPStan runs could be hashed beside verdicts of the code before
+the edit, so the task hashes every file and the catalog before PHPStan starts,
+and keeps the verdicts only where each hash in the file is the one it took.
+
+It fails only when PHPStan can't run, reports something, or finds a file
+changed while it ran, which leaves no verdict that counts; never because a
+function isn't proven. Its PHPStan result cache, `cache/phpstan-purity-report/`,
+is apart from `analyze`'s, and the extension makes it follow the catalog and
+the extension's own code.
+
+The extension reads code-rulebook's operation-catalog for PHP, which says what
+each of PHP's built-in functions does. The task reads it, unpinned, from a clone
+of code-rulebook at
+`~/projects/code-rulebook/rulebook/vocabulary/operation-catalogs/php.yaml`;
+`PURITY_CATALOG=<path>` in the environment names another
+(`PURITY_CATALOG=<path> devbox run -- task purity-report`).
+
+The preset doesn't require php-facts-proven-purity until it is published, so a
+project that runs the report requires `ianflanagan1/php-facts-proven-purity` at
+`dev-main` in its own `require-dev`, with a path repository for
+`$HOME/projects/php/facts/proven-purity` and for each one that its
+`composer.json` lists and the project's doesn't. The task says so where it
+isn't installed.
 
 ## Exemptions
 

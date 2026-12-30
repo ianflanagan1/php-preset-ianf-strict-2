@@ -18,6 +18,12 @@ vars:
   RECTOR_CONFIG: '{{shellQuote (joinPath .TASKFILE_DIR "config" "rector.php")}}'
   INTEGRITY_POLICY: '{{shellQuote (joinPath .TASKFILE_DIR "config" "guardrail-integrity.toml")}}'
   PHP_CS_FIXER_CONFIG: '{{shellQuote (joinPath .TASKFILE_DIR "config" "php-cs-fixer.php")}}'
+  # code-rulebook's operation-catalog for PHP, which purity-report has php-facts-proven-purity read:
+  # what each of PHP's built-in functions does, without which every call to one fails as foreign
+  # code. It is read from a clone of code-rulebook, unpinned, at ~/projects/code-rulebook;
+  # PURITY_CATALOG=<path> in the environment, or on the command line of a task run with -t this
+  # file, names another.
+  PURITY_CATALOG: '{{.PURITY_CATALOG | default (joinPath (env "HOME") "projects/code-rulebook/rulebook/vocabulary/operation-catalogs/php.yaml")}}'
   # Defines with_library_rules CONFIG, which prints the PHPStan settings to run with: CONFIG, or, where
   # a library the project requires has PHPStan rules for the code that calls it, or the project is an
   # application (the type "project" in its composer.json), a file it writes to cache/ that includes
@@ -83,6 +89,43 @@ vars:
     done <<EOF
     $php_files
     EOF
+  # Sets "$@", from the project's PHP files that SET_PHP_FILES set it to, to the paths PHPStan is
+  # given: each top-level directory that holds one of them, and the others file by file, leaving
+  # out this preset's own settings files (analyze says why).
+  SET_PHPSTAN_PATHS: |
+    dirs="
+    "
+    for file in "$@"; do
+      shift
+      case "$PWD/$file" in
+        {{shellQuote .CONFIG_DIR}}/*) continue ;;
+      esac
+      case "$file" in
+        */*.php)
+          top=${file%%/*}
+          case "$dirs" in
+            *"
+    $top
+    "*) ;;
+            *)
+              dirs="$dirs$top
+    "
+              set -- "$@" "$top"
+              ;;
+          esac
+          ;;
+        *) set -- "$@" "$file" ;;
+      esac
+    done
+  # Sets $config to the PHPStan settings the project is analysed with: phpstan.neon, or
+  # phpstan-with-collections.neon for a project that requires php-value-collections, with the rules
+  # of its libraries and of an application, as WITH_LIBRARY_RULES says.
+  SET_PHPSTAN_CONFIG: |
+    config={{.PHPSTAN_CONFIG}}
+    collections=$(php -r '$c = json_decode((string) file_get_contents("composer.json"), true); echo isset($c["require"]["ianflanagan1/php-value-collections"]) ? "yes" : "no";') || exit 1
+    [ "$collections" = no ] || config={{.PHPSTAN_COLLECTIONS_CONFIG}}
+    {{.WITH_LIBRARY_RULES}}
+    config=$(with_library_rules "$config") || exit 1
   # Defines composer_dirs KEY FORMAT and has_php KEY. A project's layout is its own: its code is
   # in the directories composer.json's autoload.psr-4 maps namespaces to, and its tests in those
   # of autoload-dev.psr-4, so the tasks read them from there rather than naming src/ or tests/.
@@ -287,36 +330,9 @@ tasks:
       # PHP's default limit of 128M can be too little for a worker on a larger project.
       - |
         {{.SET_PHP_FILES}}
-        dirs="
-        "
-        for file in "$@"; do
-          shift
-          case "$PWD/$file" in
-            {{shellQuote .CONFIG_DIR}}/*) continue ;;
-          esac
-          case "$file" in
-            */*.php)
-              top=${file%%/*}
-              case "$dirs" in
-                *"
-        $top
-        "*) ;;
-                *)
-                  dirs="$dirs$top
-        "
-                  set -- "$@" "$top"
-                  ;;
-              esac
-              ;;
-            *) set -- "$@" "$file" ;;
-          esac
-        done
+        {{.SET_PHPSTAN_PATHS}}
         [ "$#" -gt 0 ] || exit 0
-        config={{.PHPSTAN_CONFIG}}
-        collections=$(php -r '$c = json_decode((string) file_get_contents("composer.json"), true); echo isset($c["require"]["ianflanagan1/php-value-collections"]) ? "yes" : "no";') || exit 1
-        [ "$collections" = no ] || config={{.PHPSTAN_COLLECTIONS_CONFIG}}
-        {{.WITH_LIBRARY_RULES}}
-        config=$(with_library_rules "$config") || exit 1
+        {{.SET_PHPSTAN_CONFIG}}
         vendor/bin/phpstan analyse --configuration "$config" --no-progress --memory-limit=1G "$@"
       # The vulnerability step: fails on a locked dependency with a known advisory.
       - composer audit --locked --no-interaction
@@ -364,3 +380,136 @@ tasks:
         render {{shellQuote (joinPath .CONFIG_DIR "infection.json5")}} cache/infection/infection.json5 SOURCE_DIRECTORIES "$sources"
         vendor/bin/infection --configuration=cache/infection/infection.json5 --min-msi=100 --min-covered-msi=100 \
           --threads=max --no-progress --no-interaction --show-mutations=max
+
+  purity-report:
+    desc: Print whether each function and method is proven pure or proven-purity-preserving, and why not, and write the verdicts to cache/proven-purity/verdicts.json; checks nothing, so it's apart from check
+    dir: "{{.USER_WORKING_DIR}}"
+    silent: true
+    preconditions:
+      - sh: '[ -f vendor/ianflanagan1/php-facts-proven-purity/extension.neon ]'
+        msg: "php-facts-proven-purity isn't published yet: require ianflanagan1/php-facts-proven-purity at dev-main in require-dev, with a path repository for $HOME/projects/php/facts/proven-purity and each one its own composer.json lists that the project's doesn't"
+      - sh: '[ -f {{shellQuote .PURITY_CATALOG}} ]'
+        msg: "No PHP operation-catalog at {{.PURITY_CATALOG}}: clone code-rulebook to ~/projects/code-rulebook, or name the catalog with PURITY_CATALOG=<path>"
+    cmds:
+      # code-rulebook's function-purity-report addon, run by php-facts-proven-purity, a PHPStan
+      # extension that reports nothing itself and writes every verdict to provenPurity.verdictFile.
+      # PHPStan runs with the settings and paths analyze gives it, and the extension, since a verdict
+      # counts only from a run that reports nothing (the extension's README, "What a verdict rests
+      # on"). The extension writes the file whatever the run reports, so PHPStan writes it to a
+      # pending path, and it is moved into place only where PHPStan exits 0; the old one is removed
+      # first, so a reader never finds verdicts of a run that didn't count.
+      #
+      # It fails only when PHPStan can't run, or reports something, so that no verdict counts; never
+      # because a function isn't proven. Its result cache is apart from analyze's, so neither run
+      # throws the other's away; the extension makes it follow the catalog and its own code.
+      #
+      # The verdict file holds a hash of each file and of the catalog, taken while PHPStan read them,
+      # and a reader refuses it where a file has changed since. An edit made while PHPStan runs could
+      # still be hashed beside verdicts of the code before it, so the task hashes every file and the
+      # catalog before PHPStan starts and keeps the verdicts only where each hash in the file is the
+      # one it took (the extension's PLAN.md, "When the verdict file counts: both guards").
+      - |
+        {{.SET_PHP_FILES}}
+        {{.SET_PHPSTAN_PATHS}}
+        verdicts=cache/proven-purity/verdicts.json
+        pending=cache/proven-purity/verdicts.pending.json
+        mkdir -p cache/proven-purity
+        rm -f "$verdicts" "$pending"
+        if [ "$#" -eq 0 ]; then
+          echo "The project has no PHP to judge"
+          exit 0
+        fi
+        {{.SET_PHPSTAN_CONFIG}}
+        report_config=cache/phpstan-purity-report.neon
+        php -r '
+          [, $output, $config, $extension, $catalog, $pending] = $argv;
+          $quote = fn (string $value): string => json_encode($value, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+          $cwd = getcwd();
+          file_put_contents($output, implode("\n", [
+            "includes:",
+            "    - ".$quote($config),
+            "    - ".$quote("$cwd/$extension"),
+            "parameters:",
+            "    tmpDir: ".$quote("$cwd/cache/phpstan-purity-report"),
+            "    provenPurity:",
+            "        catalog: ".$quote($catalog),
+            "        verdictFile: ".$quote("$cwd/$pending"),
+            "",
+          ])) !== false || exit(1);
+        ' -- "$report_config" "$config" vendor/ianflanagan1/php-facts-proven-purity/extension.neon {{shellQuote .PURITY_CATALOG}} "$pending" || exit 1
+        before=cache/proven-purity/before.json
+        php -r '
+          [, $output, $catalog] = $argv;
+          $hashes = [];
+          foreach ([$catalog, ...array_slice($argv, 3)] as $path) {
+            $files = is_dir($path)
+              ? new RecursiveIteratorIterator(new RecursiveDirectoryIterator($path, FilesystemIterator::SKIP_DOTS))
+              : [new SplFileInfo($path)];
+            foreach ($files as $file) {
+              if ($file->isFile()) {
+                $hashes[(string) realpath($file->getPathname())] = hash_file("sha256", $file->getPathname());
+              }
+            }
+          }
+          file_put_contents($output, json_encode($hashes, JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)) !== false || exit(1);
+        ' -- "$before" {{shellQuote .PURITY_CATALOG}} "$@" || exit 1
+        if ! vendor/bin/phpstan analyse --configuration "$report_config" --no-progress --memory-limit=1G "$@"; then
+          rm -f "$pending" "$before"
+          echo "PHPStan didn't run, or reported the code above, so no verdict counts: fix that, as task analyze asks, and run the report again" >&2
+          exit 1
+        fi
+        if [ ! -f "$pending" ]; then
+          echo "PHPStan exited 0 but php-facts-proven-purity wrote no verdicts to $pending" >&2
+          exit 1
+        fi
+        # Keeps the verdicts only where each file and the catalog are as they were before PHPStan ran.
+        if ! php -r '
+          [, $file, $before] = $argv;
+          $verdicts = json_decode((string) file_get_contents($file), true, 512, JSON_THROW_ON_ERROR);
+          $hashes = json_decode((string) file_get_contents($before), true, 512, JSON_THROW_ON_ERROR);
+          $read = [...($verdicts["files"] ?? []), ...(is_array($verdicts["catalog"] ?? null) ? [$verdicts["catalog"]] : [])];
+          foreach ($read as $entry) {
+            $path = realpath($entry["file"]);
+            if ($path === false || ($hashes[$path] ?? null) !== $entry["sha256"]) {
+              fwrite(STDERR, "{$entry["file"]} changed while PHPStan ran, so no verdict counts: run the report again\n");
+              exit(1);
+            }
+          }
+        ' -- "$pending" "$before"; then
+          rm -f "$pending" "$before"
+          exit 1
+        fi
+        rm -f "$before"
+        mv "$pending" "$verdicts"
+        # Each function's verdict, grouped by grade, with what fails it, then the count of each grade.
+        php -r '
+          [, $file, $root] = $argv;
+          $verdicts = json_decode((string) file_get_contents($file), true, 512, JSON_THROW_ON_ERROR);
+          if (! is_array($verdicts) || ($verdicts["version"] ?? null) !== 2) {
+            fwrite(STDERR, "$file is not of version 2 of the verdict file, which this report reads: update the report in php-preset-ianf-strict-2\n");
+            exit(1);
+          }
+          $at = fn (array $position): string => (str_starts_with($position["file"], "$root/") ? substr($position["file"], strlen($root) + 1) : $position["file"]).":".$position["line"];
+          $grades = ["proven-pure" => [], "proven-purity-preserving" => [], "not proven" => []];
+          foreach ($verdicts["functions"] as $verdict) {
+            if (! array_key_exists($verdict["grade"], $grades)) {
+              fwrite(STDERR, "$file gives {$verdict["function"]} the grade {$verdict["grade"]}, which this report does not know: update the report in php-preset-ianf-strict-2\n");
+              exit(1);
+            }
+            $lines = ["  {$verdict["function"]} (".$at($verdict).")"];
+            foreach ($verdict["failures"] as $failure) {
+              $of = $failure["parameter"] === null ? "" : " of \$".$failure["parameter"];
+              $via = $failure["via"] === [] ? "" : ", from ".$at($failure["position"])." through ".implode(", then ", $failure["via"]);
+              $lines[] = "    {$failure["aspect"]}{$of}: {$failure["cause"]}, at ".$at($failure["source"]).$via;
+            }
+            $grades[$verdict["grade"]][] = implode("\n", $lines);
+          }
+          $counts = [];
+          foreach ($grades as $grade => $entries) {
+            if ($entries !== []) {
+              echo "$grade:\n", implode("\n", $entries), "\n\n";
+            }
+            $counts[] = count($entries)." $grade";
+          }
+          echo implode(", ", $counts), "\n";
+        ' -- "$verdicts" "$PWD"

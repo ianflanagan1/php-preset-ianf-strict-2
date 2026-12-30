@@ -147,6 +147,11 @@ tasks:
     cmds:
       - task -t {{.PROJECT_TASKS}} test:mutation
 
+  purity-report:
+    desc: Print whether each function and method is proven pure or proven-purity-preserving, and why not; checks nothing
+    cmds:
+      - task -t {{.PROJECT_TASKS}} purity-report
+
   # The two tasks below are for this machine alone: every project runs the main worktree's copy of
   # the preset, so they test what is in it, even when run from a pool worktree. check leaves them
   # out, since CI has no other project.

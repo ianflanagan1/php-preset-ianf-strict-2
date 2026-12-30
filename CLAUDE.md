@@ -26,6 +26,7 @@ Run each as `devbox run -- task <name>`:
 | `test:mutation` | Infection at 100% MSI and 100% covered MSI |
 | `pre-commit` | Refuses unless everything is staged, then `fix`, `lint`, `analyze`, `test:unit`, in that order, then `git add -A`; the hook and `task pool:land` run it |
 | `check` | `fix:check`, `lint`, `analyze`, `test:all`, `test:mutation`; for CI, and changes nothing |
+| `purity-report` | php-facts-proven-purity over the project, which prints each function's grade and why, and writes `cache/proven-purity/verdicts.json` where PHPStan exits 0; in neither `check` nor `pre-commit`. Here it stops at its precondition, since the preset doesn't require the extension |
 | `projects:check` | `check` in every project under `~/projects/php/` whose `composer.json` requires the preset, three at a time; fails if any fails |
 | `projects:update` | `composer update` of the preset in each of the same projects, in a pool worktree of the project's pool. Commits it, with `MESSAGE=<message>` or "Update the preset", lands it on the branch the project's main worktree is on and runs `composer install` there. Fails if any project does, and leaves its work in the pool worktree it names, for `task pool:resume` |
 
