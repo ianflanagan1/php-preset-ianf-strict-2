@@ -101,17 +101,17 @@ them itself:
 "prefer-stable": true
 ```
 
-Each `*` offers Composer every PHPStan, Rector or PHP-CS-Fixer rule's checkout, so a rule the
+Each `*` offers Composer every PHPStan, Rector or PHP-CS-Fixer rule's clone, so a rule the
 preset adds needs only `composer update` in a project. Composer installs just
 those the preset requires.
 
-The preset requires each PHPStan rule at `^0.1`. A checkout's `main` satisfies
+The preset requires each PHPStan rule at `^0.1`. A clone's `main` satisfies
 that through the branch alias in the rule's `composer.json`, which makes
-Composer read `dev-main` as `0.1.x-dev`. So a project still runs the checkout,
+Composer read `dev-main` as `0.1.x-dev`. So a project still runs the clone,
 not the release on Packagist. When a rule releases `0.2.0`, change its alias to
 `0.2.x-dev` and its constraint here together.
 
-`minimum-stability` is `dev` because the rules' checkouts are development
+`minimum-stability` is `dev` because the rules' clones are development
 versions, and because the preset, the Rector rules and the PHP-CS-Fixer rule are required at `dev-main`
 until they are tagged; `prefer-stable` keeps every other package at a release.
 
@@ -139,7 +139,7 @@ cache only when at least one path it analyses is a directory, so a second run
 reanalyses only what changed. It therefore analyses every `.php` file in those
 directories, ignored ones too. The paths are worked out on each run, so a new
 top-level directory changes them, and that run reanalyses every file once.
-`analyze` leaves out the preset's own `config/` in its own checkout, where the
+`analyze` leaves out the preset's own `config/` in its own clone, where the
 preset's own `Taskfile.yml` analyses it with `phpstan-own-config.neon`:
 `config/phpstan.neon`, a setting that stops `config/rector.php` crashing
 PHPStan, and an exemption from the nine bans on impure operations (the clock,
@@ -341,9 +341,9 @@ A project that doesn't require the package has nothing to call instead, so the b
 
 ## Local development
 
-The preset isn't published yet, so a project names its checkout through
+The preset isn't published yet, so a project names its clone through
 `$HOME`, which Composer expands, in a Composer path repository, which links `vendor/ianflanagan1/php-preset-ianf-strict-2`
-to this checkout: a change here reaches every project at once, as a change to
+to this clone: a change here reaches every project at once, as a change to
 the Go preset does through the shared workspace. Once it's on GitHub with a
 tag, each project names it by tag instead. Until then `composer.lock` records
 the expanded path, and CI can't install it.
@@ -363,9 +363,9 @@ in every project under `~/projects/php/` whose `composer.json` requires the pres
 When the change is to what the preset requires, run `devbox run -- task
 projects:update` first. It updates each project in a pool worktree of its worktree
 pool, and lands the commit once the project's checks pass. A project that fails is
-left in its pool worktree, which the output names, with its checkout as it was.
+left in its pool worktree, which the output names, with its main worktree as it was.
 
 To run parallel Claude Code sessions, each in its own worktree, start each with
 `task pool:start` from the repository root. That needs the pool-worktrees
-repository checked out at `~/projects/go/pool-worktrees`; the other tasks work
+repository cloned at `~/projects/go/pool-worktrees`; the other tasks work
 without it.

@@ -278,11 +278,11 @@ tasks:
       # are worked out on each run, in git's order, so a new top-level directory changes them,
       # and PHPStan then analyses every file again once.
       #
-      # It leaves out this preset's own settings files, which only the preset's own checkout lists:
-      # in a project they are under vendor/, which git ignores. The checkout's own Taskfile.yml
+      # It leaves out this preset's own settings files, which only the preset's own clone lists:
+      # in a project they are under vendor/, which git ignores. The clone's own Taskfile.yml
       # analyses them, with a setting of its own that config/rector.php needs. The task leaves them
       # out itself, rather than through PHPStan's excludePaths, because PHPStan fails when it finds
-      # no file to analyse, which is so in the preset's checkout, whose only PHP is there.
+      # no file to analyse, which is so in the preset's clone, whose only PHP is there.
       #
       # PHP's default limit of 128M can be too little for a worker on a larger project.
       - |

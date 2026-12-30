@@ -1,7 +1,7 @@
 version: "3"
 
 # The preset gets the checks it gives every project: each task runs the one of
-# the same name in this checkout's Taskfile.project.yml. Its own dependencies
+# the same name in this worktree's Taskfile.project.yml. Its own dependencies
 # are the tools, so composer install puts them in vendor/.
 vars:
   PROJECT_TASKS: Taskfile.project.yml
@@ -156,10 +156,10 @@ tasks:
         '
 
   projects:update:
-    desc: 'Update the preset in every project on it, after a change to its require: each in a pool worktree of its own, landed on the branch its checkout is on once its checks pass. Fails if any does, and leaves that one in its pool worktree. MESSAGE=<message> sets the commit message'
+    desc: 'Update the preset in every project on it, after a change to its require: each in a pool worktree of its own, landed on the branch its main worktree is on once its checks pass. Fails if any does, and leaves that one in its pool worktree. MESSAGE=<message> sets the commit message'
     silent: true
     cmds:
-      # The preset's dependencies move only where its require makes them. A land moves the checkout's
+      # The preset's dependencies move only where its require makes them. A land moves the main worktree's
       # composer.lock but not its vendor/, which other projects and its own checks use.
       - |
         {{.EACH_PROJECT}}
@@ -169,7 +169,7 @@ tasks:
             echo "❌ $name: $1: $log"
             exit 1
           }
-          checkout=$PWD
+          main_worktree=$PWD
           pool_worktree=$(devbox run -- task pool:acquire HOLDER_PID=$$ 2>"$log" | tail -n 1)
           [ -d "$pool_worktree" ] && cd "$pool_worktree" || fail "no pool worktree acquired"
           devbox run -- composer update ianflanagan1/php-preset-ianf-strict-2 --with-all-dependencies --minimal-changes --no-interaction --no-progress >>"$log" 2>&1 || fail "not updated, left in $pool_worktree"
@@ -181,6 +181,6 @@ tasks:
           git add -A && git commit -m "$message" >>"$log" 2>&1 || fail "not committed, left in $pool_worktree"
           devbox run -- task pool:land >>"$log" 2>&1 || fail "not landed, left in $pool_worktree"
           devbox run -- task pool:release >>"$log" 2>&1
-          cd "$checkout" && devbox run -- composer install --no-interaction --no-progress >>"$log" 2>&1 || fail "landed, but composer install failed in $checkout"
+          cd "$main_worktree" && devbox run -- composer install --no-interaction --no-progress >>"$log" 2>&1 || fail "landed, but composer install failed in $main_worktree"
           echo "✅ $name: updated and landed"
         '

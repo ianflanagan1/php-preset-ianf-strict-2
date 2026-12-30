@@ -1,4 +1,4 @@
-# PHPStan's settings for this preset's own config/, which only its own checkout analyses: a
+# PHPStan's settings for this preset's own config/, which only its own clone analyses: a
 # project's are config/phpstan.neon alone.
 includes:
     - config/phpstan.neon
