@@ -58,10 +58,20 @@ tasks:
     cmds:
       - task: setup:once-per-main-or-stack-worktree
 
+  setup:pool-worktree:
+    desc: Set up a pool worktree; task pool:acquire runs it, and task pool:land when a watched lockfile changed
+    cmds:
+      - task: setup:dependencies
+
+  setup:dependencies:
+    desc: Install what composer.lock lists; part of every worktree's setup, and task pool:land runs it in the worktree it landed on
+    cmds:
+      - composer install --no-interaction --no-progress
+
   setup:once-per-main-or-stack-worktree:
     desc: What the main worktree and each stack worktree need of their own; part of setup and setup:stack-worktree
     cmds:
-      - composer install --no-interaction --no-progress
+      - task: setup:dependencies
       - task -t {{.PROJECT_TASKS}} setup
 
   setup:once-per-clone:
