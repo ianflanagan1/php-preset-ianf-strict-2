@@ -50,7 +50,7 @@ tasks:
     desc: Use the committed git hooks, install the tools into vendor/, and let direnv load the devbox environment
     cmds:
       # The pre-commit hook runs task pre-commit. Git reads a relative hooks path from the
-      # top of the working tree, so each pool slot runs its own copy of .githooks.
+      # top of the working tree, so each pool worktree runs its own copy of .githooks.
       - git config core.hooksPath .githooks
       - composer install --no-interaction --no-progress
       - task -t {{.PROJECT_TASKS}} setup
@@ -122,8 +122,8 @@ tasks:
       - task -t {{.PROJECT_TASKS}} test:mutation
 
   # The two tasks below are for this machine alone: every project runs the main checkout's copy of
-  # the preset, so they test what is in it, even when run from a slot. check leaves them out, since
-  # CI has no other project.
+  # the preset, so they test what is in it, even when run from a pool worktree. check leaves them
+  # out, since CI has no other project.
   projects:check:
     desc: Run check in every project on the preset under ~/projects/php, three at a time; fails if any fails
     silent: true
@@ -140,7 +140,7 @@ tasks:
         '
 
   projects:update:
-    desc: 'Update the preset in every project on it, after a change to its require: each in a slot of its own, landed on the branch its checkout is on once its checks pass. Fails if any does, and leaves that one in its slot. MESSAGE=<message> sets the commit message'
+    desc: 'Update the preset in every project on it, after a change to its require: each in a pool worktree of its own, landed on the branch its checkout is on once its checks pass. Fails if any does, and leaves that one in its pool worktree. MESSAGE=<message> sets the commit message'
     silent: true
     cmds:
       # The preset's dependencies move only where its require makes them. A land moves the checkout's
@@ -154,16 +154,16 @@ tasks:
             exit 1
           }
           checkout=$PWD
-          slot=$(devbox run -- task pool:acquire HOLDER_PID=$$ 2>"$log" | tail -n 1)
-          [ -d "$slot" ] && cd "$slot" || fail "no slot acquired"
-          devbox run -- composer update ianflanagan1/php-preset-ianf-strict-2 --with-all-dependencies --minimal-changes --no-interaction --no-progress >>"$log" 2>&1 || fail "not updated, left in $slot"
+          pool_worktree=$(devbox run -- task pool:acquire HOLDER_PID=$$ 2>"$log" | tail -n 1)
+          [ -d "$pool_worktree" ] && cd "$pool_worktree" || fail "no pool worktree acquired"
+          devbox run -- composer update ianflanagan1/php-preset-ianf-strict-2 --with-all-dependencies --minimal-changes --no-interaction --no-progress >>"$log" 2>&1 || fail "not updated, left in $pool_worktree"
           if [ -z "$(git status --porcelain)" ]; then
             devbox run -- task pool:release >>"$log" 2>&1
             echo "➖ $name: nothing to update"
             exit 0
           fi
-          git add -A && git commit -m "$message" >>"$log" 2>&1 || fail "not committed, left in $slot"
-          devbox run -- task pool:land >>"$log" 2>&1 || fail "not landed, left in $slot"
+          git add -A && git commit -m "$message" >>"$log" 2>&1 || fail "not committed, left in $pool_worktree"
+          devbox run -- task pool:land >>"$log" 2>&1 || fail "not landed, left in $pool_worktree"
           devbox run -- task pool:release >>"$log" 2>&1
           cd "$checkout" && devbox run -- composer install --no-interaction --no-progress >>"$log" 2>&1 || fail "landed, but composer install failed in $checkout"
           echo "✅ $name: updated and landed"
