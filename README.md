@@ -258,7 +258,7 @@ Each is a package of its own, under `~/projects/php/phpstan-rules/`, whose READM
 | phpstan-no-dropped-return-values | A call that drops the value it returns: as a statement, by a `(void)` cast, or in a variable the function never reads. It covers the project's functions and, by the settings, those of every `IanFlanagan` package, and any function's value that is or holds a `Success` or a `Failure` | `ownNamespaces`: `IanFlanagan`; `resultTypes`: php-result-type's `Success` and `Failure` |
 | phpstan-no-loose-comparisons | `==` and `!=`, and a `case` of a `switch` that could match a different value, since PHP converts both sides first: it finds `'1e1'` equal to `'10'` |  |
 | phpstan-no-conditions-on-non-boolean-values | A condition, or an operand of `!`, `&&` or `\|\|`, that may not be a boolean; `empty()`; and `array_filter()` without a callback. `'0'` counts as false in each |  |
-| phpstan-no-ordering-comparisons-between-unlike-types | `<`, `<=`, `>`, `>=` or `<=>` between two values that aren't both numbers, both strings or both dates |  |
+| phpstan-no-loose-ordering-comparisons | `<`, `<=`, `>`, `>=` or `<=>` between two values that aren't both numbers, both dates, or both strings of which one is never numeric (PHP compares two numeric strings as numbers) |  |
 | phpstan-no-null-operands | What may be null in arithmetic, beside `.`, or inside `"…"`, where PHP takes it as `0` or `''` |  |
 | phpstan-no-useless-casts | A cast to the type the value already has |  |
 | phpstan-no-variables-that-change-type | A variable given a value of a type that has nothing in common with that of the one it holds. Null, and another class with a parent or interface in common, are allowed |  |

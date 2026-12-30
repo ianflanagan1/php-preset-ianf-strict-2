@@ -138,7 +138,9 @@ includes:
     # array_filter() with no callback ask it too.
     - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-conditions-on-non-boolean-values/rules.neon
     # No code puts in order what has none: null, a boolean, an array, or two values of unlike types.
-    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-ordering-comparisons-between-unlike-types/rules.neon
+    # Nor does it put two strings in order with an operator, which compares them as numbers when both
+    # hold one: strcmp() orders text.
+    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-loose-ordering-comparisons/rules.neon
     # No operand that may be null is in arithmetic, or in text being joined, which take it as 0 or ''.
     - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-null-operands/rules.neon
     # No cast is to the type the value already has. It needs reportUnsafeArrayStringKeyCasting, below:
