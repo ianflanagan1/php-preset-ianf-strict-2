@@ -95,7 +95,8 @@
         "phpstan/phpstan": "2.4.0",
         "phpstan/phpstan-deprecation-rules": "2.0.5",
         "phpunit/phpunit": "12.5.48",
-        "rector/rector": "2.9.4"
+        "rector/rector": "2.9.4",
+        "shipmonk/dead-code-detector": "1.4.2"
     },
     "repositories": [
         {

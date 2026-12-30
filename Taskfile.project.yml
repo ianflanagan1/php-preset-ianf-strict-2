@@ -19,8 +19,10 @@ vars:
   INTEGRITY_POLICY: '{{shellQuote (joinPath .TASKFILE_DIR "config" "guardrail-integrity.toml")}}'
   PHP_CS_FIXER_CONFIG: '{{shellQuote (joinPath .TASKFILE_DIR "config" "php-cs-fixer.php")}}'
   # Defines with_library_rules CONFIG, which prints the PHPStan settings to run with: CONFIG, or, where
-  # a library the project requires has PHPStan rules for the code that calls it, a file it writes to
-  # cache/ that includes those before CONFIG, so that CONFIG's settings win.
+  # a library the project requires has PHPStan rules for the code that calls it, or the project is an
+  # application (the type "project" in its composer.json), a file it writes to cache/ that includes
+  # those rules, and phpstan-applications.neon for an application, before CONFIG, so that CONFIG's
+  # settings win.
   #
   # Such a library is a package of ours, of type library, that composer.json names in require or
   # require-dev and whose own composer.json names its rules in extra.phpstan.includes, as
@@ -52,6 +54,9 @@ vars:
           foreach ($package["extra"]["phpstan"]["includes"] ?? [] as $include) {
             $includes[] = getcwd()."/vendor/$name/$include";
           }
+        }
+        if (($project["type"] ?? "library") === "project") {
+          $includes[] = dirname($config)."/phpstan-applications.neon";
         }
         if ($includes === []) {
           echo $config;

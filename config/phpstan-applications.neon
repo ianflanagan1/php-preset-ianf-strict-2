@@ -1,0 +1,8 @@
+# What holds only in an application. The analyze task adds this file for a project whose composer.json
+# has the type "project".
+#
+# Every method, constant and enum case is used: shipmonk/dead-code-detector follows each use from the
+# entrypoints, and from the tests, so one that only a test uses passes. In a library its users call
+# what nothing of its own does, so the detector would report most of its public methods.
+includes:
+    - %currentWorkingDirectory%/vendor/shipmonk/dead-code-detector/rules.neon
