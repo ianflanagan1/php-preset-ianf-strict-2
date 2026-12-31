@@ -126,7 +126,7 @@ until they are tagged; `prefer-stable` keeps every other package at a release.
 | `test:mutation` | Infection over the project's code (`autoload.psr-4`'s directories), running every test against each mutant. It fails below 100% MSI and 100% covered MSI |
 | `pre-commit` | `fix`, `lint`, `analyze`, `test:unit`, in that order: the fast local gate a project's git pre-commit hook runs |
 | `check` | `fix:check`, `lint`, `analyze`, `test:all`, `test:mutation`: for CI, and changes nothing |
-| `purity-report` | php-facts-proven-purity: prints whether each function and method is proven pure or proven-purity-preserving, and what fails each one that isn't, then the count of each grade, and writes the verdicts to `cache/proven-purity/verdicts.json`. It checks nothing, so neither `check` nor `pre-commit` runs it; see [The purity report](#the-purity-report) |
+| `purity-report` | php-facts-proven-purity: prints whether each function and method is proven pure or proven-purity-preserving, and what fails each one that isn't, then the count of each grade, and writes the verdicts to `cache/proven-purity/verdicts.json` and the project's facts, which the projects that require it read its code through, to `cache/proven-purity/facts.json`. It checks nothing, so neither `check` nor `pre-commit` runs it; see [The purity report](#the-purity-report) |
 
 Rector, PHP-CS-Fixer and the ban on comments that turn a check off take the project's
 PHP files on the command line: each tracked or untracked file that isn't
@@ -181,6 +181,18 @@ them, which a reader such as Rector compares with the files it reads. A file
 edited while PHPStan runs could be hashed beside verdicts of the code before
 the edit, so the task hashes every file and the catalog before PHPStan starts,
 and keeps the verdicts only where each hash in the file is the one it took.
+
+The same run writes the project's facts file, `cache/proven-purity/facts.json`,
+through `cache/proven-purity/facts.pending.json` under the same guards, and
+reads the facts file of each package of ours (under `ianflanagan1/`) that the
+project requires, so that a call into one is judged by the package's own code
+rather than failing (php-facts-proven-purity's README, "The facts file"). A
+package's facts are refused, and each call into it fails with the reason, where
+any file they rest on has changed since, or where the package has none: run
+`purity-report` in the package first. The files of the packages that the
+project needs where it runs are among those the task hashes before PHPStan
+starts, since the facts rest on their declarations too. Don't commit the facts
+file: it is made again from the code.
 
 It fails only when PHPStan can't run, reports something, or finds a file
 changed while it ran, which leaves no verdict that counts; never because a

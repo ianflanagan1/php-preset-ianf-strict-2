@@ -382,7 +382,7 @@ tasks:
           --threads=max --no-progress --no-interaction --show-mutations=max
 
   purity-report:
-    desc: Print whether each function and method is proven pure or proven-purity-preserving, and why not, and write the verdicts to cache/proven-purity/verdicts.json; checks nothing, so it's apart from check
+    desc: Print whether each function and method is proven pure or proven-purity-preserving, and why not, and write the verdicts to cache/proven-purity/verdicts.json and the project's facts to cache/proven-purity/facts.json; checks nothing, so it's apart from check
     dir: "{{.USER_WORKING_DIR}}"
     silent: true
     preconditions:
@@ -408,13 +408,22 @@ tasks:
       # still be hashed beside verdicts of the code before it, so the task hashes every file and the
       # catalog before PHPStan starts and keeps the verdicts only where each hash in the file is the
       # one it took (the extension's PLAN.md, "When the verdict file counts: both guards").
+      #
+      # The same run writes the project's facts file, cache/proven-purity/facts.json, which a project
+      # that requires this one reads its code through, and reads the facts file of each first-party
+      # package the project requires: each of ours, under ianflanagan1/ (the extension's README,
+      # "The facts file"). It is written to a pending path and kept under the same guards, the
+      # files of the packages that the project needs where it runs among those hashed first, since
+      # the run read their declarations.
       - |
         {{.SET_PHP_FILES}}
         {{.SET_PHPSTAN_PATHS}}
         verdicts=cache/proven-purity/verdicts.json
         pending=cache/proven-purity/verdicts.pending.json
+        facts=cache/proven-purity/facts.json
+        facts_pending=cache/proven-purity/facts.pending.json
         mkdir -p cache/proven-purity
-        rm -f "$verdicts" "$pending"
+        rm -f "$verdicts" "$pending" "$facts" "$facts_pending"
         if [ "$#" -eq 0 ]; then
           echo "The project has no PHP to judge"
           exit 0
@@ -422,7 +431,7 @@ tasks:
         {{.SET_PHPSTAN_CONFIG}}
         report_config=cache/phpstan-purity-report.neon
         php -r '
-          [, $output, $config, $extension, $catalog, $pending] = $argv;
+          [, $output, $config, $extension, $catalog, $pending, $facts] = $argv;
           $quote = fn (string $value): string => json_encode($value, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
           $cwd = getcwd();
           file_put_contents($output, implode("\n", [
@@ -434,14 +443,30 @@ tasks:
             "    provenPurity:",
             "        catalog: ".$quote($catalog),
             "        verdictFile: ".$quote("$cwd/$pending"),
+            "        factsFile: ".$quote("$cwd/$facts"),
+            "        packageRoot: ".$quote($cwd),
+            "        vendorDirectory: ".$quote("$cwd/vendor"),
+            "        firstParty:",
+            "            - ".$quote("ianflanagan1/"),
             "",
           ])) !== false || exit(1);
-        ' -- "$report_config" "$config" vendor/ianflanagan1/php-facts-proven-purity/extension.neon {{shellQuote .PURITY_CATALOG}} "$pending" || exit 1
+        ' -- "$report_config" "$config" vendor/ianflanagan1/php-facts-proven-purity/extension.neon {{shellQuote .PURITY_CATALOG}} "$pending" "$facts_pending" || exit 1
         before=cache/proven-purity/before.json
         php -r '
           [, $output, $catalog] = $argv;
           $hashes = [];
-          foreach ([$catalog, ...array_slice($argv, 3)] as $path) {
+          $installed = json_decode((string) file_get_contents("vendor/composer/installed.json"), true, 512, JSON_THROW_ON_ERROR);
+          $code = [];
+          foreach ($installed["packages"] as $package) {
+            if (in_array($package["name"], $installed["dev-package-names"] ?? [], true)) {
+              continue;
+            }
+            $autoload = $package["autoload"] ?? [];
+            foreach ([...array_merge(...array_map(fn ($paths): array => (array) $paths, array_values($autoload["psr-4"] ?? []))), ...($autoload["classmap"] ?? []), ...($autoload["files"] ?? [])] as $path) {
+              $code[] = "vendor/composer/".$package["install-path"]."/".($path === "" ? "." : $path);
+            }
+          }
+          foreach ([$catalog, ...array_slice($argv, 3), ...array_filter($code, "file_exists")] as $path) {
             $files = is_dir($path)
               ? new RecursiveIteratorIterator(new RecursiveDirectoryIterator($path, FilesystemIterator::SKIP_DOTS))
               : [new SplFileInfo($path)];
@@ -454,20 +479,38 @@ tasks:
           file_put_contents($output, json_encode($hashes, JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)) !== false || exit(1);
         ' -- "$before" {{shellQuote .PURITY_CATALOG}} "$@" || exit 1
         if ! vendor/bin/phpstan analyse --configuration "$report_config" --no-progress --memory-limit=1G "$@"; then
-          rm -f "$pending" "$before"
+          rm -f "$pending" "$facts_pending" "$before"
           echo "PHPStan didn't run, or reported the code above, so no verdict counts: fix that, as task analyze asks, and run the report again" >&2
           exit 1
         fi
-        if [ ! -f "$pending" ]; then
-          echo "PHPStan exited 0 but php-facts-proven-purity wrote no verdicts to $pending" >&2
+        if [ ! -f "$pending" ] || [ ! -f "$facts_pending" ]; then
+          rm -f "$pending" "$facts_pending" "$before"
+          echo "PHPStan exited 0 but php-facts-proven-purity wrote no verdicts to $pending, or no facts to $facts_pending" >&2
           exit 1
         fi
-        # Keeps the verdicts only where each file and the catalog are as they were before PHPStan ran.
+        # Keeps the verdicts and the facts only where each file they rest on, the catalog among them,
+        # is as it was before PHPStan ran. The facts file names a file of the project by its path from
+        # the project's root, and one of a package the project needs by its path from the package's.
         if ! php -r '
-          [, $file, $before] = $argv;
+          [, $file, $facts, $before] = $argv;
           $verdicts = json_decode((string) file_get_contents($file), true, 512, JSON_THROW_ON_ERROR);
+          $recorded = json_decode((string) file_get_contents($facts), true, 512, JSON_THROW_ON_ERROR);
           $hashes = json_decode((string) file_get_contents($before), true, 512, JSON_THROW_ON_ERROR);
+          $installed = json_decode((string) file_get_contents("vendor/composer/installed.json"), true, 512, JSON_THROW_ON_ERROR);
+          $roots = [];
+          foreach ($installed["packages"] as $package) {
+            $roots[$package["name"]] = "vendor/composer/".$package["install-path"];
+          }
+          $from = fn (string $root, string $path): string => str_starts_with($path, "/") ? $path : "$root/$path";
           $read = [...($verdicts["files"] ?? []), ...(is_array($verdicts["catalog"] ?? null) ? [$verdicts["catalog"]] : [])];
+          foreach ($recorded["files"] ?? [] as $entry) {
+            $read[] = ["file" => $from(".", $entry["file"]), "sha256" => $entry["sha256"]];
+          }
+          foreach ($recorded["dependencies"] ?? [] as $dependency) {
+            foreach ($dependency["files"] as $entry) {
+              $read[] = ["file" => $from($roots[$dependency["package"]] ?? "/nowhere", $entry["file"]), "sha256" => $entry["sha256"]];
+            }
+          }
           foreach ($read as $entry) {
             $path = realpath($entry["file"]);
             if ($path === false || ($hashes[$path] ?? null) !== $entry["sha256"]) {
@@ -475,11 +518,12 @@ tasks:
               exit(1);
             }
           }
-        ' -- "$pending" "$before"; then
-          rm -f "$pending" "$before"
+        ' -- "$pending" "$facts_pending" "$before"; then
+          rm -f "$pending" "$facts_pending" "$before"
           exit 1
         fi
         rm -f "$before"
+        mv "$facts_pending" "$facts"
         mv "$pending" "$verdicts"
         # Each function's verdict, grouped by grade, with what fails it, then the count of each grade.
         php -r '
