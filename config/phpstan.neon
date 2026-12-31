@@ -195,6 +195,11 @@ includes:
     # again.
     - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-verified-built-in-result-types/extension.neon
     - exemptions.neon
+    # Has PHPStan analyse every file again when the code of a package of ours changes, such as a rule's.
+    - phpstan-rule-code.php
+
+parametersSchema:
+    ourPackagesCode: string()
 
 parameters:
     # PHPStan's strictest. From level 4 it reports a match that leaves out a case, from 6 a

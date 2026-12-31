@@ -138,7 +138,10 @@ PHPStan instead takes, from the same list, each top-level directory that holds s
 and the `.php` files at the root and each script without an extension whose
 first line is a shebang naming php, file by file. PHPStan keeps its result
 cache only when at least one path it analyses is a directory, so a second run
-reanalyses only what changed. It therefore analyses every `.php` file in those
+reanalyses only what changed. A change to the code of any package of ours in
+`vendor/`, such as a rule's, has it reanalyse every file: `config/phpstan-rule-code.php`
+puts a hash of that code in PHPStan's settings, because PHPStan doesn't notice such a
+change in a package linked from its clone. It therefore analyses every `.php` file in those
 directories, ignored ones too. The paths are worked out on each run, so a new
 top-level directory changes them, and that run reanalyses every file once.
 `analyze` leaves out the preset's own `config/` in its own clone, where the
