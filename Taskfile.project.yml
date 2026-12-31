@@ -456,14 +456,37 @@ tasks:
           [, $output, $catalog] = $argv;
           $hashes = [];
           $installed = json_decode((string) file_get_contents("vendor/composer/installed.json"), true, 512, JSON_THROW_ON_ERROR);
-          $code = [];
+          $code = ["vendor/composer/installed.json"];
+          $roots = [];
           foreach ($installed["packages"] as $package) {
-            if (in_array($package["name"], $installed["dev-package-names"] ?? [], true)) {
+            $roots[$package["name"]] = "vendor/composer/".$package["install-path"];
+          }
+          $from = fn (string $root, string $path): string => str_starts_with($path, "/") ? $path : "$root/$path";
+          foreach ($installed["packages"] as $package) {
+            $root = $roots[$package["name"]];
+            $ours = str_starts_with($package["name"], "ianflanagan1/");
+            if (! $ours && in_array($package["name"], $installed["dev-package-names"] ?? [], true)) {
               continue;
             }
             $autoload = $package["autoload"] ?? [];
             foreach ([...array_merge(...array_map(fn ($paths): array => (array) $paths, array_values($autoload["psr-4"] ?? []))), ...($autoload["classmap"] ?? []), ...($autoload["files"] ?? [])] as $path) {
-              $code[] = "vendor/composer/".$package["install-path"]."/".($path === "" ? "." : $path);
+              $code[] = "$root/".($path === "" ? "." : $path);
+            }
+            // A package of ours is read through its facts file, so the run rests on the file, on
+            // each file of the package it lists, and on each file of a dependency it lists.
+            $facts = $ours && is_file("$root/cache/proven-purity/facts.json")
+              ? json_decode((string) file_get_contents("$root/cache/proven-purity/facts.json"), true)
+              : null;
+            if (is_array($facts)) {
+              $code[] = "$root/cache/proven-purity/facts.json";
+              foreach ($facts["files"] ?? [] as $entry) {
+                $code[] = $from($root, $entry["file"]);
+              }
+              foreach ($facts["dependencies"] ?? [] as $dependency) {
+                foreach ($dependency["files"] as $entry) {
+                  $code[] = $from($roots[$dependency["package"]] ?? "/nowhere", $entry["file"]);
+                }
+              }
             }
           }
           foreach ([$catalog, ...array_slice($argv, 3), ...array_filter($code, "file_exists")] as $path) {
@@ -488,9 +511,10 @@ tasks:
           echo "PHPStan exited 0 but php-facts-proven-purity wrote no verdicts to $pending, or no facts to $facts_pending" >&2
           exit 1
         fi
-        # Keeps the verdicts and the facts only where each file they rest on, the catalog among them,
-        # is as it was before PHPStan ran. The facts file names a file of the project by its path from
-        # the project's root, and one of a package the project needs by its path from the package's.
+        # Keeps the verdicts and the facts only where each file they rest on, the catalog and the
+        # files of the packages whose facts the run read among them, is as it was before PHPStan ran.
+        # The facts file names a file of the project by its path from the project's root, and one of
+        # a package the project needs by its path from the package's.
         if ! php -r '
           [, $file, $facts, $before] = $argv;
           $verdicts = json_decode((string) file_get_contents($file), true, 512, JSON_THROW_ON_ERROR);
@@ -502,7 +526,7 @@ tasks:
             $roots[$package["name"]] = "vendor/composer/".$package["install-path"];
           }
           $from = fn (string $root, string $path): string => str_starts_with($path, "/") ? $path : "$root/$path";
-          $read = [...($verdicts["files"] ?? []), ...(is_array($verdicts["catalog"] ?? null) ? [$verdicts["catalog"]] : [])];
+          $read = [...($verdicts["files"] ?? []), ...($verdicts["packageFiles"] ?? []), ...(is_array($verdicts["catalog"] ?? null) ? [$verdicts["catalog"]] : [])];
           foreach ($recorded["files"] ?? [] as $entry) {
             $read[] = ["file" => $from(".", $entry["file"]), "sha256" => $entry["sha256"]];
           }
@@ -529,8 +553,8 @@ tasks:
         php -r '
           [, $file, $root] = $argv;
           $verdicts = json_decode((string) file_get_contents($file), true, 512, JSON_THROW_ON_ERROR);
-          if (! is_array($verdicts) || ($verdicts["version"] ?? null) !== 2) {
-            fwrite(STDERR, "$file is not of version 2 of the verdict file, which this report reads: update the report in php-preset-ianf-strict-2\n");
+          if (! is_array($verdicts) || ($verdicts["version"] ?? null) !== 3) {
+            fwrite(STDERR, "$file is not of version 3 of the verdict file, which this report reads: update the report in php-preset-ianf-strict-2\n");
             exit(1);
           }
           $at = fn (array $position): string => (str_starts_with($position["file"], "$root/") ? substr($position["file"], strlen($root) + 1) : $position["file"]).":".$position["line"];

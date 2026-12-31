@@ -191,8 +191,11 @@ package's facts are refused, and each call into it fails with the reason, where
 any file they rest on has changed since, or where the package has none: run
 `purity-report` in the package first. The files of the packages that the
 project needs where it runs are among those the task hashes before PHPStan
-starts, since the facts rest on their declarations too. Don't commit the facts
-file: it is made again from the code.
+starts, since the facts rest on their declarations too, as are Composer's
+`installed.json` and, of each package of ours, its facts file and each file it
+lists; the verdict file lists those of the packages whose facts the run read,
+in `packageFiles`, and the task keeps it only where each is as it was before
+PHPStan started. Don't commit the facts file: it is made again from the code.
 
 It fails only when PHPStan can't run, reports something, or finds a file
 changed while it ran, which leaves no verdict that counts; never because a
