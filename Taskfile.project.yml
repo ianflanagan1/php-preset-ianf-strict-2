@@ -413,8 +413,9 @@ tasks:
       # that requires this one reads its code through, and reads the facts file of each first-party
       # package the project requires: each of ours, under ianflanagan1/ (the extension's README,
       # "The facts file"). It is written to a pending path and kept under the same guards, the
-      # files of the packages that the project needs where it runs among those hashed first, since
-      # the run read their declarations.
+      # code of every installed package, a development-only one among them, and each file whose
+      # declarations a read package's facts rest on, among those hashed first, since the facts
+      # file lists each file whose declarations its run read, whatever package it is in.
       - |
         {{.SET_PHP_FILES}}
         {{.SET_PHPSTAN_PATHS}}
@@ -465,9 +466,6 @@ tasks:
           foreach ($installed["packages"] as $package) {
             $root = $roots[$package["name"]];
             $ours = str_starts_with($package["name"], "ianflanagan1/");
-            if (! $ours && in_array($package["name"], $installed["dev-package-names"] ?? [], true)) {
-              continue;
-            }
             $autoload = $package["autoload"] ?? [];
             foreach ([...array_merge(...array_map(fn ($paths): array => (array) $paths, array_values($autoload["psr-4"] ?? []))), ...($autoload["classmap"] ?? []), ...($autoload["files"] ?? [])] as $path) {
               $code[] = "$root/".($path === "" ? "." : $path);
@@ -485,6 +483,14 @@ tasks:
               foreach ($facts["dependencies"] ?? [] as $dependency) {
                 foreach ($dependency["files"] as $entry) {
                   $code[] = $from($roots[$dependency["package"]] ?? "/nowhere", $entry["file"]);
+                }
+              }
+              foreach ($facts["declarations"]["files"] ?? [] as $entry) {
+                $code[] = $from($root, $entry["file"]);
+              }
+              foreach ($facts["declarations"]["packages"] ?? [] as $declaring) {
+                foreach ($declaring["files"] as $entry) {
+                  $code[] = $from($roots[$declaring["package"]] ?? "/nowhere", $entry["file"]);
                 }
               }
             }
@@ -535,8 +541,20 @@ tasks:
               $read[] = ["file" => $from($roots[$dependency["package"]] ?? "/nowhere", $entry["file"]), "sha256" => $entry["sha256"]];
             }
           }
+          foreach ($recorded["declarations"]["files"] ?? [] as $entry) {
+            $read[] = ["file" => $from(".", $entry["file"]), "sha256" => $entry["sha256"]];
+          }
+          foreach ($recorded["declarations"]["packages"] ?? [] as $declaring) {
+            foreach ($declaring["files"] as $entry) {
+              $read[] = ["file" => $from($roots[$declaring["package"]] ?? "/nowhere", $entry["file"]), "sha256" => $entry["sha256"]];
+            }
+          }
           foreach ($read as $entry) {
             $path = realpath($entry["file"]);
+            if ($path !== false && ! array_key_exists($path, $hashes)) {
+              fwrite(STDERR, "{$entry["file"]}, which the verdicts or facts rest on, is in no package installed and not among the project\x27s files, so it was not hashed before PHPStan ran and no verdict counts\n");
+              exit(1);
+            }
             if ($path === false || ($hashes[$path] ?? null) !== $entry["sha256"]) {
               fwrite(STDERR, "{$entry["file"]} changed while PHPStan ran, so no verdict counts: run the report again\n");
               exit(1);
