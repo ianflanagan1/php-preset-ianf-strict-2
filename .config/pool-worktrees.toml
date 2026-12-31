@@ -10,6 +10,13 @@ keep-on-reuse = [".devbox", "vendor", "cache"]
 # worktree it works for.
 copy-from-target-when-new = ["vendor"]
 
+# Gitignored files copied from the main worktree on acquire. There are none.
+copy-from-main = []
+
+# Gitignored cache folders copied from the last pool worktree that landed. There are
+# none.
+copy-cache-from-last-landed-pool-worktree = []
+
 # The lockfiles whose change makes a land run both install commands below.
 # Each worktree installs its own vendor/ from composer.lock.
 lockfiles = ["devbox.lock", "composer.lock"]
