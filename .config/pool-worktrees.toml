@@ -1,6 +1,15 @@
 # The worktree pool's settings for this repository:
 # see ~/projects/go/pool-worktrees/README.md.
 
+# The gitignored paths a pool worktree keeps when it is taken again; every other
+# is deleted. setup brings vendor up to date, and the tools whose caches are in
+# cache check them against the code.
+keep = [".devbox", "vendor", "cache"]
+
+# The gitignored folders cloned into a new pool worktree, from the worktree it
+# works for.
+clone = ["vendor"]
+
 # The lockfiles whose change makes a land run setup and dependencies, below.
 # Each worktree installs its own vendor/ from composer.lock.
 lockfiles = ["devbox.lock", "composer.lock"]
