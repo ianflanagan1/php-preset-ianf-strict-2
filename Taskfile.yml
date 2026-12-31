@@ -143,7 +143,7 @@ tasks:
       - task -t {{.PROJECT_TASKS}} test:all
 
   test:mutation:
-    desc: Infection over the code composer.json autoloads, every test run against each mutant; fails unless every mutant is killed and every line covered
+    desc: Infection over the code composer.json autoloads, every test run against each mutant; prints the mutation score of all the code (MSI) and of the code a test runs (Covered Code MSI), and fails unless both are 100%
     cmds:
       - task -t {{.PROJECT_TASKS}} test:mutation
 

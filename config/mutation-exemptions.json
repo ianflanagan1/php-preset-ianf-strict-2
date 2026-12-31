@@ -1,0 +1,5 @@
+{
+    "ianflanagan1/php-facts-proven-purity": {
+        "src/Adapters/Driving/PhpStan": "PHPStan runs it, in a process of its own that the tests start, so coverage can't tell which tests reach it: each of its some 3,900 mutants would need a run of nearly every test, which takes hours"
+    }
+}

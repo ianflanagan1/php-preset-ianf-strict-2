@@ -1,15 +1,16 @@
 // Infection's settings for every project on this preset. The test:mutation task writes this
 // file, with @PROJECT_DIR@ replaced by the project's absolute path, to
 // cache/infection/infection.json5, beside the PHPUnit settings it writes to cache/phpunit/, with
-// @SOURCE_DIRECTORIES@ replaced by a JSON array of the directories composer.json's autoload.psr-4
-// names, the project's code. It mutates that code and runs every test against each mutant, the integration tests too, since an
-// adapter's tests may be integration tests alone. The task fails below 100% MSI and 100% covered
-// MSI: a mutant that survives, or code no test runs, is a test still to write.
+// @SOURCE@ replaced by the directories to mutate: those composer.json's autoload.psr-4 names, the
+// project's code, without the ones that mutation-exemptions.json lists, which a run of their own
+// checks. It mutates that code and runs every test against each mutant, the integration tests too,
+// since an adapter's tests may be integration tests alone. The task fails below 100% on either
+// score: MSI, of the mutants of all the code, and Covered Code MSI, of those of the code a test
+// runs. A mutant that survives, or code no test runs, is a test still to write. The directories
+// mutation-exemptions.json lists are held to the second score alone.
 {
     "$schema": "@PROJECT_DIR@/vendor/infection/infection/resources/schema.json",
-    "source": {
-        "directories": @SOURCE_DIRECTORIES@
-    },
+    "source": @SOURCE@,
     "phpUnit": {
         "configDir": "@PROJECT_DIR@/cache/phpunit"
     },

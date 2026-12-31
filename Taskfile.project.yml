@@ -366,21 +366,64 @@ tasks:
         run_phpunit
 
   test:mutation:
-    desc: Infection over the code composer.json autoloads, every test run against each mutant; fails unless every mutant is killed and every line covered
+    desc: Infection over the code composer.json autoloads, every test run against each mutant; prints the mutation score of all the code (MSI) and of the code a test runs (Covered Code MSI), and fails unless both are 100%
     dir: "{{.USER_WORKING_DIR}}"
     cmds:
       # Nothing to mutate, or nothing to run against a mutant, as in a project just made, isn't
       # a failure.
+      #
+      # Without --with-uncovered, Infection leaves the mutants of code no test runs out of both scores,
+      # so MSI says 100% whatever is untested. config/mutation-exemptions.json lists, by project and
+      # with why, each directory held to Covered Code MSI alone: the first run leaves it out, and the
+      # second runs over it without the option. An entry needs Ian's agreement.
       - |
         {{.COMPOSER_DIRS}}
         {{.RENDER}}
         has_php autoload || exit 0
         has_php autoload-dev || exit 0
         {{.RENDER_PHPUNIT}}
+        exempt_dirs() {
+          php -r '
+            [, $format, $list, $project] = $argv;
+            $composer = json_decode((string) file_get_contents("composer.json"), true);
+            $exemptions = json_decode((string) file_get_contents($list), true, 512, JSON_THROW_ON_ERROR);
+            $dirs = array_keys($exemptions[$composer["name"] ?? ""] ?? []);
+            foreach ($dirs as $dir) {
+              if (! is_dir($dir)) {
+                fwrite(STDERR, "$list names $dir, which is not there: correct or delete the entry\n");
+                exit(1);
+              }
+            }
+            $sources = array_merge(...array_map(fn ($paths): array => (array) $paths, array_values($composer["autoload"]["psr-4"] ?? [])));
+            $fromSource = function (string $dir) use ($sources): string {
+              foreach ($sources as $source) {
+                $source = trim($source, "/")."/";
+                if (str_starts_with($dir, $source)) {
+                  return substr($dir, strlen($source));
+                }
+              }
+              fwrite(STDERR, "$dir is in no directory that autoload.psr-4 names\n");
+              exit(1);
+            };
+            echo json_encode($format === "excludes" ? array_map($fromSource, $dirs) : array_map(fn (string $dir): string => "$project/$dir", $dirs), JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+          ' -- "$1" {{shellQuote (joinPath .CONFIG_DIR "mutation-exemptions.json")}} "$PWD"
+        }
+        run_infection() {
+          render {{shellQuote (joinPath .CONFIG_DIR "infection.json5")}} cache/infection/infection.json5 SOURCE "$1"
+          shift
+          vendor/bin/infection --configuration=cache/infection/infection.json5 --min-msi=100 --min-covered-msi=100 \
+            --threads=max --no-progress --no-interaction --show-mutations=max "$@"
+        }
         sources=$(composer_dirs autoload json) || exit 1
-        render {{shellQuote (joinPath .CONFIG_DIR "infection.json5")}} cache/infection/infection.json5 SOURCE_DIRECTORIES "$sources"
-        vendor/bin/infection --configuration=cache/infection/infection.json5 --min-msi=100 --min-covered-msi=100 \
-          --threads=max --no-progress --no-interaction --show-mutations=max
+        excludes=$(exempt_dirs excludes) || exit 1
+        if [ "$excludes" = '[]' ]; then
+          run_infection "{\"directories\": $sources}" --with-uncovered
+          exit
+        fi
+        exempt=$(exempt_dirs json) || exit 1
+        run_infection "{\"directories\": $sources, \"excludes\": $excludes}" --with-uncovered || exit 1
+        echo "Only the code a test runs counts below, in the directories config/mutation-exemptions.json lists: $exempt"
+        run_infection "{\"directories\": $exempt}"
 
   purity-report:
     desc: Print whether each function and method is proven pure or proven-purity-preserving, and why not, and write the verdicts to cache/proven-purity/verdicts.json and the project's facts to cache/proven-purity/facts.json; checks nothing, so it's apart from check
