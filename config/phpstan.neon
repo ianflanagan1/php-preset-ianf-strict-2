@@ -10,6 +10,11 @@
 includes:
     # Reports every PHPDoc tag PHPStan takes as true without holding the code to it, so each type
     # PHPStan gives the project's code is one something checked.
+    # Left out: phpstan-no-inferable-var-tag-names, which reports a name in a @var tag that PHPStan
+    # doesn't need (decided 2026-12-31). The rule below bans @var on a statement, and
+    # phpdoc_var_without_name, in php-cs-fixer.php, takes the name off a property's or a constant's.
+    # What is left is a promoted parameter's @var, which no project used, and whose wrong name
+    # makes PHPStan ignore the tag.
     - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-phpdoc-tags-that-phpstan-does-not-verify/rules.neon
     # Reports each foreach value not named for the singular of the plural variable or property it
     # loops over. NameForeachValuesAfterPluralVariablesAndPropertiesRector, in rector.php, renames each one
@@ -34,6 +39,9 @@ includes:
     # MakeArgumentsAllNamedOrAllPositionalInParameterOrderRector, in rector.php, names the arguments
     # of every multi-line call, so never leave one out without the other.
     - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-renamed-parameters-on-overriding-methods/rules.neon
+    # Reports PHPDoc on a method that overrides or implements another where PHPStan inherits it anyway,
+    # and a description that belongs on the method it implements: two copies can drift apart.
+    - %currentWorkingDirectory%/vendor/ianflanagan1/phpstan-no-descriptions-or-repeated-tags-on-overriding-methods/rules.neon
     # No closure names a parameter differently from the closure type it is given to, where that type
     # names its parameters. The same Rector rule names the arguments of a call through such a type, so
     # never leave this one out without that one either.

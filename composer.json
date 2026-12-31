@@ -33,6 +33,7 @@
         "ianflanagan1/phpstan-no-declarations-that-depend-on-what-has-run": "dev-main",
         "ianflanagan1/phpstan-no-dependency-cycles-between-classes": "^0.1",
         "ianflanagan1/phpstan-no-dependency-injection-containers": "dev-main",
+        "ianflanagan1/phpstan-no-descriptions-or-repeated-tags-on-overriding-methods": "dev-main",
         "ianflanagan1/phpstan-no-dropped-return-values": "^0.1",
         "ianflanagan1/phpstan-no-empty-branches": "^0.1",
         "ianflanagan1/phpstan-no-error-handlers-that-hold-arrays-or-objects": "dev-main",

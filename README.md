@@ -301,6 +301,7 @@ Each is a package of its own, under `~/projects/php/phpstan-rules/`, whose READM
 | phpstan-no-parameter-defaults-except-inherited | A parameter with a default value, in an interface too, unless the method it overrides or implements has it | |
 | phpstan-no-calls-relying-on-unsafe-or-unclear-standard-library-defaults | A call of a standard-library function that leaves out an argument whose default is unsafe (it hides a failure, loses a value or compares loosely, as `json_encode()`'s `flags` and `sort()`'s `flags` do) or unclear (it decides the form of the result, as `json_decode()`'s `associative` and `array_slice()`'s `preserve_keys` do). A call may pass the default's own value | |
 | phpstan-no-renamed-parameters-on-overriding-methods | A parameter named differently from the same one of the method it overrides or implements, since a call through that type that names it fails | |
+| phpstan-no-descriptions-or-repeated-tags-on-overriding-methods | PHPDoc on a method that overrides or implements another: a `@param`, `@return` or `{@inheritDoc}` that says only what PHPStan inherits, and a description, which belongs on the method it implements | |
 | phpstan-no-renamed-parameters-on-closures | A closure whose parameters are named differently from those of the closure type it is given to, or that has fewer, where the type names them, since a call through that type that names one fails | `ownNamespaces`: `IanFlanagan`, so a closure passed to one of our packages is held to the rule too |
 | phpstan-no-extends-except-php-exceptions-and-listed-parents | A class that extends another, unless the parent is one of PHP's own exceptions or is listed | `allowedParents`: `PHPUnit\Framework\TestCase` and `PHPStan\Testing\RuleTestCase`, which the tests of a library's own PHPStan rules extend |
 | phpstan-no-dependency-cycles-between-classes | Classes that depend on each other in a cycle, a sealed type and its variants counted as one | |
@@ -365,6 +366,15 @@ Each is a package of its own, under `~/projects/php/phpstan-rules/`, whose READM
 | phpstan-no-array-walk-or-iterator-apply | `array_walk()`, `array_walk_recursive()` and `iterator_apply()` | |
 | phpstan-no-php-functions-that-compute-from-arrays | A PHP function that computes from an array, only in a project with php-value-collections: see [Array functions](#array-functions) | |
 | phpstan-no-loops-that-php-value-collections-replaces | A `foreach` over an array that only does what a method of php-value-collections does, such as `map()`, `some()` or `fold()`, only in a project with that package | |
+
+### Rules left out
+
+A rule considered for the preset and left out, so that it isn't weighed again from the start. Bring one back when its reason no longer holds.
+
+| Rule | Why |
+|---|---|
+| phpstan-no-inferable-var-tag-names | The preset already covers what it reports (decided 2026-12-31): phpstan-no-phpdoc-tags-that-phpstan-does-not-verify bans `@var` on a statement, and PHP-CS-Fixer's `phpdoc_var_without_name` takes the name off a property's or a constant's. Only a promoted parameter's `@var` is left, which none of the 23 projects checked used |
+| `reportAlwaysTrueInLastCondition`, a setting of PHPStan's | It reports the last arm of an exhaustive `match (true)`, which the preset asks for on a sealed type |
 
 ### Array functions
 
